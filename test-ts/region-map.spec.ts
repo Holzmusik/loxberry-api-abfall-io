@@ -1,0 +1,58 @@
+import { expect } from "chai";
+import fs from "node:fs";
+import path from "node:path";
+import { AWIDO_CUSTOMERS } from "../src-ts/lib/awido-service.js";
+import { HAUSMUELL_PROVIDERS } from "../src-ts/lib/hausmuell-service.js";
+import { OFFIZIUM_INSTANCES } from "../src-ts/lib/offizium-service.js";
+
+const root = path.resolve(__dirname, "..");
+const read = (p: string) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"));
+
+interface Area { ags: string; part?: string[] }
+interface Operator { provider: string; key: string; title: string; areas: Area[] }
+
+describe("region map (Location tab)", () => {
+  const geo = read("webfrontend/htmlauth/region-map.json") as { width: number; height: number; laender: string; kreise: { ags: string; name: string; d: string }[] };
+  const cov = read("webfrontend/htmlauth/region-coverage.json") as { operators: Operator[] };
+  const serviceMap = read("data/abfallio-service-map.json") as { service_id: string }[];
+  const agsSet = new Set(geo.kreise.map((k) => k.ags));
+
+  it("has every German district with path data", () => {
+    expect(geo.kreise.length).to.be.at.least(395);
+    expect(agsSet.size).to.equal(geo.kreise.length);
+    for (const k of geo.kreise) {
+      expect(k.ags).to.match(/^\d{5}$/);
+      expect(k.name).to.be.a("string").and.not.empty;
+      expect(k.d).to.match(/^M[\d.]/);
+    }
+    expect(geo.laender).to.match(/^M/);
+  });
+
+  it("only points to districts that exist on the map", () => {
+    for (const op of cov.operators) {
+      expect(op.areas, op.title).to.not.be.empty;
+      for (const a of op.areas) {
+        expect(agsSet.has(a.ags), `${op.title} -> ${a.ags}`).to.equal(true);
+        if (a.part) expect(a.part, op.title).to.not.be.empty;
+      }
+    }
+  });
+
+  it("only offers keys the data-source dropdowns actually contain", () => {
+    const known: Record<string, Set<string>> = {
+      abfallio: new Set(serviceMap.map((e) => e.service_id.toLowerCase())),
+      hausmuell: new Set(HAUSMUELL_PROVIDERS.map((p) => p.subdomain)),
+      awido: new Set(AWIDO_CUSTOMERS.map((c) => c.customer)),
+      offizium: new Set(OFFIZIUM_INSTANCES.map((i) => i.id)),
+    };
+    for (const op of cov.operators) {
+      if (op.provider === "muellabfuhr") {
+        // Mandator ids come live from the portal; only the format can be checked offline.
+        expect(op.key, op.title).to.match(/^\d+$/);
+        continue;
+      }
+      expect(known[op.provider], `unknown provider ${op.provider}`).to.exist;
+      expect(known[op.provider].has(String(op.key).toLowerCase()), `${op.provider}:${op.key} (${op.title})`).to.equal(true);
+    }
+  });
+});

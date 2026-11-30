@@ -1,0 +1,1147 @@
+{
+ "_comment": "Which data source covers which district (Kreis, AGS from BKG VG2500). 'part' = only these municipalities. Generated 2026-11-30 from the live place lists, hand-checked; edit by hand when sources change.",
+ "operators": [
+  {
+   "provider": "abfallio",
+   "key": "e21758b9c711463552fb9c70ac7d4273",
+   "title": "EGST Steinfurt",
+   "areas": [
+    {
+     "ags": "05566"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "bd0c2d0177a0849a905cded5cb734a6f",
+   "title": "Stadt Landshut",
+   "areas": [
+    {
+     "ags": "09261"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "6efba91e69a5b454ac0ae3497978fe1d",
+   "title": "Ludwigshafen am Rhein",
+   "areas": [
+    {
+     "ags": "07314"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "e5543a3e190cb8d91c645660ad60965f",
+   "title": "MüllALARM / Schönmackers",
+   "areas": [
+    {
+     "ags": "05114",
+     "part": [
+      "Krefeld"
+     ]
+    },
+    {
+     "ags": "05154",
+     "part": [
+      "Bedburg-Hau",
+      "Emmerich am Rhein",
+      "Geldern",
+      "Goch",
+      "Issum",
+      "Kalkar",
+      "Kerken",
+      "Kevelaer",
+      "Rees",
+      "Rheurdt",
+      "Straelen",
+      "Uedem",
+      "Weeze"
+     ]
+    },
+    {
+     "ags": "05162",
+     "part": [
+      "Dormagen",
+      "Grevenbroich",
+      "Jüchen",
+      "Kaarst",
+      "Korschenbroich",
+      "Meerbusch",
+      "Rommerskirchen"
+     ]
+    },
+    {
+     "ags": "05166",
+     "part": [
+      "Brüggen",
+      "Kempen",
+      "Viersen"
+     ]
+    },
+    {
+     "ags": "05170",
+     "part": [
+      "Alpen",
+      "Hünxe",
+      "Neukirchen-Vluyn",
+      "Schermbeck",
+      "Sonsbeck",
+      "Voerde",
+      "Xanten"
+     ]
+    },
+    {
+     "ags": "05334",
+     "part": [
+      "Alsdorf",
+      "Herzogenrath",
+      "Monschau",
+      "Simmerath"
+     ]
+    },
+    {
+     "ags": "05358",
+     "part": [
+      "Aldenhoven",
+      "Merzenich"
+     ]
+    },
+    {
+     "ags": "05362",
+     "part": [
+      "Kerpen"
+     ]
+    },
+    {
+     "ags": "05366",
+     "part": [
+      "Bad Münstereifel",
+      "Blankenheim",
+      "Dahlem",
+      "Euskirchen",
+      "Hellenthal",
+      "Kall",
+      "Mechernich",
+      "Nettersheim",
+      "Schleiden",
+      "Weilerswist",
+      "Zülpich"
+     ]
+    },
+    {
+     "ags": "05370",
+     "part": [
+      "Erkelenz",
+      "Gangelt",
+      "Geilenkirchen",
+      "Heinsberg",
+      "Hückelhoven",
+      "Selfkant",
+      "Wegberg",
+      "Übach-Palenberg"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "3ca331fb42d25e25f95014693ebcf855",
+   "title": "Abfallbewirtschaftung Ostalbkreis",
+   "areas": [
+    {
+     "ags": "08136"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "27708a019a2e35de7eb4bbe7c851609f",
+   "title": "Landkreis Oldenburg",
+   "areas": [
+    {
+     "ags": "03458"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "645adb3c27370a61f7eabbb2039de4f1",
+   "title": "Landkreis Rotenburg (Wümme)",
+   "areas": [
+    {
+     "ags": "03357"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "c22b850ea4eff207a273e46847e417c5",
+   "title": "Landratsamt Unterallgäu",
+   "areas": [
+    {
+     "ags": "09778"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "248deacbb49b06e868d29cb53c8ef034",
+   "title": "AWB Westerwaldkreis",
+   "areas": [
+    {
+     "ags": "07143"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "31fb9c7d783a030bf9e4e1994c7d2a91",
+   "title": "Landkreis Weißenburg-Gunzenhausen",
+   "areas": [
+    {
+     "ags": "09577"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "8303df78b822c30ff2c2f98e405f86e6",
+   "title": "Abfallzweckverband Rhein-Mosel-Eifel (Landkreis Mayen-Koblenz)",
+   "areas": [
+    {
+     "ags": "07137"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "49fe8a63a056adbfc43f051f61dd4a44",
+   "title": "Landkreis Cuxhaven",
+   "areas": [
+    {
+     "ags": "03352"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "0813ea99f520c462373386564a99a51e",
+   "title": "AWG Abfallwirtschaft Landkreis Calw",
+   "areas": [
+    {
+     "ags": "08235"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "1e9592418582666e2a5d1c62b2683435",
+   "title": "Amt Bad Wilsnack/Weisen (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Amt Bad Wilsnack/Weisen"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "af91b65d2753a219309072837d8ea4e1",
+   "title": "Gemeinde Groß Pankow (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Gemeinde Groß Pankow"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "3cefa45ab357d231891bb497253c630f",
+   "title": "Gemeinde Gumtow (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Gemeinde Gumtow"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "798f59a75627f5d7686dab0c7226c877",
+   "title": "Gemeinde Karstädt (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Gemeinde Karstädt"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "bb937857acd951dfc8de5be8b8a49f6d",
+   "title": "Amt Lenzen-Elbtalaue (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Amt Lenzen-Elbtalaue"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "4638881e7bebe6869e2e86de5f8aa09e",
+   "title": "Amt Meyenburg (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Amt Meyenburg"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "9fb3e2e5498e825250105ee272102a7b",
+   "title": "Stadt Perleberg (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Stadt Perleberg"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "a0461612534502273c518e28d4f6f1e4",
+   "title": "Gemeinde Plattenburg (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Gemeinde Plattenburg"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "d92f59ef4066ae6d299478996d1d8430",
+   "title": "Stadt Pritzwalk (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Stadt Pritzwalk"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "4f06df48f154246415e57ce12b26abe5",
+   "title": "Amt Putlitz/Berge (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Amt Putlitz/Berge"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "b870ecfa6e1f882680758d374ba3fa2d",
+   "title": "Stadt Wittenberge (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Stadt Wittenberge"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "04b7561b94f2cbaa171cd85bb6aa56de",
+   "title": "Landkreis Landshut",
+   "areas": [
+    {
+     "ags": "09274"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "efb75cbd1f08fae1d4e47ae72a85c655",
+   "title": "Landkreis Märkisch-Oderland",
+   "areas": [
+    {
+     "ags": "12064"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "15f69fab91c4cae50d9dbb5bcfd383f0",
+   "title": "Landkreis Reutlingen",
+   "areas": [
+    {
+     "ags": "08415"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "51be67f3758f1fb57b420efe065c0663",
+   "title": "Entsorgungsbetriebe Essen",
+   "areas": [
+    {
+     "ags": "05113"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "80acad6c77fe9342ebafad29a8c58bf6",
+   "title": "Wirtschaftsbetriebe Duisburg (WBD)",
+   "areas": [
+    {
+     "ags": "05112"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "4b5702d771c82b611c386ebbc7629026",
+   "title": "Landkreis Göttingen",
+   "areas": [
+    {
+     "ags": "03159"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "2085afd95285e645e15ee9623d0c5172",
+   "title": "ASG Nordsachsen",
+   "areas": [
+    {
+     "ags": "14730"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "30628292bdd8b43db86a48f7e0d85f85",
+   "title": "Amt für Abfallwirtschaft Schwarzwald-Baar-Kreis",
+   "areas": [
+    {
+     "ags": "08326"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "8b016df0116d1d5094fa339bebea0c65",
+   "title": "ASO Abfall-Service Osterholz",
+   "areas": [
+    {
+     "ags": "03356"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "de4957b006c53e47f8b9c21bc2c768f0",
+   "title": "Abfallwirtschaft Landkreis Neuwied",
+   "areas": [
+    {
+     "ags": "07138"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "awv-nordschwaben",
+   "title": "Abfall-Wirtschafts-Verband Nordschwaben",
+   "areas": [
+    {
+     "ags": "09779"
+    },
+    {
+     "ags": "09773"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "awb-altenburg",
+   "title": "Abfallwirtschaft Altenburger Land",
+   "areas": [
+    {
+     "ags": "16077"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "awv-isar-inn",
+   "title": "Abfallwirtschaft Isar-Inn",
+   "areas": [
+    {
+     "ags": "09277"
+    },
+    {
+     "ags": "09279"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "awld",
+   "title": "Abfallwirtschaft Lahn-Dill-Kreises",
+   "areas": [
+    {
+     "ags": "06532"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "awhas",
+   "title": "Abfallwirtschaft Landkreis Haßberge",
+   "areas": [
+    {
+     "ags": "09674"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "rmk",
+   "title": "Abfallwirtschaft Rems-Murr (AWRM)",
+   "areas": [
+    {
+     "ags": "08119"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "azv-hef-rof",
+   "title": "Abfallwirtschafts-Zweckverband des Landkreises Hersfeld-Rotenburg",
+   "areas": [
+    {
+     "ags": "06632"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "awb-ak",
+   "title": "Abfallwirtschaftsbetrieb Landkreis Altenkirchen",
+   "areas": [
+    {
+     "ags": "07132"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "awb-duerkheim",
+   "title": "AWB Landkreis Bad Dürkheim",
+   "areas": [
+    {
+     "ags": "07332"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "ffb",
+   "title": "AWB Landkreis Fürstenfeldbruck",
+   "areas": [
+    {
+     "ags": "09179"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "ebu",
+   "title": "EBU Ulm",
+   "areas": [
+    {
+     "ags": "08421"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "unterhaching",
+   "title": "Gemeinde Unterhaching",
+   "areas": [
+    {
+     "ags": "09184",
+     "part": [
+      "Unterhaching"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "ansbach",
+   "title": "Landkreis Ansbach",
+   "areas": [
+    {
+     "ags": "09571"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "lra-ab",
+   "title": "Landkreis Aschaffenburg",
+   "areas": [
+    {
+     "ags": "09671"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "bgl",
+   "title": "Landkreis Berchtesgadener Land",
+   "areas": [
+    {
+     "ags": "09172"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "coburg",
+   "title": "Landkreis Coburg",
+   "areas": [
+    {
+     "ags": "09473"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "ebe",
+   "title": "Landkreis Ebersberg",
+   "areas": [
+    {
+     "ags": "09175"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "erding",
+   "title": "Landkreis Erding",
+   "areas": [
+    {
+     "ags": "09177"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "fulda",
+   "title": "Landkreis Fulda",
+   "areas": [
+    {
+     "ags": "06631"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "lkgi",
+   "title": "Landkreis Gießen",
+   "areas": [
+    {
+     "ags": "06531"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "gifhorn",
+   "title": "Landkreis Gifhorn",
+   "areas": [
+    {
+     "ags": "03151"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "gotha",
+   "title": "Landkreis Gotha",
+   "areas": [
+    {
+     "ags": "16067"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "kaw-guenzburg",
+   "title": "Landkreis Günzburg",
+   "areas": [
+    {
+     "ags": "09774"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "kelheim",
+   "title": "Landkreis Kelheim",
+   "areas": [
+    {
+     "ags": "09273"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "kronach",
+   "title": "Landkreis Kronach",
+   "areas": [
+    {
+     "ags": "09476"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "kulmbach",
+   "title": "Landkreis Kulmbach",
+   "areas": [
+    {
+     "ags": "09477"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "lichtenfels",
+   "title": "Landkreis Lichtenfels",
+   "areas": [
+    {
+     "ags": "09478"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "lra-mue",
+   "title": "Landkreis Mühldorf a. Inn",
+   "areas": [
+    {
+     "ags": "09183"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "rosenheim",
+   "title": "Landkreis Rosenheim",
+   "areas": [
+    {
+     "ags": "09187"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "roth",
+   "title": "Landkreis Roth",
+   "areas": [
+    {
+     "ags": "09576"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "lra-schweinfurt",
+   "title": "Landkreis Schweinfurt",
+   "areas": [
+    {
+     "ags": "09678"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "eww-suew",
+   "title": "Landkreis Südliche Weinstraße",
+   "areas": [
+    {
+     "ags": "07337"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "kreis-tir",
+   "title": "Landkreis Tirschenreuth",
+   "areas": [
+    {
+     "ags": "09377"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "tuebingen",
+   "title": "Landkreis Tübingen",
+   "areas": [
+    {
+     "ags": "08416"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "landkreisbetriebe",
+   "title": "Landkreisbetriebe Neuburg-Schrobenhausen",
+   "areas": [
+    {
+     "ags": "09185"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "aic-fdb",
+   "title": "Landratsamt Aichach-Friedberg",
+   "areas": [
+    {
+     "ags": "09771"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "lra-dah",
+   "title": "Landratsamt Dachau",
+   "areas": [
+    {
+     "ags": "09174"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "lra-regensburg",
+   "title": "Landratsamt Regensburg",
+   "areas": [
+    {
+     "ags": "09375"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "neustadt",
+   "title": "Neustadt a.d. Waldnaab",
+   "areas": [
+    {
+     "ags": "09374"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "pullach",
+   "title": "Pullach im Isartal",
+   "areas": [
+    {
+     "ags": "09184",
+     "part": [
+      "Pullach i. Isartal"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "fulda-stadt",
+   "title": "Stadt Fulda",
+   "areas": [
+    {
+     "ags": "06631",
+     "part": [
+      "Fulda"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "kaufbeuren",
+   "title": "Stadt Kaufbeuren",
+   "areas": [
+    {
+     "ags": "09762"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "koenigstein",
+   "title": "Stadt Königstein im Taunus",
+   "areas": [
+    {
+     "ags": "06434",
+     "part": [
+      "Königstein im Taunus"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "memmingen",
+   "title": "Stadt Memmingen",
+   "areas": [
+    {
+     "ags": "09764"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "regensburg",
+   "title": "Stadt Regensburg",
+   "areas": [
+    {
+     "ags": "09362"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "unterschleissheim",
+   "title": "Stadt Unterschleißheim",
+   "areas": [
+    {
+     "ags": "09184",
+     "part": [
+      "Unterschleißheim"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "wgv",
+   "title": "WGV Recycling GmbH",
+   "areas": [
+    {
+     "ags": "09173"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "zaso",
+   "title": "Zweckverband Abfallwirtschaft Saale-Orla",
+   "areas": [
+    {
+     "ags": "16073"
+    },
+    {
+     "ags": "16075"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
+   "key": "zv-muc-so",
+   "title": "Zweckverband München-Südost",
+   "areas": [
+    {
+     "ags": "09184",
+     "part": [
+      "Aying",
+      "Brunnthal",
+      "Hohenbrunn",
+      "Höhenkirchen-Siegertsbrunn",
+      "Neubiberg",
+      "Putzbrunn"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "hausmuell",
+   "key": "azv",
+   "title": "Abfallwirtschaftszweckverband Wartburgkreis (AZV)",
+   "areas": [
+    {
+     "ags": "16063"
+    }
+   ]
+  },
+  {
+   "provider": "hausmuell",
+   "key": "boerde",
+   "title": "Landkreis Börde AöR (KsB)",
+   "areas": [
+    {
+     "ags": "15083"
+    }
+   ]
+  },
+  {
+   "provider": "hausmuell",
+   "key": "ew",
+   "title": "Eichsfeldwerke GmbH",
+   "areas": [
+    {
+     "ags": "16061"
+    }
+   ]
+  },
+  {
+   "provider": "hausmuell",
+   "key": "ebkds",
+   "title": "Eigenbetrieb Kommunalwirtschaftliche Dienstleistungen Suhl (EBKDS)",
+   "areas": [
+    {
+     "ags": "16054"
+    }
+   ]
+  },
+  {
+   "provider": "hausmuell",
+   "key": "schmalkalden-meiningen",
+   "title": "Kreiswerke Schmalkalden-Meiningen GmbH",
+   "areas": [
+    {
+     "ags": "16066"
+    }
+   ]
+  },
+  {
+   "provider": "hausmuell",
+   "key": "wesel",
+   "title": "ASG Wesel",
+   "areas": [
+    {
+     "ags": "05170",
+     "part": [
+      "Wesel"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "muellabfuhr",
+   "key": "7",
+   "title": "Landkreis Hildburghausen",
+   "areas": [
+    {
+     "ags": "16069"
+    }
+   ]
+  },
+  {
+   "provider": "muellabfuhr",
+   "key": "31",
+   "title": "Landkreis Wittenberg",
+   "areas": [
+    {
+     "ags": "15091"
+    }
+   ]
+  },
+  {
+   "provider": "muellabfuhr",
+   "key": "40",
+   "title": "Burgenlandkreis",
+   "areas": [
+    {
+     "ags": "15084"
+    }
+   ]
+  },
+  {
+   "provider": "muellabfuhr",
+   "key": "39",
+   "title": "Dessau-Roßlau",
+   "areas": [
+    {
+     "ags": "15001"
+    }
+   ]
+  },
+  {
+   "provider": "muellabfuhr",
+   "key": "194",
+   "title": "Weimarer Land",
+   "areas": [
+    {
+     "ags": "16071"
+    }
+   ]
+  },
+  {
+   "provider": "muellabfuhr",
+   "key": "12",
+   "title": "Landkreis Sömmerda",
+   "areas": [
+    {
+     "ags": "16068"
+    }
+   ]
+  },
+  {
+   "provider": "muellabfuhr",
+   "key": "35",
+   "title": "Saalekreis",
+   "areas": [
+    {
+     "ags": "15088"
+    }
+   ]
+  },
+  {
+   "provider": "offizium",
+   "key": "rhoen-grabfeld",
+   "title": "Landkreis Rhön-Grabfeld",
+   "areas": [
+    {
+     "ags": "09673"
+    }
+   ]
+  }
+ ]
+}
