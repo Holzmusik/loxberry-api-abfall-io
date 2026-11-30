@@ -4,6 +4,7 @@ import path from "node:path";
 import { AWIDO_CUSTOMERS } from "../src-ts/lib/awido-service.js";
 import { HAUSMUELL_PROVIDERS } from "../src-ts/lib/hausmuell-service.js";
 import { OFFIZIUM_INSTANCES } from "../src-ts/lib/offizium-service.js";
+import { clearServiceMapCacheForTests, loadServiceMap, loadUnavailableServiceKeys, searchServiceRegions } from "../src-ts/lib/service-map.js";
 
 const root = path.resolve(__dirname, "..");
 const read = (p: string) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"));
@@ -63,5 +64,19 @@ describe("region map (Location tab)", () => {
       expect(known[op.provider], `unknown provider ${op.provider}`).to.exist;
       expect(known[op.provider].has(String(op.key).toLowerCase()), `${op.provider}:${op.key} (${op.title})`).to.equal(true);
     }
+  });
+
+  it("never puts a known-unavailable abfall.io key on the map or in the region search", () => {
+    const blocked = loadUnavailableServiceKeys(path.join(root, "data", "abfallio-unavailable.json"));
+    expect(blocked.size).to.be.at.least(10);
+    for (const op of cov.operators) {
+      if (op.provider === "abfallio") expect(blocked.has(op.key.toLowerCase()), op.title).to.equal(false);
+    }
+    clearServiceMapCacheForTests();
+    const ids = loadServiceMap().map((e) => e.service_id.toLowerCase());
+    for (const k of blocked) expect(ids, k).to.not.include(k);
+    // the replacement keys found on the operators' calendar pages are offered instead
+    expect(searchServiceRegions("Traunstein").map((r) => r.id)).to.include("4f015b3440c907b8ed7d46fc0f09c02a");
+    expect(searchServiceRegions("Rhein-Neckar").map((r) => r.id)).to.deep.equal(["d844c959fa3b5e77aaefe2fd14686546"]);
   });
 });

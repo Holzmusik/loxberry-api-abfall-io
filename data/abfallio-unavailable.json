@@ -1,0 +1,95 @@
+{
+ "_comment": "abfall.io service keys that do not work (checked 2026-11-30): 'key_rejected' = abfall.io rejects the key (operator moved to a new key - see data/abfallio-service-map.json for the replacements found so far), 'origin_bound' = the key only answers requests from the operator's own website. Hidden from the region list, also when the list is refreshed from Home Assistant.",
+ "keys": [
+  {
+   "service_id": "0d7a92192ba3ae914c028ac37d73e222",
+   "title": "KELL Kommunalentsorgung Landkreis Leipzig GmbH",
+   "reason": "origin_bound"
+  },
+  {
+   "service_id": "0ff491ffdf614d6f34870659c0c8d917",
+   "title": "Landkreis Limburg-Weilburg",
+   "reason": "key_rejected"
+  },
+  {
+   "service_id": "1a1e7b200165683738adddc4bd0199a2",
+   "title": "Landkreis Heilbronn",
+   "reason": "key_rejected"
+  },
+  {
+   "service_id": "279cc5db4db838d1cfbf42f6f0176a90",
+   "title": "Landratsamt Traunstein",
+   "reason": "key_rejected"
+  },
+  {
+   "service_id": "342cedd68ca114560ed4ca4b7c4e5ab6",
+   "title": "Landkreis Ostallgäu",
+   "reason": "key_rejected"
+  },
+  {
+   "service_id": "39886c5699d14e040063c0142cd0740b",
+   "title": "Landkreis Sigmaringen",
+   "reason": "key_rejected"
+  },
+  {
+   "service_id": "4e33d4f09348fdcc924341bf2f27ec86",
+   "title": "VIVO Landkreis Miesbach",
+   "reason": "key_rejected"
+  },
+  {
+   "service_id": "594f805eb33677ad5bc645aeeeaf2623",
+   "title": "Abfallwirtschaft Landkreis Kitzingen",
+   "reason": "key_rejected"
+  },
+  {
+   "service_id": "595f903540a36fe8610ec39aa3a06f6a",
+   "title": "Abfallwirtschaft Landkreis Freudenstadt",
+   "reason": "key_rejected"
+  },
+  {
+   "service_id": "690a3ae4906c52b232c1322e2f88550c",
+   "title": "Landkreis Calw",
+   "reason": "key_rejected"
+  },
+  {
+   "service_id": "76bdaac8568082d77e7a90cb41129f9b",
+   "title": "Abfallwirtschaft Landkreis Böblingen",
+   "reason": "origin_bound"
+  },
+  {
+   "service_id": "7dd0d724cbbd008f597d18fcb1f474cb",
+   "title": "Göttinger Entsorgungsbetriebe",
+   "reason": "key_rejected"
+  },
+  {
+   "service_id": "7df877d4f0e63decfb4d11686c54c5d6",
+   "title": "Abfallwirtschaft Landkreis Landsberg am Lech",
+   "reason": "key_rejected"
+  },
+  {
+   "service_id": "914fb9d000a9a05af4fd54cfba478860",
+   "title": "Rhein-Neckar-Kreis",
+   "reason": "key_rejected"
+  },
+  {
+   "service_id": "951da001077dc651a3bf437bc829964e",
+   "title": "Landkreis Bayreuth",
+   "reason": "key_rejected"
+  },
+  {
+   "service_id": "9583a2fa1df97ed95363382c73b41b1b",
+   "title": "ALBA Berlin",
+   "reason": "key_rejected"
+  },
+  {
+   "service_id": "d287412901d68d66825e588a60c94641",
+   "title": "Landkreis Rottweil",
+   "reason": "key_rejected"
+  },
+  {
+   "service_id": "41cec8bb0482f3002c699cc11a9ea678",
+   "title": "Landkreis Bayreuth (neuer Widget-Schlüssel)",
+   "reason": "origin_bound"
+  }
+ ]
+}
