@@ -1635,33 +1635,58 @@ function abfallioMapSelect(ags, zoom) {
 function abfallioMapSearch(q) {
     var M = abfallioMap, el = document.getElementById('abfallio-map-results');
     var f = hmFold(String(q || '').trim());
-    el.innerHTML = '';
-    if (f.length < 2) { el.style.display = 'none'; return; }
+    if (f.length < 2) { el.innerHTML = ''; el.style.display = 'none'; return; }
+    // Municipality / village index (~1 MB, ~48,000 names): fetched on the first search only.
+    if (!M.places && !M.placesLoading) {
+        M.placesLoading = true;
+        fetch('region-places.json', { credentials: 'same-origin' })
+            .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(function(d) {
+                // Flatten once: [{n: name, g: municipality, f: folded name, a: district}]
+                var list = [];
+                Object.keys(d).forEach(function(a) {
+                    (d[a] || []).forEach(function(e) {
+                        var i = e.indexOf('|');
+                        var n = i < 0 ? e : e.slice(0, i);
+                        list.push({ n: n, g: i < 0 ? '' : e.slice(i + 1), f: hmFold(n), a: a });
+                    });
+                });
+                M.places = list;
+                abfallioMapSearch(document.getElementById('abfallio-map-search').value);
+            })
+            .catch(function() { M.places = []; });
+    }
     var hits = [], seen = {};
-    var push = function(label, ags) {
-        if (hits.length >= 12 || seen[label + ags]) return;
-        seen[label + ags] = 1;
-        hits.push({ label: label, ags: ags });
+    // score: 0 = exact name, 1 = name starts with the query, 2 = contained anywhere
+    var score = function(name) { var n = hmFold(name); return n === f ? 0 : n.indexOf(f) === 0 ? 1 : n.indexOf(f) !== -1 ? 2 : -1; };
+    var push = function(sc, kind, label, ags) {
+        if (sc < 0 || seen[label + '|' + ags]) return;
+        seen[label + '|' + ags] = 1;
+        hits.push({ sc: sc, kind: kind, label: label, ags: ags });
     };
     Object.keys(M.kreise).forEach(function(a) {
         var k = M.kreise[a];
-        if (hmFold(k.name).indexOf(f) !== -1) push(k.name + ' (' + k.type + ')', a);
+        push(score(k.name), 0, k.name + ' (' + k.type + ')', a);
     });
     M.ops.forEach(function(op) {
-        if (hmFold(op.title).indexOf(f) !== -1 && op.areas.length) push(op.title + ' · ' + abfallioMapSourceLabel(op.provider), op.areas[0].ags);
-        op.areas.forEach(function(a) {
-            (a.part || []).forEach(function(n) {
-                if (hmFold(n).indexOf(f) !== -1 && M.kreise[a.ags]) push(n + ' – ' + M.kreise[a.ags].name, a.ags);
-            });
-        });
+        if (op.areas.length) push(score(op.title), 1, op.title + ' · ' + abfallioMapSourceLabel(op.provider), op.areas[0].ags);
     });
+    (M.places || []).forEach(function(p) {
+        var pos = p.f.indexOf(f);
+        if (pos < 0 || !M.kreise[p.a]) return;
+        push(p.f === f ? 0 : pos === 0 ? 1 : 2, 2, p.n + (p.g ? ' (' + p.g + ')' : '') + ' – ' + M.kreise[p.a].name, p.a);
+    });
+    hits.sort(function(x, y) { return x.sc - y.sc || x.kind - y.kind || x.label.localeCompare(y.label, 'de'); });
+    hits = hits.slice(0, 15);
+    el.innerHTML = '';
     if (hits.length === 0) {
-        el.innerHTML = '<div class="search-result-msg" style="color:#999;">' + tt('LOCATION', 'MSG_NO_RESULTS') + '</div>';
+        el.innerHTML = '<div class="search-result-msg" style="color:#999;">' + tt(M.places ? 'LOCATION' : 'HAUSMUELL', M.places ? 'MSG_NO_RESULTS' : 'MSG_LOADING') + '</div>';
     }
     hits.forEach(function(h) {
         var d = document.createElement('div');
         d.className = 'search-result';
         d.textContent = h.label;
+        if (M.cover[h.ags]) d.style.fontWeight = '600';
         d.onclick = function() { el.style.display = 'none'; abfallioMapSelect(h.ags, true); };
         el.appendChild(d);
     });

@@ -39,7 +39,7 @@ Genannte Marken und Produktnamen (z. B. LoxBerry, Loxone, abfall.io, hausmuell.i
 
 ### Kartendaten
 
-Die Kreisgrenzen der Regionskarte stammen aus „Verwaltungsgebiete 1:2 500 000“ (VG2500) des Bundesamts für Kartographie und Geodäsie: © GeoBasis-DE / BKG (2026), Datenlizenz Deutschland – Namensnennung – Version 2.0 (https://www.govdata.de/dl-de/by-2-0). Die Daten wurden vereinfacht (Linien geglättet). Welche Datenquelle welchen Kreis abdeckt, wurde aus den Ortslisten der Dienste ermittelt und kann unvollständig sein.
+Die Kreisgrenzen der Regionskarte stammen aus „Verwaltungsgebiete 1:2 500 000“ (VG2500) des Bundesamts für Kartographie und Geodäsie: © GeoBasis-DE / BKG (2026), Datenlizenz Deutschland – Namensnennung – Version 2.0 (https://www.govdata.de/dl-de/by-2-0). Die Daten wurden vereinfacht (Linien geglättet). Die Ortssuche nutzt die Gemeinde- und Ortsnamen aus „Geographische Namen 1:250 000“ (GN250) des BKG, ebenfalls © GeoBasis-DE / BKG (2026), dl-de/by-2-0. Welche Datenquelle welchen Kreis abdeckt, wurde aus den Ortslisten der Dienste ermittelt und kann unvollständig sein.
 
 ## English
 
@@ -74,4 +74,4 @@ Named brands (e.g. LoxBerry, Loxone, abfall.io, hausmuell.info, AWIDO) belong to
 
 ### Map data
 
-The district boundaries of the region map come from "Verwaltungsgebiete 1:2 500 000" (VG2500) by the German Federal Agency for Cartography and Geodesy: © GeoBasis-DE / BKG (2026), Data licence Germany – attribution – version 2.0 (https://www.govdata.de/dl-de/by-2-0). The data was simplified (smoothed lines). Which data source covers which district was derived from the services' place lists and may be incomplete.
+The district boundaries of the region map come from "Verwaltungsgebiete 1:2 500 000" (VG2500) by the German Federal Agency for Cartography and Geodesy: © GeoBasis-DE / BKG (2026), Data licence Germany – attribution – version 2.0 (https://www.govdata.de/dl-de/by-2-0). The data was simplified (smoothed lines). The place search uses the municipality and settlement names from "Geographische Namen 1:250 000" (GN250) by the BKG, also © GeoBasis-DE / BKG (2026), dl-de/by-2-0. Which data source covers which district was derived from the services' place lists and may be incomplete.
