@@ -282,6 +282,47 @@ $waste_plugin_css .= <<<'WASTE_CSS'
         #abfallio-root .tab-content .ui-input-text input { border: none !important; }
         #abfallio-root .category-filter-checkboxes input[type="checkbox"],
         #abfallio-root .abfallio-provider-switch input[type="radio"] { accent-color: #2e7d32; }
+
+        /* Region map (Location tab) */
+        #abfallio-root .abfallio-map-box { margin-bottom: 1.25rem; border: 1px solid #c8e6c9; border-radius: 8px; padding: 0.75rem 1rem; background: #fff; }
+        #abfallio-root .abfallio-map-box > summary { cursor: pointer; font-weight: 600; color: #2e7d32 !important; font-size: 1.02em; }
+        #abfallio-root .abfallio-map-intro { margin: 0.5rem 0 0.75rem; font-size: 0.9em; color: #444 !important; }
+        #abfallio-root .abfallio-map-layout { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+        #abfallio-root .abfallio-map-stage { position: relative; flex: 1 1 340px; max-width: min(100%, calc(72vh * 0.752)); aspect-ratio: 1000 / 1330;
+            border: 1px solid #e0e0e0; border-radius: 8px; background: #f7fafc; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+        #abfallio-root .abfallio-map-stage svg { display: block; width: 100%; height: 100%; cursor: grab; }
+        #abfallio-root .abfallio-map-stage svg.dragging { cursor: grabbing; }
+        #abfallio-root .abfallio-map-stage path.k { stroke: #b0bec5; stroke-width: 0.6; vector-effect: non-scaling-stroke; fill: #eceff1; }
+        #abfallio-root .abfallio-map-stage path.k.full { fill: #43a047; stroke: #f1f8e9; cursor: pointer; }
+        #abfallio-root .abfallio-map-stage path.k.part { fill: #a5d6a7; stroke: #f1f8e9; cursor: pointer; }
+        #abfallio-root .abfallio-map-stage path.k:hover { fill: #fdd835; }
+        #abfallio-root .abfallio-map-stage path.k.sel { fill: #1e88e5; }
+        #abfallio-root .abfallio-map-stage path.k.cur { stroke: #e65100; stroke-width: 2.4; }
+        #abfallio-root .abfallio-map-stage path.laender { fill: none; stroke: #546e7a; stroke-width: 1.3; vector-effect: non-scaling-stroke; pointer-events: none; }
+        #abfallio-root .abfallio-map-zoom { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 4px; z-index: 2; }
+        #abfallio-root .abfallio-map-zoom button { width: 32px; height: 32px; border: 1px solid #cfd8dc; border-radius: 6px; background: #fff; color: #333; font-size: 18px; line-height: 1; cursor: pointer; padding: 0; }
+        #abfallio-root .abfallio-map-zoom button:hover { background: #e8f5e9; }
+        #abfallio-root .abfallio-map-tip { position: absolute; z-index: 3; pointer-events: none; background: rgba(33,33,33,0.88); color: #fff !important; font-size: 0.8em;
+            padding: 3px 8px; border-radius: 4px; white-space: nowrap; transform: translate(-50%, -130%); }
+        #abfallio-root .abfallio-map-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #777 !important; font-size: 0.9em; pointer-events: none; }
+        #abfallio-root .abfallio-map-side { flex: 1 1 260px; min-width: 0; }
+        #abfallio-root .abfallio-map-side .search-results { max-height: 240px; overflow-y: auto; }
+        #abfallio-root .abfallio-map-info { margin: 0.75rem 0; padding: 0.75rem; border: 1px solid #e0e0e0; border-radius: 8px; background: #fafafa; font-size: 0.9em; }
+        #abfallio-root .abfallio-map-info h4 { margin: 0 0 0.15rem; font-size: 1.05em; color: #1b5e20 !important; }
+        #abfallio-root .abfallio-map-info .abfallio-map-type { color: #666 !important; font-size: 0.85em; margin-bottom: 0.5rem; }
+        #abfallio-root .abfallio-map-op { display: flex; gap: 0.6rem; align-items: center; justify-content: space-between; padding: 0.5rem 0; border-top: 1px solid #e8e8e8; }
+        #abfallio-root .abfallio-map-op .t { font-weight: 600; color: #333 !important; }
+        #abfallio-root .abfallio-map-op .s { color: #666 !important; font-size: 0.85em; }
+        #abfallio-root .abfallio-map-op .btn { white-space: nowrap; padding: 6px 12px; font-size: 0.9em; }
+        #abfallio-root .abfallio-map-muted { color: #777 !important; font-size: 0.85em; margin: 0.25rem 0; }
+        #abfallio-root .abfallio-map-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.82em; margin: 0.25rem 0 0.4rem; }
+        #abfallio-root .abfallio-map-legend li { display: flex; align-items: center; gap: 0.35rem; color: #555 !important; }
+        #abfallio-root .abfallio-map-legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid #b0bec5; }
+        #abfallio-root .abfallio-map-legend .sw-full { background: #43a047; }
+        #abfallio-root .abfallio-map-legend .sw-part { background: #a5d6a7; }
+        #abfallio-root .abfallio-map-legend .sw-none { background: #eceff1; }
+        #abfallio-root .abfallio-map-legend .sw-cur { background: #fff; border: 2px solid #e65100; }
+        #abfallio-root .abfallio-map-attr { margin-top: 0.5rem; font-size: 0.72em; color: #888 !important; }
 WASTE_CSS;
 
 if ($use_loxberry_frame) {
@@ -436,6 +477,51 @@ if (!$use_loxberry_frame) {
 
     <!-- LOCATION TAB: Entsorgungsregion zuerst, dann Straße -->
     <div class="tab-content<?= $tab === 'location' ? ' active' : '' ?>" id="tab-location">
+        <?php
+        // Region map: open while no address is stored yet. The current source/key outline the matching district.
+        $mapCurrentKey = [
+            'abfallio' => $serviceKey,
+            'hausmuell' => (string) ($hmConfig['subdomain'] ?? ''),
+            'muellabfuhr' => (string) $mfMandatorId,
+            'awido' => (string) $awCustomer,
+            'offizium' => (string) $ofInstance,
+        ][$provider] ?? '';
+        $mapOpen = $hmLocationLabel === '' && $mfLocationLabel === '' && $awLocationLabel === ''
+            && $ofLocationLabel === '' && empty($location['street_name']) && empty($location['house_id']);
+        ?>
+        <details class="abfallio-map-box" id="abfallio-map-box" data-testid="abfallio-map-box"<?= $mapOpen ? ' open' : '' ?>
+                 data-provider="<?= htmlspecialchars((string) $provider) ?>" data-key="<?= htmlspecialchars($mapCurrentKey) ?>">
+            <summary><?= htmlspecialchars(AbfallioI18N::t('MAP', 'SECTION')) ?></summary>
+            <p class="abfallio-map-intro"><?= htmlspecialchars(AbfallioI18N::t('MAP', 'INTRO')) ?></p>
+            <div class="abfallio-map-layout">
+                <div class="abfallio-map-stage" id="abfallio-map-stage">
+                    <div class="abfallio-map-zoom">
+                        <button type="button" data-zoom="in" title="<?= htmlspecialchars(AbfallioI18N::t('MAP', 'ZOOM_IN')) ?>">+</button>
+                        <button type="button" data-zoom="out" title="<?= htmlspecialchars(AbfallioI18N::t('MAP', 'ZOOM_OUT')) ?>">−</button>
+                        <button type="button" data-zoom="reset" title="<?= htmlspecialchars(AbfallioI18N::t('MAP', 'ZOOM_RESET')) ?>">⤢</button>
+                    </div>
+                    <div class="abfallio-map-tip" id="abfallio-map-tip" hidden></div>
+                    <div class="abfallio-map-msg" id="abfallio-map-msg"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'MSG_LOADING')) ?></div>
+                </div>
+                <div class="abfallio-map-side">
+                    <input type="text" id="abfallio-map-search" data-role="none" autocomplete="off" spellcheck="false"
+                           placeholder="<?= htmlspecialchars(AbfallioI18N::t('MAP', 'SEARCH_PLACEHOLDER')) ?>">
+                    <div class="search-results" id="abfallio-map-results" style="display:none;"></div>
+                    <div class="abfallio-map-info" id="abfallio-map-info" data-testid="abfallio-map-info">
+                        <p class="abfallio-map-muted"><?= htmlspecialchars(AbfallioI18N::t('MAP', 'PICK_HINT')) ?></p>
+                    </div>
+                    <ul class="abfallio-map-legend">
+                        <li><span class="sw sw-full"></span><?= htmlspecialchars(AbfallioI18N::t('MAP', 'LEGEND_FULL')) ?></li>
+                        <li><span class="sw sw-part"></span><?= htmlspecialchars(AbfallioI18N::t('MAP', 'LEGEND_PART')) ?></li>
+                        <li><span class="sw sw-none"></span><?= htmlspecialchars(AbfallioI18N::t('MAP', 'LEGEND_NONE')) ?></li>
+                        <li><span class="sw sw-cur"></span><?= htmlspecialchars(AbfallioI18N::t('MAP', 'LEGEND_CURRENT')) ?></li>
+                    </ul>
+                    <p class="abfallio-map-muted"><?= htmlspecialchars(AbfallioI18N::t('MAP', 'HINT_ZOOM')) ?></p>
+                </div>
+            </div>
+            <p class="abfallio-map-attr"><?= htmlspecialchars(AbfallioI18N::t('MAP', 'ATTRIBUTION')) ?></p>
+        </details>
+
         <div class="form-group abfallio-provider-switch" data-testid="abfallio-provider-switch" style="margin-bottom:1.25rem; padding:0.75rem 1rem; border:1px solid #e0e0e0; border-radius:8px; background:#fafafa;">
             <label style="margin-bottom:0.4rem;"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'LABEL_PROVIDER')) ?></label>
             <label style="display:flex; gap:0.5rem; align-items:flex-start; font-weight:normal; margin:0.2rem 0;">
@@ -1301,19 +1387,328 @@ function abfallioSetProvider(value) {
         var el = document.getElementById('abfallio-provider-' + p);
         if (el) el.style.display = p === value ? '' : 'none';
     });
-    abfallioPostForm({ action: 'set_provider', provider: value })
+    var saved = abfallioPostForm({ action: 'set_provider', provider: value })
         .then(function(resp) {
             if (resp && resp.success) {
                 showAlert('tab-location', tt('HAUSMUELL', 'MSG_PROVIDER_SAVED'), 'success');
             } else {
                 showAlert('tab-location', 'Error: ' + ((resp && resp.error) || 'Unknown'), 'error');
             }
+            return !!(resp && resp.success);
         })
-        .catch(function() { showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); });
+        .catch(function() { showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); return false; });
     if (value === 'hausmuell') hmInit();
     if (value === 'muellabfuhr') mfInit();
     if (value === 'awido') awInit();
     if (value === 'offizium') ofInit();
+    return saved;
+}
+
+/* ---- Region map: supported districts, click → data source + region preset ---- */
+var abfallioMap = { loaded: false, W: 1000, H: 1330, vb: null, svg: null, paths: {}, kreise: {}, cover: {}, ops: [], sel: null };
+
+function abfallioMapInit() {
+    var box = document.getElementById('abfallio-map-box');
+    if (!box) return;
+    var load = function() { if (box.open && !abfallioMap.loaded) { abfallioMap.loaded = true; abfallioMapLoad(); } };
+    box.addEventListener('toggle', load);
+    load();
+}
+
+function abfallioMapLoad() {
+    var msg = document.getElementById('abfallio-map-msg');
+    var get = function(u) { return fetch(u, { credentials: 'same-origin' }).then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+    Promise.all([get('region-map.json'), get('region-coverage.json')])
+        .then(function(res) { abfallioMapBuild(res[0], res[1]); msg.style.display = 'none'; })
+        .catch(function() { abfallioMap.loaded = false; msg.textContent = tt('MAP', 'LOAD_FAILED'); });
+}
+
+function abfallioMapSourceLabel(p) {
+    return tt('MAP', 'SRC_' + String(p).toUpperCase(), p);
+}
+
+function abfallioMapBuild(geo, cov) {
+    var M = abfallioMap, NS = 'http://www.w3.org/2000/svg';
+    var stage = document.getElementById('abfallio-map-stage');
+    M.W = geo.width; M.H = geo.height;
+    M.ops = Array.isArray(cov.operators) ? cov.operators : [];
+    M.ops.forEach(function(op) {
+        (op.areas || []).forEach(function(a) {
+            (M.cover[a.ags] = M.cover[a.ags] || []).push({ op: op, part: Array.isArray(a.part) ? a.part : null });
+        });
+    });
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', tt('MAP', 'SECTION'));
+    geo.kreise.forEach(function(k) {
+        var p = document.createElementNS(NS, 'path');
+        var c = M.cover[k.ags];
+        var full = c && c.some(function(e) { return !e.part; });
+        p.setAttribute('d', k.d);
+        p.setAttribute('class', 'k' + (c ? (full ? ' full' : ' part') : ''));
+        p.setAttribute('data-ags', k.ags);
+        svg.appendChild(p);
+        M.paths[k.ags] = p;
+        M.kreise[k.ags] = k;
+    });
+    var l = document.createElementNS(NS, 'path');
+    l.setAttribute('d', geo.laender || '');
+    l.setAttribute('class', 'laender');
+    svg.appendChild(l);
+    stage.appendChild(svg);
+    M.svg = svg;
+    abfallioMapSetView({ x: 0, y: 0, w: M.W, h: M.H });
+    abfallioMapMarkCurrent();
+    abfallioMapWire(stage, svg);
+}
+
+function abfallioMapMarkCurrent() {
+    var M = abfallioMap, box = document.getElementById('abfallio-map-box');
+    var prov = box.getAttribute('data-provider') || '', key = (box.getAttribute('data-key') || '').toLowerCase();
+    if (!key) return;
+    M.ops.forEach(function(op) {
+        if (op.provider !== prov || String(op.key).toLowerCase() !== key) return;
+        op.areas.forEach(function(a) { var p = M.paths[a.ags]; if (p) p.classList.add('cur'); });
+    });
+}
+
+function abfallioMapSetView(v) {
+    var M = abfallioMap;
+    var w = Math.min(M.W * 1.05, Math.max(M.W / 40, v.w));
+    var h = w * M.H / M.W;
+    var x = Math.min(M.W - w * 0.3, Math.max(-w * 0.7, v.x));
+    var y = Math.min(M.H - h * 0.3, Math.max(-h * 0.7, v.y));
+    M.vb = { x: x, y: y, w: w, h: h };
+    M.svg.setAttribute('viewBox', x + ' ' + y + ' ' + w + ' ' + h);
+}
+
+function abfallioMapZoomAt(px, py, f) {
+    var v = abfallioMap.vb;
+    abfallioMapSetView({ x: px - (px - v.x) * f, y: py - (py - v.y) * f, w: v.w * f });
+}
+
+/** Client (screen) coordinates → map coordinates. */
+function abfallioMapPoint(cx, cy) {
+    var r = abfallioMap.svg.getBoundingClientRect(), v = abfallioMap.vb;
+    return { x: v.x + (cx - r.left) / r.width * v.w, y: v.y + (cy - r.top) / r.height * v.h };
+}
+
+function abfallioMapWire(stage, svg) {
+    var M = abfallioMap, tip = document.getElementById('abfallio-map-tip');
+    var pointers = {}, start = null, moved = 0, pinch = null, downPath = null;
+    svg.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        var p = abfallioMapPoint(e.clientX, e.clientY);
+        abfallioMapZoomAt(p.x, p.y, e.deltaY < 0 ? 0.8 : 1.25);
+    }, { passive: false });
+    svg.addEventListener('pointerdown', function(e) {
+        pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var ids = Object.keys(pointers);
+        if (ids.length === 1) {
+            start = { x: e.clientX, y: e.clientY, vb: M.vb };
+            moved = 0;
+            downPath = e.target && e.target.classList && e.target.classList.contains('k') ? e.target : null;
+        } else if (ids.length === 2) {
+            var a = pointers[ids[0]], b = pointers[ids[1]];
+            pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) };
+            moved = 99;
+        }
+        try { svg.setPointerCapture(e.pointerId); } catch (err) { /* old browser */ }
+    });
+    svg.addEventListener('pointermove', function(e) {
+        if (!pointers[e.pointerId]) {
+            var t = e.target;
+            if (t && t.classList && t.classList.contains('k')) {
+                var r = stage.getBoundingClientRect();
+                var k = M.kreise[t.getAttribute('data-ags')];
+                tip.textContent = k ? k.name : '';
+                tip.style.left = (e.clientX - r.left) + 'px';
+                tip.style.top = (e.clientY - r.top) + 'px';
+                tip.hidden = false;
+            } else {
+                tip.hidden = true;
+            }
+            return;
+        }
+        pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+        tip.hidden = true;
+        var ids = Object.keys(pointers);
+        if (ids.length === 2 && pinch) {
+            var a = pointers[ids[0]], b = pointers[ids[1]];
+            var d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (d > 0) {
+                var mid = abfallioMapPoint((a.x + b.x) / 2, (a.y + b.y) / 2);
+                abfallioMapZoomAt(mid.x, mid.y, pinch.d / d);
+                pinch.d = d;
+            }
+        } else if (ids.length === 1 && start) {
+            var dx = e.clientX - start.x, dy = e.clientY - start.y;
+            moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
+            if (moved > 4) {
+                svg.classList.add('dragging');
+                var r2 = svg.getBoundingClientRect();
+                abfallioMapSetView({ x: start.vb.x - dx / r2.width * start.vb.w, y: start.vb.y - dy / r2.height * start.vb.h, w: start.vb.w });
+            }
+        }
+    });
+    var up = function(e) {
+        if (!pointers[e.pointerId]) return;
+        delete pointers[e.pointerId];
+        var left = Object.keys(pointers).length;
+        if (left === 0) {
+            svg.classList.remove('dragging');
+            if (e.type === 'pointerup' && moved <= 4 && downPath) abfallioMapSelect(downPath.getAttribute('data-ags'), false);
+            start = null; pinch = null; downPath = null;
+        } else if (left === 1) {
+            var id = Object.keys(pointers)[0];
+            start = { x: pointers[id].x, y: pointers[id].y, vb: M.vb };
+            pinch = null;
+        }
+    };
+    svg.addEventListener('pointerup', up);
+    svg.addEventListener('pointercancel', up);
+    svg.addEventListener('pointerleave', function() { tip.hidden = true; });
+    stage.querySelectorAll('.abfallio-map-zoom button').forEach(function(b) {
+        b.addEventListener('click', function() {
+            var z = b.getAttribute('data-zoom'), v = M.vb;
+            if (z === 'reset') { abfallioMapSetView({ x: 0, y: 0, w: M.W }); return; }
+            abfallioMapZoomAt(v.x + v.w / 2, v.y + v.h / 2, z === 'in' ? 0.67 : 1.5);
+        });
+    });
+    var q = document.getElementById('abfallio-map-search');
+    q.addEventListener('input', function() { abfallioMapSearch(q.value); });
+}
+
+function abfallioMapSelect(ags, zoom) {
+    var M = abfallioMap, p = M.paths[ags], k = M.kreise[ags];
+    if (!p || !k) return;
+    if (M.sel && M.paths[M.sel]) M.paths[M.sel].classList.remove('sel');
+    p.classList.add('sel');
+    M.sel = ags;
+    if (zoom) {
+        var b = p.getBBox();
+        var w = Math.max(b.width, b.height * M.W / M.H) * 2.2;
+        w = Math.max(w, M.W / 8);
+        var h = w * M.H / M.W;
+        abfallioMapSetView({ x: b.x + b.width / 2 - w / 2, y: b.y + b.height / 2 - h / 2, w: w });
+    }
+    var info = document.getElementById('abfallio-map-info');
+    info.innerHTML = '';
+    var h4 = document.createElement('h4');
+    h4.textContent = k.name;
+    info.appendChild(h4);
+    var ty = document.createElement('div');
+    ty.className = 'abfallio-map-type';
+    ty.textContent = k.type;
+    info.appendChild(ty);
+    var entries = (M.cover[ags] || []).slice().sort(function(a, b) { return (a.part ? 1 : 0) - (b.part ? 1 : 0); });
+    if (entries.length === 0) {
+        var none = document.createElement('p');
+        none.className = 'abfallio-map-muted';
+        none.textContent = tt('MAP', 'NO_SOURCE');
+        info.appendChild(none);
+        return;
+    }
+    entries.forEach(function(e) {
+        var row = document.createElement('div');
+        row.className = 'abfallio-map-op';
+        var txt = document.createElement('div');
+        var t = document.createElement('div');
+        t.className = 't';
+        t.textContent = e.op.title;
+        var s = document.createElement('div');
+        s.className = 's';
+        s.textContent = abfallioMapSourceLabel(e.op.provider) + (e.part ? ' · ' + tt('MAP', 'ONLY') + ' ' + e.part.join(', ') : '');
+        txt.appendChild(t);
+        txt.appendChild(s);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-primary';
+        btn.textContent = tt('MAP', 'BTN_TAKE');
+        btn.addEventListener('click', function() { abfallioMapChoose(e.op); });
+        row.appendChild(txt);
+        row.appendChild(btn);
+        info.appendChild(row);
+    });
+}
+
+function abfallioMapSearch(q) {
+    var M = abfallioMap, el = document.getElementById('abfallio-map-results');
+    var f = hmFold(String(q || '').trim());
+    el.innerHTML = '';
+    if (f.length < 2) { el.style.display = 'none'; return; }
+    var hits = [], seen = {};
+    var push = function(label, ags) {
+        if (hits.length >= 12 || seen[label + ags]) return;
+        seen[label + ags] = 1;
+        hits.push({ label: label, ags: ags });
+    };
+    Object.keys(M.kreise).forEach(function(a) {
+        var k = M.kreise[a];
+        if (hmFold(k.name).indexOf(f) !== -1) push(k.name + ' (' + k.type + ')', a);
+    });
+    M.ops.forEach(function(op) {
+        if (hmFold(op.title).indexOf(f) !== -1 && op.areas.length) push(op.title + ' · ' + abfallioMapSourceLabel(op.provider), op.areas[0].ags);
+        op.areas.forEach(function(a) {
+            (a.part || []).forEach(function(n) {
+                if (hmFold(n).indexOf(f) !== -1 && M.kreise[a.ags]) push(n + ' – ' + M.kreise[a.ags].name, a.ags);
+            });
+        });
+    });
+    if (hits.length === 0) {
+        el.innerHTML = '<div class="search-result-msg" style="color:#999;">' + tt('LOCATION', 'MSG_NO_RESULTS') + '</div>';
+    }
+    hits.forEach(function(h) {
+        var d = document.createElement('div');
+        d.className = 'search-result';
+        d.textContent = h.label;
+        d.onclick = function() { el.style.display = 'none'; abfallioMapSelect(h.ags, true); };
+        el.appendChild(d);
+    });
+    el.style.display = 'block';
+}
+
+/** Take over an operator from the map: switch the data source, preselect its region, start the address cascade. */
+function abfallioMapChoose(op) {
+    var radio = document.querySelector('input[name="abfallio-provider"][value="' + op.provider + '"]');
+    if (!radio) return;
+    var switched = !radio.checked;
+    radio.checked = true;
+    var saved = switched ? abfallioSetProvider(op.provider) : Promise.resolve(true);
+    var section = document.getElementById('abfallio-provider-' + op.provider);
+    var done = function() {
+        showAlert('tab-location', tt('MAP', 'MSG_TAKEN').replace('%s', op.title), 'success');
+        if (section && section.scrollIntoView) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    if (op.provider === 'abfallio') {
+        // Sequential: set_provider and the region save both write the config file.
+        saved.then(function() {
+            selectServiceRegion({ id: op.key, name: op.title });
+            saveSettings('tab-location', function() { aioRestart(); done(); });
+        });
+        return;
+    }
+    var spec = {
+        hausmuell: ['hm-portal', hmInit, hmRestart],
+        muellabfuhr: ['mf-district', mfInit, mfRestart],
+        awido: ['aw-customer', awInit, awRestart],
+        offizium: ['of-instance', ofInit, ofRestart]
+    }[op.provider];
+    if (!spec) return;
+    spec[1]();
+    var sel = document.getElementById(spec[0]);
+    var tries = 0;
+    // The option lists load asynchronously (first use of a data source): wait for the entry.
+    var timer = setInterval(function() {
+        var found = Array.prototype.some.call(sel.options, function(o) { return o.value === String(op.key); });
+        if (!found && ++tries < 80) return;
+        clearInterval(timer);
+        if (!found) return;
+        sel.value = String(op.key);
+        hmRefreshSelect(sel);
+        spec[2]();
+        done();
+    }, 150);
 }
 
 function hmFold(s) {
@@ -1995,7 +2390,9 @@ function ofReset() {
     var pc = document.querySelector('.plugin-container');
     var at = (pc && pc.getAttribute('data-active-tab')) || 'status';
     var r = document.querySelector('input[name="abfallio-provider"]:checked');
-    if (at !== 'location' || !r) return;
+    if (at !== 'location') return;
+    abfallioMapInit();
+    if (!r) return;
     if (r.value === 'hausmuell') hmInit();
     if (r.value === 'muellabfuhr') mfInit();
     if (r.value === 'awido') awInit();

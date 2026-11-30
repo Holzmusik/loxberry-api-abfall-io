@@ -37,6 +37,10 @@ Genannte Marken und Produktnamen (z. B. LoxBerry, Loxone, abfall.io, hausmuell.i
 
 ---
 
+### Kartendaten
+
+Die Kreisgrenzen der Regionskarte stammen aus „Verwaltungsgebiete 1:2 500 000“ (VG2500) des Bundesamts für Kartographie und Geodäsie: © GeoBasis-DE / BKG (2026), Datenlizenz Deutschland – Namensnennung – Version 2.0 (https://www.govdata.de/dl-de/by-2-0). Die Daten wurden vereinfacht (Linien geglättet). Welche Datenquelle welchen Kreis abdeckt, wurde aus den Ortslisten der Dienste ermittelt und kann unvollständig sein.
+
 ## English
 
 This repository provides a **LoxBerry plugin** for waste-collection schedules. It is an **independent** community project, **not** an official app from the operators of the waste-calendar services it uses — **api.abfall.io / AbfallPlus**, **hausmuell.info / ATURIS**, **portal.muellabfuhr-deutschland.de**, **AWIDO / cubefour**, **Abfuhr-Wecker / offizium** — or related companies, or the waste operators themselves. Those parties do **not** review, distribute, endorse, or support this project.
@@ -67,3 +71,7 @@ Services may **change or discontinue** content, formats, or availability **at an
 ### Trademarks
 
 Named brands (e.g. LoxBerry, Loxone, abfall.io, hausmuell.info, AWIDO) belong to their respective owners.
+
+### Map data
+
+The district boundaries of the region map come from "Verwaltungsgebiete 1:2 500 000" (VG2500) by the German Federal Agency for Cartography and Geodesy: © GeoBasis-DE / BKG (2026), Data licence Germany – attribution – version 2.0 (https://www.govdata.de/dl-de/by-2-0). The data was simplified (smoothed lines). Which data source covers which district was derived from the services' place lists and may be incomplete.
