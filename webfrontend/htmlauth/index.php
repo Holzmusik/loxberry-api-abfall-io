@@ -288,9 +288,10 @@ if ($use_loxberry_frame) {
     // Injected into <head> via LB template (global $htmlhead). Stock jQuery (1.12) is already loaded — do not add a second jQuery.
     global $htmlhead;
     global $navbar;
-    // Plugin icon for the browser tab: inserted after LoxBerry's default favicons, so it wins.
-    // LoxBerry installs icons/icon_*.png to /system/images/icons/<plugin>/.
-    $htmlhead = '<link rel="icon" type="image/png" href="/system/images/icons/' . rawurlencode($lbplugindir) . '/icon_64.png">' . "\n"
+    // Plugin icon for the browser tab, inserted after LoxBerry's default favicons. An .ico wins in
+    // Chrome over LoxBerry's PNG favicons with sizes="16x16/32x32"; a PNG without sizes does not.
+    $htmlhead = '<link rel="icon" type="image/x-icon" href="favicon.ico">' . "
+"
         . '<style>' . $waste_plugin_css . "</style>\n";
     $navbar = [];
     $tabKeys = [
