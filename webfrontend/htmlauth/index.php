@@ -322,6 +322,11 @@ $waste_plugin_css .= <<<'WASTE_CSS'
         #abfallio-root .abfallio-map-legend .sw-part { background: #a5d6a7; }
         #abfallio-root .abfallio-map-legend .sw-none { background: #eceff1; }
         #abfallio-root .abfallio-map-legend .sw-cur { background: #fff; border: 2px solid #e65100; }
+        #abfallio-root .abfallio-provider-box { margin-bottom: 1.25rem; padding: 0.55rem 1rem; border: 1px solid #e0e0e0; border-radius: 8px; background: #fafafa; }
+        #abfallio-root .abfallio-provider-box > summary { cursor: pointer; color: #444 !important; font-size: 0.95em; }
+        #abfallio-root .abfallio-provider-box > summary strong { color: #1b5e20 !important; }
+        #abfallio-root .abfallio-provider-change { margin-left: 0.5rem; color: #1565c0 !important; font-size: 0.88em; text-decoration: underline; }
+        #abfallio-root .abfallio-provider-box[open] .abfallio-provider-change { display: none; }
         #abfallio-root .abfallio-map-attr { margin-top: 0.5rem; font-size: 0.72em; color: #888 !important; }
 WASTE_CSS;
 
@@ -520,8 +525,15 @@ if (!$use_loxberry_frame) {
             <p class="abfallio-map-attr"><?= htmlspecialchars(AbfallioI18N::t('MAP', 'ATTRIBUTION')) ?></p>
         </details>
 
-        <div class="form-group abfallio-provider-switch" data-testid="abfallio-provider-switch" style="margin-bottom:1.25rem; padding:0.75rem 1rem; border:1px solid #e0e0e0; border-radius:8px; background:#fafafa;">
-            <label style="margin-bottom:0.4rem;"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'LABEL_PROVIDER')) ?></label>
+        <!-- Data source: normally set by the map above, so it only shows as one line; expand to change it by hand. -->
+        <details class="abfallio-provider-box" id="abfallio-provider-box">
+            <summary>
+                <?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'LABEL_PROVIDER')) ?>:
+                <strong id="abfallio-provider-current"><?= htmlspecialchars(AbfallioI18N::t('MAP', 'SRC_' . strtoupper((string) $provider))) ?></strong>
+                <span class="abfallio-provider-change"><?= htmlspecialchars(AbfallioI18N::t('MAP', 'SOURCE_CHANGE')) ?></span>
+            </summary>
+        <div class="form-group abfallio-provider-switch" data-testid="abfallio-provider-switch" style="margin:0.6rem 0 0; padding:0.75rem 1rem; border:1px solid #e0e0e0; border-radius:8px; background:#fafafa;">
+            <p class="abfallio-map-muted" style="margin:0 0 0.5rem;"><?= htmlspecialchars(AbfallioI18N::t('MAP', 'SOURCE_HINT')) ?></p>
             <label style="display:flex; gap:0.5rem; align-items:flex-start; font-weight:normal; margin:0.2rem 0;">
                 <input type="radio" name="abfallio-provider" value="abfallio" <?= $provider === 'abfallio' ? 'checked' : '' ?> onchange="abfallioSetProvider(this.value)" style="width:auto; margin-top:0.3em;">
                 <span><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'PROVIDER_ABFALLIO')) ?></span>
@@ -544,6 +556,7 @@ if (!$use_loxberry_frame) {
             </label>
             <small><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'HELP_PROVIDER')) ?></small>
         </div>
+        </details>
 
         <!-- hausmuell.info (ATURIS): Portal, dann Ort → Ortsteil → Straße → Hausnummer (je nach Portal) -->
         <div id="abfallio-provider-hausmuell" data-testid="abfallio-provider-hausmuell" style="<?= $provider === 'hausmuell' ? '' : 'display:none;' ?>">
@@ -1399,6 +1412,8 @@ function abfallioSetProvider(value) {
     if (value === 'muellabfuhr') mfInit();
     if (value === 'awido') awInit();
     if (value === 'offizium') ofInit();
+    var cur = document.getElementById('abfallio-provider-current');
+    if (cur) cur.textContent = tt('MAP', 'SRC_' + String(value).toUpperCase(), value);
     return saved;
 }
 
