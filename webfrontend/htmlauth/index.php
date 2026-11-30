@@ -478,7 +478,7 @@ if (!$use_loxberry_frame) {
     <!-- LOCATION TAB: Entsorgungsregion zuerst, dann Straße -->
     <div class="tab-content<?= $tab === 'location' ? ' active' : '' ?>" id="tab-location">
         <?php
-        // Region map: open while no address is stored yet. The current source/key outline the matching district.
+        // Region map: always open (useful as an overview too). The current source/key outline the matching district.
         $mapCurrentKey = [
             'abfallio' => $serviceKey,
             'hausmuell' => (string) ($hmConfig['subdomain'] ?? ''),
@@ -486,10 +486,8 @@ if (!$use_loxberry_frame) {
             'awido' => (string) $awCustomer,
             'offizium' => (string) $ofInstance,
         ][$provider] ?? '';
-        $mapOpen = $hmLocationLabel === '' && $mfLocationLabel === '' && $awLocationLabel === ''
-            && $ofLocationLabel === '' && empty($location['street_name']) && empty($location['house_id']);
         ?>
-        <details class="abfallio-map-box" id="abfallio-map-box" data-testid="abfallio-map-box"<?= $mapOpen ? ' open' : '' ?>
+        <details class="abfallio-map-box" id="abfallio-map-box" data-testid="abfallio-map-box" open
                  data-provider="<?= htmlspecialchars((string) $provider) ?>" data-key="<?= htmlspecialchars($mapCurrentKey) ?>">
             <summary><?= htmlspecialchars(AbfallioI18N::t('MAP', 'SECTION')) ?></summary>
             <p class="abfallio-map-intro"><?= htmlspecialchars(AbfallioI18N::t('MAP', 'INTRO')) ?></p>
