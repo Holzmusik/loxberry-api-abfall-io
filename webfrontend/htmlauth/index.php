@@ -1338,6 +1338,7 @@ function aioStep() {
             var f = document.getElementById('aio-filter');
             f.value = '';
             group.style.display = 'block';
+            if (abfallioMapAutoPick(aioItems, aioPick, f)) return;
             aioRenderList();
             f.focus();
         })
@@ -1601,9 +1602,10 @@ function abfallioMapWire(stage, svg) {
     q.addEventListener('input', function() { abfallioMapSearch(q.value); });
 }
 
-function abfallioMapSelect(ags, zoom) {
+function abfallioMapSelect(ags, zoom, place) {
     var M = abfallioMap, p = M.paths[ags], k = M.kreise[ags];
     if (!p || !k) return;
+    M.place = place ? { ags: ags, n: place.n, g: place.g } : null;
     if (M.sel && M.paths[M.sel]) M.paths[M.sel].classList.remove('sel');
     p.classList.add('sel');
     M.sel = ags;
@@ -1681,10 +1683,10 @@ function abfallioMapSearch(q) {
     var hits = [], seen = {};
     // score: 0 = exact name, 1 = name starts with the query, 2 = contained anywhere
     var score = function(name) { var n = hmFold(name); return n === f ? 0 : n.indexOf(f) === 0 ? 1 : n.indexOf(f) !== -1 ? 2 : -1; };
-    var push = function(sc, kind, label, ags) {
+    var push = function(sc, kind, label, ags, place) {
         if (sc < 0 || seen[label + '|' + ags]) return;
         seen[label + '|' + ags] = 1;
-        hits.push({ sc: sc, kind: kind, label: label, ags: ags });
+        hits.push({ sc: sc, kind: kind, label: label, ags: ags, place: place || null });
     };
     Object.keys(M.kreise).forEach(function(a) {
         var k = M.kreise[a];
@@ -1696,7 +1698,7 @@ function abfallioMapSearch(q) {
     (M.places || []).forEach(function(p) {
         var pos = p.f.indexOf(f);
         if (pos < 0 || !M.kreise[p.a]) return;
-        push(p.f === f ? 0 : pos === 0 ? 1 : 2, 2, p.n + (p.g ? ' (' + p.g + ')' : '') + ' – ' + M.kreise[p.a].name, p.a);
+        push(p.f === f ? 0 : pos === 0 ? 1 : 2, 2, p.n + (p.g ? ' (' + p.g + ')' : '') + ' – ' + M.kreise[p.a].name, p.a, p);
     });
     hits.sort(function(x, y) { return x.sc - y.sc || x.kind - y.kind || x.label.localeCompare(y.label, 'de'); });
     hits = hits.slice(0, 15);
@@ -1709,14 +1711,54 @@ function abfallioMapSearch(q) {
         d.className = 'search-result';
         d.textContent = h.label;
         if (M.cover[h.ags]) d.style.fontWeight = '600';
-        d.onclick = function() { el.style.display = 'none'; abfallioMapSelect(h.ags, true); };
+        d.onclick = function() { el.style.display = 'none'; abfallioMapSelect(h.ags, true, h.place); };
         el.appendChild(d);
     });
     el.style.display = 'block';
 }
 
+var abfallioMapHint = null;
+
+/** Normalised place name for matching ("Wolfmannshausen (Grabfeld)" -> "wolfmannshausen"). */
+function abfallioMapNorm(s) {
+    return hmFold(String(s || '').replace(/\s*\(.*?\)\s*/g, ' ')).replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/**
+ * Called by every address cascade before it shows a list: if the place searched on the map matches
+ * exactly one entry, pick it (returns true). Otherwise pre-filter the list with the place name.
+ */
+function abfallioMapAutoPick(items, pick, filterInput) {
+    var h = abfallioMapHint;
+    if (!h || !Array.isArray(items) || items.length === 0) return false;
+    if (Date.now() > h.until || h.names.length === 0) { abfallioMapHint = null; return false; }
+    for (var i = 0; i < h.names.length; i++) {
+        var want = abfallioMapNorm(h.names[i]);
+        var exact = items.filter(function(it) { return abfallioMapNorm(it.name) === want; });
+        var word = exact.length ? exact : items.filter(function(it) { return (' ' + abfallioMapNorm(it.name) + ' ').indexOf(' ' + want + ' ') !== -1; });
+        if (word.length === 1) {
+            h.names.splice(i, 1);
+            if (h.names.length === 0) abfallioMapHint = null;
+            pick(word[0]);
+            return true;
+        }
+    }
+    // No unique entry: show the list filtered by the searched place, then stop guessing.
+    var last = h.names[h.names.length - 1];
+    abfallioMapHint = null;
+    if (filterInput && items.some(function(it) { return abfallioMapNorm(it.name).indexOf(abfallioMapNorm(last)) !== -1; })) {
+        filterInput.value = last;
+    }
+    return false;
+}
+
 /** Take over an operator from the map: switch the data source, preselect its region, start the address cascade. */
 function abfallioMapChoose(op) {
+    var M = abfallioMap;
+    // Searched a village/municipality? Let the address cascade pick it (municipality first, then the village).
+    abfallioMapHint = M.place && M.sel === M.place.ags
+        ? { names: (M.place.g ? [M.place.g, M.place.n] : [M.place.n]), until: Date.now() + 120000 }
+        : null;
     var radio = document.querySelector('input[name="abfallio-provider"][value="' + op.provider + '"]');
     if (!radio) return;
     var switched = !radio.checked;
@@ -1864,6 +1906,7 @@ function hmStep() {
             var f = document.getElementById('hm-filter');
             f.value = '';
             group.style.display = 'block';
+            if (abfallioMapAutoPick(hmItems, hmPick, f)) return;
             hmRenderList();
             f.focus();
         })
@@ -2031,6 +2074,7 @@ function mfStep() {
             var f = document.getElementById('mf-filter');
             f.value = '';
             group.style.display = 'block';
+            if (abfallioMapAutoPick(mfItems, mfPick, f)) return;
             mfRenderList();
             f.focus();
         })
@@ -2200,6 +2244,7 @@ function awStep() {
             var f = document.getElementById('aw-filter');
             f.value = '';
             group.style.display = 'block';
+            if (abfallioMapAutoPick(awItems, awPick, f)) return;
             awRenderList();
             f.focus();
         })
@@ -2368,6 +2413,7 @@ function ofStep() {
             var f = document.getElementById('of-filter');
             f.value = '';
             group.style.display = 'block';
+            if (abfallioMapAutoPick(ofItems, ofPick, f)) return;
             ofRenderList();
             f.focus();
         })
