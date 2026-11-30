@@ -306,6 +306,7 @@ $waste_plugin_css .= <<<'WASTE_CSS'
             padding: 3px 8px; border-radius: 4px; white-space: nowrap; transform: translate(-50%, -130%); }
         #abfallio-root .abfallio-map-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #777 !important; font-size: 0.9em; pointer-events: none; }
         #abfallio-root .abfallio-map-side { flex: 1 1 260px; min-width: 0; }
+        #abfallio-root #abfallio-map-search { display: block; width: 100% !important; max-width: none !important; font-size: 1em; }
         #abfallio-root .abfallio-map-side .search-results { max-height: 240px; overflow-y: auto; }
         #abfallio-root .abfallio-map-info { margin: 0.75rem 0; padding: 0.75rem; border: 1px solid #e0e0e0; border-radius: 8px; background: #fafafa; font-size: 0.9em; }
         #abfallio-root .abfallio-map-info h4 { margin: 0 0 0.15rem; font-size: 1.05em; color: #1b5e20 !important; }
