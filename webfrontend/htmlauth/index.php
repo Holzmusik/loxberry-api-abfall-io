@@ -112,7 +112,21 @@ if (is_file($abfallioServiceMapPath)) {
     $abfallioServiceMap = json_decode((string) file_get_contents($abfallioServiceMapPath), true) ?: [];
     $abfallioServiceMapListSource = is_file($abfallioMapUser) ? 'user' : 'bundled';
 }
-$abfallioServiceMapDisplay = $abfallioServiceMap;
+// Keys known not to work (rejected / bound to the operator's website) are not offered; see data/abfallio-unavailable.json.
+$abfallioUnavailable = [];
+$abfallioUnavailableFile = dirname(dirname(__DIR__)) . '/data/abfallio-unavailable.json';
+if (is_file($abfallioUnavailableFile)) {
+    $u = json_decode((string) file_get_contents($abfallioUnavailableFile), true);
+    foreach ((is_array($u) && is_array($u['keys'] ?? null)) ? $u['keys'] : [] as $row) {
+        $abfallioUnavailable[strtolower((string) ($row['service_id'] ?? ''))] = true;
+    }
+}
+$abfallioServiceMapDisplay = array_values(array_filter(
+    is_array($abfallioServiceMap) ? $abfallioServiceMap : [],
+    static function ($row) use ($abfallioUnavailable): bool {
+        return is_array($row) && !isset($abfallioUnavailable[strtolower((string) ($row['service_id'] ?? ''))]);
+    }
+));
 usort(
     $abfallioServiceMapDisplay,
     static function ($a, $b): int {
@@ -122,7 +136,7 @@ usort(
         );
     }
 );
-$abfallioServiceMapCount = is_array($abfallioServiceMap) ? count($abfallioServiceMap) : 0;
+$abfallioServiceMapCount = count($abfallioServiceMapDisplay);
 $serviceRegionDisplay = '';
 if ($serviceKey !== '') {
     $lookup = strtolower($serviceKey);

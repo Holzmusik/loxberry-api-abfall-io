@@ -1142,6 +1142,76 @@
      "ags": "09673"
     }
    ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "d844c959fa3b5e77aaefe2fd14686546",
+   "title": "AVR Kommunal, Rhein-Neckar-Kreis",
+   "areas": [
+    {
+     "ags": "08226"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "1f1371466654fbe4e69725dc9f0bb223",
+   "title": "ALBA Berlin (nur Wertstofftonne)",
+   "areas": [
+    {
+     "ags": "11000"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "1d5df3c2a6f64f5636f2c471649a0e6c",
+   "title": "Abfallwirtschaft Landkreis Kitzingen",
+   "areas": [
+    {
+     "ags": "09675"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "254ef8a2f4aa7cd1bff7f372d5dcfc53",
+   "title": "Landkreis Ostallgäu",
+   "areas": [
+    {
+     "ags": "09777"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "58b436d539db805a4fadd93bb87b2693",
+   "title": "Landkreis Sigmaringen",
+   "areas": [
+    {
+     "ags": "08437"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "4f015b3440c907b8ed7d46fc0f09c02a",
+   "title": "Landratsamt Traunstein",
+   "areas": [
+    {
+     "ags": "09189"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "30f9958cb64ca47a83f40e0a738ddea0",
+   "title": "Landkreis Rottweil",
+   "areas": [
+    {
+     "ags": "08325"
+    }
+   ]
   }
  ]
 }

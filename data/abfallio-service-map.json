@@ -5,9 +5,9 @@
     "service_id": "e21758b9c711463552fb9c70ac7d4273"
   },
   {
-    "title": "ALBA Berlin",
-    "url": "https://berlin.alba.info/",
-    "service_id": "9583a2fa1df97ed95363382c73b41b1b"
+    "title": "ALBA Berlin (nur Wertstofftonne)",
+    "url": "https://berlin.alba.info/service/abfallkalender/abfuhrtermine/",
+    "service_id": "1f1371466654fbe4e69725dc9f0bb223"
   },
   {
     "title": "Landkreis Bayreuth",
@@ -36,8 +36,8 @@
   },
   {
     "title": "Abfallwirtschaft Landkreis Kitzingen",
-    "url": "https://www.abfallwelt.de/",
-    "service_id": "594f805eb33677ad5bc645aeeeaf2623"
+    "url": "https://www.abfallwelt.de/service/abfuhrkalender-online/",
+    "service_id": "1d5df3c2a6f64f5636f2c471649a0e6c"
   },
   {
     "title": "Abfallwirtschaft Landkreis Landsberg am Lech",
@@ -71,13 +71,8 @@
   },
   {
     "title": "Landkreis Ostallgäu",
-    "url": "https://www.buerger-ostallgaeu.de/",
-    "service_id": "342cedd68ca114560ed4ca4b7c4e5ab6"
-  },
-  {
-    "title": "Rhein-Neckar-Kreis",
-    "url": "https://www.rhein-neckar-kreis.de/",
-    "service_id": "914fb9d000a9a05af4fd54cfba478860"
+    "url": "https://www.ostallgaeu.de/buerger-service/abfall-entsorgung/abfuhr-und-sammeltermine",
+    "service_id": "254ef8a2f4aa7cd1bff7f372d5dcfc53"
   },
   {
     "title": "Landkreis Rotenburg (Wümme)",
@@ -86,13 +81,13 @@
   },
   {
     "title": "Landkreis Sigmaringen",
-    "url": "https://www.landkreis-sigmaringen.de/",
-    "service_id": "39886c5699d14e040063c0142cd0740b"
+    "url": "https://www.landkreis-sigmaringen.de/abfallwesen/Entsorgungskalender",
+    "service_id": "58b436d539db805a4fadd93bb87b2693"
   },
   {
     "title": "Landratsamt Traunstein",
-    "url": "https://www.traunstein.com/",
-    "service_id": "279cc5db4db838d1cfbf42f6f0176a90"
+    "url": "https://www.traunstein.com/buergerservice/abfallwirtschaft/abfall-app-und-kalender",
+    "service_id": "4f015b3440c907b8ed7d46fc0f09c02a"
   },
   {
     "title": "Landratsamt Unterallgäu",
@@ -131,13 +126,13 @@
   },
   {
     "title": "Landkreis Rottweil",
-    "url": "https://landkreis-rottweil.de",
-    "service_id": "d287412901d68d66825e588a60c94641"
+    "url": "https://www.landkreis-rottweil.de/abfallkalender",
+    "service_id": "30f9958cb64ca47a83f40e0a738ddea0"
   },
   {
     "title": "AVR Kommunal, Rhein-Neckar-Kreis",
-    "url": "https://www.avr-kommunal.de/",
-    "service_id": "914fb9d000a9a05af4fd54cfba478860"
+    "url": "https://www.avr-kommunal.de/leistungen/entsorgung/abfallkalender",
+    "service_id": "d844c959fa3b5e77aaefe2fd14686546"
   },
   {
     "title": "AWG Abfallwirtschaft Landkreis Calw",

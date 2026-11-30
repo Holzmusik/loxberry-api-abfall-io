@@ -23,6 +23,22 @@ export type ServiceRegionSearchItem = {
 };
 
 let cached: ServiceMapEntry[] | null = null;
+let cachedAll: ServiceMapEntry[] | null = null;
+
+/**
+ * Keys known not to work (`data/abfallio-unavailable.json`): rejected by abfall.io or bound to the
+ * operator's website. Hidden from the region list, including rows re-added by a refresh from upstream.
+ */
+export function loadUnavailableServiceKeys(
+  file = path.join(path.dirname(resolvePaths().serviceMapBundledFile), "abfallio-unavailable.json"),
+): Set<string> {
+  try {
+    const raw = JSON.parse(fs.readFileSync(file, "utf-8")) as { keys?: { service_id?: unknown }[] };
+    return new Set((raw.keys ?? []).map((k) => String(k.service_id ?? "").toLowerCase()).filter(Boolean));
+  } catch {
+    return new Set();
+  }
+}
 
 /**
  * A user `abfallio-service-map.json` in plugindata (from “Update region list online”)
@@ -114,21 +130,33 @@ export function mergeServiceMapEntries(
   return [...byId.values()];
 }
 
-export function loadServiceMap(): ServiceMapEntry[] {
-  if (cached) {
-    return cached;
+/** All rows incl. unavailable keys - only for naming a region that is already configured. */
+export function loadServiceMapAll(): ServiceMapEntry[] {
+  if (cachedAll) {
+    return cachedAll;
   }
   const p = resolvePaths();
   const bundledRows = readMapFileRows(p.serviceMapBundledFile);
   const userPath = path.join(p.dataDir, "abfallio-service-map.json");
   const userRows = readMapFileRows(userPath);
-  cached = mergeServiceMapEntries(bundledRows, userRows);
+  cachedAll = mergeServiceMapEntries(bundledRows, userRows);
+  return cachedAll;
+}
+
+/** Selectable regions: merged list without the keys in `data/abfallio-unavailable.json`. */
+export function loadServiceMap(): ServiceMapEntry[] {
+  if (cached) {
+    return cached;
+  }
+  const blocked = loadUnavailableServiceKeys();
+  cached = loadServiceMapAll().filter((row) => !blocked.has(row.service_id.toLowerCase()));
   return cached;
 }
 
 /** Used by CLI / tests. */
 export function clearServiceMapCacheForTests(): void {
   cached = null;
+  cachedAll = null;
 }
 
 export function searchServiceRegions(
@@ -170,7 +198,7 @@ export function searchServiceRegions(
   }));
 }
 
-export function titleForServiceKey(key: string, map: ServiceMapEntry[] = loadServiceMap()): string | null {
+export function titleForServiceKey(key: string, map: ServiceMapEntry[] = loadServiceMapAll()): string | null {
   const k = key.trim().toLowerCase();
   if (k.length === 0) {
     return null;
