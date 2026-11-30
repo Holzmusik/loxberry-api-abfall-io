@@ -484,14 +484,22 @@ if (!$use_loxberry_frame) {
     <!-- LOCATION TAB: Entsorgungsregion zuerst, dann Straße -->
     <div class="tab-content<?= $tab === 'location' ? ' active' : '' ?>" id="tab-location">
         <?php
-        // Region map: always open (useful as an overview too). The current source/key outline the matching district.
-        $mapCurrentKey = [
+        // Region map: always open (useful as an overview too). The district of the saved address is outlined;
+        // "delete address" keeps the portal/region on purpose, so only outline while an address is stored.
+        $mapHasAddress = [
+            'abfallio' => !empty($location['street_name']) || !empty($location['house_id']),
+            'hausmuell' => $hmLocationLabel !== '',
+            'muellabfuhr' => $mfLocationLabel !== '',
+            'awido' => $awLocationLabel !== '',
+            'offizium' => $ofLocationLabel !== '',
+        ][$provider] ?? false;
+        $mapCurrentKey = !$mapHasAddress ? '' : ([
             'abfallio' => $serviceKey,
             'hausmuell' => (string) ($hmConfig['subdomain'] ?? ''),
             'muellabfuhr' => (string) $mfMandatorId,
             'awido' => (string) $awCustomer,
             'offizium' => (string) $ofInstance,
-        ][$provider] ?? '';
+        ][$provider] ?? '');
         ?>
         <details class="abfallio-map-box" id="abfallio-map-box" data-testid="abfallio-map-box" open
                  data-provider="<?= htmlspecialchars((string) $provider) ?>" data-key="<?= htmlspecialchars($mapCurrentKey) ?>">
