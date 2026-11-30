@@ -38,6 +38,15 @@ describe("region map (Location tab)", () => {
     }
   });
 
+  it("has a place search index for (almost) every district", () => {
+    const places = read("webfrontend/htmlauth/region-places.json") as Record<string, string[]>;
+    const keys = Object.keys(places);
+    expect(keys.length).to.be.at.least(395);
+    for (const a of keys) expect(agsSet.has(a), a).to.equal(true);
+    expect(places["16066"]).to.include("Ellingshausen");
+    expect(places["16066"]).to.include("Wolfmannshausen|Grabfeld");
+  });
+
   it("only offers keys the data-source dropdowns actually contain", () => {
     const known: Record<string, Set<string>> = {
       abfallio: new Set(serviceMap.map((e) => e.service_id.toLowerCase())),
