@@ -1345,7 +1345,11 @@ function abfallioGenericInit() {
                     inp.value = info.id;
                     inp.checked = info.id === active;
                     inp.style.cssText = 'width:auto; margin-top:0.3em;';
-                    inp.addEventListener('change', function() { abfallioSetProvider(info.id); });
+                    // jQuery Mobile switches its radios with jQuery's trigger('change'), which never reaches a
+                    // native addEventListener handler: bind through jQuery when it is there (it also sees native events).
+                    var onPick = function() { if (inp.checked) abfallioSetProvider(info.id); };
+                    if (window.jQuery) window.jQuery(inp).on('change', onPick);
+                    else inp.addEventListener('change', onPick);
                     var sp = document.createElement('span');
                     sp.textContent = abfallioGenericTitle(info);
                     lab.appendChild(inp);
