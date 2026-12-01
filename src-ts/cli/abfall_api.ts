@@ -2,7 +2,6 @@
 import {
   activeProvider,
   clearLog,
-  configuredServiceKey,
   fetchData,
   getLog,
   getStatus,
@@ -11,37 +10,6 @@ import {
   searchHnr,
   searchStreet,
 } from "../lib/abfall-service.js";
-import {
-  HAUSMUELL_PROVIDERS,
-  isHausmuellAddressComplete,
-  isValidSubdomain,
-  nextStep,
-  sanitizeHausmuellState,
-} from "../lib/hausmuell-service.js";
-import {
-  cascadeLabel,
-  isCascadeComplete,
-  nextStep as aioNextStep,
-  sanitizeCascadeState,
-} from "../lib/abfallio-cascade.js";
-import {
-  AWIDO_CUSTOMERS,
-  isAwidoAddressComplete,
-  nextStep as awNextStep,
-  sanitizeAwidoState,
-} from "../lib/awido-service.js";
-import {
-  isMuellabfuhrAddressComplete,
-  listMandators,
-  nextStep as mfNextStep,
-  sanitizeMuellabfuhrState,
-} from "../lib/muellabfuhr-service.js";
-import {
-  OFFIZIUM_INSTANCES,
-  isOffiziumAddressComplete,
-  nextStep as ofNextStep,
-  sanitizeOffiziumState,
-} from "../lib/offizium-service.js";
 import { refreshServiceMapToUserFile } from "../lib/service-map-refresh.js";
 import type { ProviderId } from "../lib/types.js";
 import { decodeShellQueryArg } from "../lib/shell-query-arg.js";
@@ -59,10 +27,9 @@ async function main(): Promise<void> {
   if (!command) {
     process.stdout.write(`Usage: ${process.argv[1]} <command> [args]\n`);
     process.stdout.write(
-      "Commands: search_street <q>, search_hnr <street_id>, search_service <q>, refresh_service_map [url], " +
-        "hm_providers, hm_step <state_json>, hm_save <state_json>, mf_mandators, mf_step <state_json>, " +
-        "mf_save <state_json>, aw_customers, aw_step <state_json>, aw_save <state_json>, set_provider <id>, " +
-        "fetch, status, log\n",
+      "Commands: provider_info, provider_current [id], provider_step <request_json>, provider_save <request_json>, " +
+        "provider_reset <id>, set_provider <id>, fetch, status, log, refresh_service_map [url], " +
+        "search_service <q>, search_street <q>, search_hnr <street_id> (abfall.io diagnostics)\n",
     );
     process.exit(1);
   }
@@ -91,192 +58,6 @@ async function main(): Promise<void> {
     if (!result.success) {
       process.exit(1);
     }
-    return;
-  }
-
-  if (command === "hm_providers") {
-    printJson(HAUSMUELL_PROVIDERS);
-    return;
-  }
-
-  if (command === "hm_step") {
-    // hm_step b64:<HausmuellState JSON> → next cascade level with its full list, or done.
-    const raw = decodeShellQueryArg(args[0] ?? "");
-    const state = sanitizeHausmuellState(raw ? JSON.parse(raw) : {});
-    if (!isValidSubdomain(state.subdomain)) {
-      printJson({ error: "Invalid subdomain" });
-      process.exit(1);
-    }
-    printJson(await nextStep(state));
-    return;
-  }
-
-  if (command === "hm_save") {
-    // hm_save b64:<HausmuellState JSON> → store address and switch provider to hausmuell.info
-    const raw = decodeShellQueryArg(args[0] ?? "");
-    const { ort_has_ortsteile: _flag, ...address } = sanitizeHausmuellState(raw ? JSON.parse(raw) : {});
-    if (!isHausmuellAddressComplete(address)) {
-      printJson({ success: false, error: "Address incomplete" });
-      process.exit(1);
-    }
-    const prev = loadConfig();
-    const sameRegion = prev.provider === "hausmuell" && prev.hausmuell?.subdomain === address.subdomain;
-    saveConfig({
-      ...prev,
-      provider: "hausmuell",
-      hausmuell: address,
-      // Category names differ per portal; a stale filter would hide every category.
-      ...(sameRegion ? {} : { categories_filter: [] }),
-    });
-    printJson({ success: true, filter_cleared: !sameRegion && (prev.categories_filter?.length ?? 0) > 0 });
-    return;
-  }
-
-  if (command === "mf_mandators") {
-    printJson(await listMandators());
-    return;
-  }
-
-  if (command === "mf_step") {
-    // mf_step b64:<MuellabfuhrState JSON> → next level of the location tree, or done.
-    const raw = decodeShellQueryArg(args[0] ?? "");
-    const state = sanitizeMuellabfuhrState(raw ? JSON.parse(raw) : {});
-    if (!state.mandator) {
-      printJson({ error: "Invalid district" });
-      process.exit(1);
-    }
-    printJson(await mfNextStep(state));
-    return;
-  }
-
-  if (command === "mf_save") {
-    const raw = decodeShellQueryArg(args[0] ?? "");
-    const { mandator, path } = sanitizeMuellabfuhrState(raw ? JSON.parse(raw) : {});
-    const address = { mandator, path };
-    if (!isMuellabfuhrAddressComplete(address)) {
-      printJson({ success: false, error: "Address incomplete" });
-      process.exit(1);
-    }
-    const prev = loadConfig();
-    const sameRegion = prev.provider === "muellabfuhr" && prev.muellabfuhr?.mandator?.id === mandator?.id;
-    saveConfig({
-      ...prev,
-      provider: "muellabfuhr",
-      muellabfuhr: address,
-      ...(sameRegion ? {} : { categories_filter: [] }),
-    });
-    printJson({ success: true, filter_cleared: !sameRegion && (prev.categories_filter?.length ?? 0) > 0 });
-    return;
-  }
-
-  if (command === "aio_step") {
-    // aio_step b64:<AbfallioCascadeState JSON> → next abfall.io address level (legacy or v3 API), or done.
-    const raw = decodeShellQueryArg(args[0] ?? "");
-    const state = sanitizeCascadeState(raw ? JSON.parse(raw) : {});
-    const key = configuredServiceKey(loadConfig());
-    if (!key) {
-      printJson({ error: "service_key_required" });
-      return;
-    }
-    printJson(await aioNextStep(key, state));
-    return;
-  }
-
-  if (command === "aio_save") {
-    const raw = decodeShellQueryArg(args[0] ?? "");
-    const state = sanitizeCascadeState(raw ? JSON.parse(raw) : {});
-    if (!isCascadeComplete(state)) {
-      printJson({ success: false, error: "Address incomplete" });
-      process.exit(1);
-    }
-    const prev = loadConfig();
-    const label = cascadeLabel(state);
-    saveConfig({
-      ...prev,
-      provider: "abfallio",
-      location: {
-        ...state,
-        // Keep the classic fields filled for displays and tools that read them.
-        f_id_kommune: state.kommune?.id ?? "",
-        f_id_strasse: state.strasse?.id ?? "",
-        f_id_strasse_hnr: state.hnr?.id ?? "",
-        street_name: label,
-        hnr_name: "",
-      },
-      ...(prev.provider && prev.provider !== "abfallio" ? { categories_filter: [] } : {}),
-    });
-    printJson({ success: true });
-    return;
-  }
-
-  if (command === "aw_customers") {
-    printJson(AWIDO_CUSTOMERS);
-    return;
-  }
-
-  if (command === "aw_step") {
-    // aw_step b64:<AwidoState JSON> → next level (place / street / hnr) with its list, or done.
-    const raw = decodeShellQueryArg(args[0] ?? "");
-    const state = sanitizeAwidoState(raw ? JSON.parse(raw) : {});
-    if (!state.customer) {
-      printJson({ error: "Invalid AWIDO customer" });
-      process.exit(1);
-    }
-    printJson(await awNextStep(state));
-    return;
-  }
-
-  if (command === "aw_save") {
-    const raw = decodeShellQueryArg(args[0] ?? "");
-    const address = sanitizeAwidoState(raw ? JSON.parse(raw) : {});
-    if (!isAwidoAddressComplete(address)) {
-      printJson({ success: false, error: "Address incomplete" });
-      process.exit(1);
-    }
-    const prev = loadConfig();
-    const sameRegion = prev.provider === "awido" && prev.awido?.customer === address.customer;
-    saveConfig({
-      ...prev,
-      provider: "awido",
-      awido: address,
-      ...(sameRegion ? {} : { categories_filter: [] }),
-    });
-    printJson({ success: true, filter_cleared: !sameRegion && (prev.categories_filter?.length ?? 0) > 0 });
-    return;
-  }
-
-  if (command === "of_instances") {
-    printJson(OFFIZIUM_INSTANCES.map(({ id, title, url }) => ({ id, title, url })));
-    return;
-  }
-
-  if (command === "of_step") {
-    const raw = decodeShellQueryArg(args[0] ?? "");
-    const state = sanitizeOffiziumState(raw ? JSON.parse(raw) : {});
-    if (!state.instance) {
-      printJson({ error: "Unknown district" });
-      process.exit(1);
-    }
-    printJson(await ofNextStep(state));
-    return;
-  }
-
-  if (command === "of_save") {
-    const raw = decodeShellQueryArg(args[0] ?? "");
-    const address = sanitizeOffiziumState(raw ? JSON.parse(raw) : {});
-    if (!isOffiziumAddressComplete(address)) {
-      printJson({ success: false, error: "Address incomplete" });
-      process.exit(1);
-    }
-    const prev = loadConfig();
-    const sameRegion = prev.provider === "offizium" && prev.offizium?.instance === address.instance;
-    saveConfig({
-      ...prev,
-      provider: "offizium",
-      offizium: address,
-      ...(sameRegion ? {} : { categories_filter: [] }),
-    });
-    printJson({ success: true, filter_cleared: !sameRegion && (prev.categories_filter?.length ?? 0) > 0 });
     return;
   }
 

@@ -302,11 +302,14 @@ Polling interval for Loxone: e.g. `3600` (hourly).
 
 ## Architecture
 
-**Providers:** one module per upstream in `src-ts/lib/` — `abfall-service.ts` (api.abfall.io + shared parse/cache/MQTT
-path and provider dispatch), `hausmuell-service.ts`, `muellabfuhr-service.ts`, `awido-service.ts`,
-`offizium-service.ts`. Each offers a `nextStep(state)` address cascade for the admin UI (CLI `hm_step` / `mf_step` /
-`aw_step` / `of_step`) and a fetch that returns ICS for the shared path. The active provider is `provider` in
-`abfall.json` (missing = `abfallio`).
+**Providers:** every data source implements one contract (`src-ts/lib/providers/types.ts`, described in
+[docs/provider-contract.md](./docs/provider-contract.md)) and is listed in `src-ts/lib/providers/registry.ts`:
+abfall.io, hausmuell.info, Müllabfuhr Deutschland, AWIDO, Abfuhr-Wecker (thin adapters around the original
+`*-service.ts` modules, which keep writing their old config fields), Jumomind / MyMüll, AbfallNavi, Lobbe and the generic
+calendar link (ICS). The admin UI renders every provider with one generic renderer (CLI / ajax `provider_info`,
+`provider_current`, `provider_step`, `provider_save`, `provider_reset`); the core fetches through the same contract.
+Each provider is checked against recorded upstream answers (`test-ts/providers/`), new fixtures are recorded with
+`scripts/record-contract-fixture.mts`. The active provider is `provider` in `abfall.json` (missing = `abfallio`).
 
 **Stack:** TypeScript (Node 18+), ESM, **esbuild** → `dist-node/cli/`, mirrored to `bin/dist-node/`; `bin/*.cjs` shims. **PHP** admin (`webfrontend/htmlauth/`, `ajax.php`) for UI; optional shell-out to Node CLI. **i18n:** `i18n.php` + `templates/lang/language_*.ini`. **Tests:** Mocha (`test-ts/`); destructive Playwright in `test-e2e/` (opt-in — [docs/DEVELOPER.md](./docs/DEVELOPER.md)).
 

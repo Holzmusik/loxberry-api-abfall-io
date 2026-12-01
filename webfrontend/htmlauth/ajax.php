@@ -121,24 +121,6 @@ function abfallio_ensure_plugin_config_dir($plugin_config_dir) {
 
 switch ($action) {
 
-    case 'search_street':
-        $q = $_GET['q'] ?? '';
-        if (abfallio_utf8_len($q) < 3) {
-            json_response(['error' => 'Query too short']);
-        }
-        $output = run_api($node, $api_script, ['search_street', abfallio_arg_b64_utf8($q)]);
-        echo $output ?: json_encode([]);
-        break;
-
-    case 'search_service':
-        $q = $_GET['q'] ?? '';
-        if (abfallio_utf8_len($q) < 2) {
-            json_response(['error' => 'Query too short']);
-        }
-        $output = run_api($node, $api_script, ['search_service', abfallio_arg_b64_utf8($q)]);
-        echo $output ?: json_encode([]);
-        break;
-
     case 'refresh_service_map':
         $u = $_GET['url'] ?? '';
         $args = ['refresh_service_map'];
@@ -149,110 +131,11 @@ switch ($action) {
         echo $output ?: json_encode(['error' => 'No response from refresh_service_map']);
         break;
 
-    case 'search_hnr':
-        $street_id = $_GET['street_id'] ?? '';
-        if (!$street_id) {
-            json_response(['error' => 'Missing street_id']);
-        }
-        $output = run_api($node, $api_script, ['search_hnr', $street_id]);
-        echo $output ?: json_encode([]);
-        break;
-
     /* ---- api.abfall.io click-through address (legacy form API with Gemeinde/Ortsteil, or v3 GraphQL) ---- */
-
-    case 'aio_step':
-        $state = (string) ($_POST['state'] ?? $_GET['state'] ?? '');
-        if ($state === '' || json_decode($state) === null) {
-            json_response(['error' => 'Missing or invalid state']);
-        }
-        $output = run_api($node, $api_script, ['aio_step', abfallio_arg_b64_utf8($state)]);
-        echo $output ?: json_encode(['error' => 'No response from aio_step']);
-        break;
-
-    case 'aio_save':
-        $state = (string) ($_POST['state'] ?? '');
-        if ($state === '' || json_decode($state) === null) {
-            json_response(['success' => false, 'error' => 'Missing or invalid state']);
-        }
-        abfallio_ensure_plugin_config_dir($plugin_config);
-        $output = run_api($node, $api_script, ['aio_save', abfallio_arg_b64_utf8($state)]);
-        echo $output ?: json_encode(['success' => false, 'error' => 'No response from aio_save']);
-        break;
 
     /* ---- hausmuell.info (ATURIS) upstream ---- */
 
-    case 'hm_providers':
-        $output = run_api($node, $api_script, ['hm_providers']);
-        echo $output ?: json_encode([]);
-        break;
-
-    case 'hm_step':
-        // state: JSON of the address chosen so far ({subdomain, ort, ortsteil, strasse, hnr, egebiet, ...})
-        $state = (string) ($_POST['state'] ?? $_GET['state'] ?? '');
-        if ($state === '' || json_decode($state) === null) {
-            json_response(['error' => 'Missing or invalid state']);
-        }
-        $output = run_api($node, $api_script, ['hm_step', abfallio_arg_b64_utf8($state)]);
-        echo $output ?: json_encode(['error' => 'No response from hm_step']);
-        break;
-
-    case 'hm_save':
-        $state = (string) ($_POST['state'] ?? '');
-        if ($state === '' || json_decode($state) === null) {
-            json_response(['success' => false, 'error' => 'Missing or invalid state']);
-        }
-        abfallio_ensure_plugin_config_dir($plugin_config);
-        $output = run_api($node, $api_script, ['hm_save', abfallio_arg_b64_utf8($state)]);
-        echo $output ?: json_encode(['success' => false, 'error' => 'No response from hm_save']);
-        break;
-
-    case 'hm_reset':
-        // Forget the address but keep the chosen portal.
-        $config_file = $plugin_config . '/abfall.json';
-        abfallio_ensure_plugin_config_dir($plugin_config);
-        $config = file_exists($config_file) ? (json_decode(file_get_contents($config_file), true) ?: []) : [];
-        $sub = (string) (($config['hausmuell'] ?? [])['subdomain'] ?? '');
-        $config['hausmuell'] = $sub !== '' ? ['subdomain' => $sub] : [];
-        file_put_contents($config_file, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-        json_response(['success' => true]);
-        break;
-
     /* ---- portal.muellabfuhr-deutschland.de upstream ---- */
-
-    case 'mf_mandators':
-        $output = run_api($node, $api_script, ['mf_mandators']);
-        echo $output ?: json_encode([]);
-        break;
-
-    case 'mf_step':
-        $state = (string) ($_POST['state'] ?? $_GET['state'] ?? '');
-        if ($state === '' || json_decode($state) === null) {
-            json_response(['error' => 'Missing or invalid state']);
-        }
-        $output = run_api($node, $api_script, ['mf_step', abfallio_arg_b64_utf8($state)]);
-        echo $output ?: json_encode(['error' => 'No response from mf_step']);
-        break;
-
-    case 'mf_save':
-        $state = (string) ($_POST['state'] ?? '');
-        if ($state === '' || json_decode($state) === null) {
-            json_response(['success' => false, 'error' => 'Missing or invalid state']);
-        }
-        abfallio_ensure_plugin_config_dir($plugin_config);
-        $output = run_api($node, $api_script, ['mf_save', abfallio_arg_b64_utf8($state)]);
-        echo $output ?: json_encode(['success' => false, 'error' => 'No response from mf_save']);
-        break;
-
-    case 'mf_reset':
-        // Forget the address but keep the chosen district.
-        $config_file = $plugin_config . '/abfall.json';
-        abfallio_ensure_plugin_config_dir($plugin_config);
-        $config = file_exists($config_file) ? (json_decode(file_get_contents($config_file), true) ?: []) : [];
-        $mandator = ($config['muellabfuhr'] ?? [])['mandator'] ?? null;
-        $config['muellabfuhr'] = is_array($mandator) ? ['mandator' => $mandator] : [];
-        file_put_contents($config_file, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-        json_response(['success' => true]);
-        break;
 
     /* ---- Provider contract (generic; see docs/provider-contract.md) ---- */
 
@@ -301,76 +184,7 @@ switch ($action) {
 
     /* ---- AWIDO (cubefour) upstream ---- */
 
-    case 'aw_customers':
-        $output = run_api($node, $api_script, ['aw_customers']);
-        echo $output ?: json_encode([]);
-        break;
-
-    case 'aw_step':
-        $state = (string) ($_POST['state'] ?? $_GET['state'] ?? '');
-        if ($state === '' || json_decode($state) === null) {
-            json_response(['error' => 'Missing or invalid state']);
-        }
-        $output = run_api($node, $api_script, ['aw_step', abfallio_arg_b64_utf8($state)]);
-        echo $output ?: json_encode(['error' => 'No response from aw_step']);
-        break;
-
-    case 'aw_save':
-        $state = (string) ($_POST['state'] ?? '');
-        if ($state === '' || json_decode($state) === null) {
-            json_response(['success' => false, 'error' => 'Missing or invalid state']);
-        }
-        abfallio_ensure_plugin_config_dir($plugin_config);
-        $output = run_api($node, $api_script, ['aw_save', abfallio_arg_b64_utf8($state)]);
-        echo $output ?: json_encode(['success' => false, 'error' => 'No response from aw_save']);
-        break;
-
-    case 'aw_reset':
-        // Forget the address but keep the chosen customer.
-        $config_file = $plugin_config . '/abfall.json';
-        abfallio_ensure_plugin_config_dir($plugin_config);
-        $config = file_exists($config_file) ? (json_decode(file_get_contents($config_file), true) ?: []) : [];
-        $customer = (string) (($config['awido'] ?? [])['customer'] ?? '');
-        $config['awido'] = $customer !== '' ? ['customer' => $customer] : [];
-        file_put_contents($config_file, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-        json_response(['success' => true]);
-        break;
-
     /* ---- offizium "Abfuhr-Wecker" upstream ---- */
-
-    case 'of_instances':
-        $output = run_api($node, $api_script, ['of_instances']);
-        echo $output ?: json_encode([]);
-        break;
-
-    case 'of_step':
-        $state = (string) ($_POST['state'] ?? $_GET['state'] ?? '');
-        if ($state === '' || json_decode($state) === null) {
-            json_response(['error' => 'Missing or invalid state']);
-        }
-        $output = run_api($node, $api_script, ['of_step', abfallio_arg_b64_utf8($state)]);
-        echo $output ?: json_encode(['error' => 'No response from of_step']);
-        break;
-
-    case 'of_save':
-        $state = (string) ($_POST['state'] ?? '');
-        if ($state === '' || json_decode($state) === null) {
-            json_response(['success' => false, 'error' => 'Missing or invalid state']);
-        }
-        abfallio_ensure_plugin_config_dir($plugin_config);
-        $output = run_api($node, $api_script, ['of_save', abfallio_arg_b64_utf8($state)]);
-        echo $output ?: json_encode(['success' => false, 'error' => 'No response from of_save']);
-        break;
-
-    case 'of_reset':
-        $config_file = $plugin_config . '/abfall.json';
-        abfallio_ensure_plugin_config_dir($plugin_config);
-        $config = file_exists($config_file) ? (json_decode(file_get_contents($config_file), true) ?: []) : [];
-        $instance = (string) (($config['offizium'] ?? [])['instance'] ?? '');
-        $config['offizium'] = $instance !== '' ? ['instance' => $instance] : [];
-        file_put_contents($config_file, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-        json_response(['success' => true]);
-        break;
 
     case 'set_provider':
         $provider = (string) ($_POST['provider'] ?? '');
@@ -439,29 +253,6 @@ switch ($action) {
 
     case 'clear_log':
         run_api($node, $api_script, ['clear_log'], false);
-        json_response(['success' => true]);
-        break;
-
-    case 'save_location':
-        $config_file = $plugin_config . '/abfall.json';
-        abfallio_ensure_plugin_config_dir($plugin_config);
-        $config = file_exists($config_file) ? json_decode(file_get_contents($config_file), true) : [];
-        $config['location'] = $config['location'] ?? [];
-        $config['location']['f_id_kommune'] = $_POST['kommune_id'] ?? '';
-        $config['location']['f_id_strasse'] = $_POST['street_id'] ?? '';
-        $config['location']['street_name'] = $_POST['street_name'] ?? '';
-        $config['location']['f_id_strasse_hnr'] = $_POST['hnr_id'] ?? '';
-        $config['location']['hnr_name'] = $_POST['hnr_name'] ?? '';
-        file_put_contents($config_file, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-        json_response(['success' => true]);
-        break;
-
-    case 'reset_location':
-        $config_file = $plugin_config . '/abfall.json';
-        abfallio_ensure_plugin_config_dir($plugin_config);
-        $config = file_exists($config_file) ? (json_decode(file_get_contents($config_file), true) ?: []) : [];
-        $config['location'] = [];
-        file_put_contents($config_file, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
         json_response(['success' => true]);
         break;
 
