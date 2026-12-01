@@ -2004,6 +2004,88 @@
      "ags": "07311"
     }
    ]
+  },
+  {
+   "provider": "lobbe",
+   "key": "1",
+   "title": "Lobbe (Hessen)",
+   "areas": [
+    {
+     "ags": "06635",
+     "part": [
+      "Allendorf (Eder)",
+      "Bad Arolsen",
+      "Battenberg (Eder)",
+      "Burgwald",
+      "Diemelsee",
+      "Diemelstadt",
+      "Edertal",
+      "Frankenau",
+      "Hatzfeld",
+      "Korbach",
+      "Lichtenfels",
+      "Rosenthal",
+      "Twistetal",
+      "Vöhl",
+      "Willingen (Upland)"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "lobbe",
+   "key": "2",
+   "title": "Lobbe (Nordrhein-Westfalen)",
+   "areas": [
+    {
+     "ags": "05762",
+     "part": [
+      "Bad Driburg",
+      "Borgentreich",
+      "Brakel",
+      "Marienmünster",
+      "Steinheim",
+      "Warburg",
+      "Willebadessen"
+     ]
+    },
+    {
+     "ags": "05774",
+     "part": [
+      "Altenbeken",
+      "Bad Wünnenberg",
+      "Borchen",
+      "Büren",
+      "Delbrück",
+      "Lichtenau"
+     ]
+    },
+    {
+     "ags": "05954",
+     "part": [
+      "Breckerfeld"
+     ]
+    },
+    {
+     "ags": "05958"
+    },
+    {
+     "ags": "05962"
+    },
+    {
+     "ags": "05970",
+     "part": [
+      "Bad Berleburg"
+     ]
+    },
+    {
+     "ags": "05974",
+     "part": [
+      "Rüthen",
+      "Warstein"
+     ]
+    }
+   ]
   }
  ]
 }

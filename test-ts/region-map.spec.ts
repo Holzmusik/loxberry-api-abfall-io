@@ -58,6 +58,7 @@ describe("region map (Location tab)", () => {
       offizium: new Set(OFFIZIUM_INSTANCES.map((i) => i.id)),
       jumomind: new Set(JUMOMIND_SERVICES.map((j) => j.service)),
       abfallnavi: new Set(ABFALLNAVI_SERVICES.map((a) => a.service)),
+      lobbe: new Set(["1", "2"]), // federal-state ids of lobbe.app (Hessen, Nordrhein-Westfalen)
     };
     for (const op of cov.operators) {
       if (op.provider === "muellabfuhr") {

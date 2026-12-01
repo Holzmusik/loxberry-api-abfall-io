@@ -2688,7 +2688,11 @@ function abfallioGenericRender(id, step) {
     if (!sec) return;
     var box = sec.querySelector('.abfallio-generic-step');
     box.innerHTML = '';
-    var label = function(level, fallback) { return tt('GENERIC', 'LEVEL_' + String(level).toUpperCase(), fallback || level); };
+    // provider-specific text first (LEVEL_<LEVEL>_<PROVIDER>), then the shared one (LEVEL_<LEVEL>), then the provider's own
+    var label = function(level, fallback) {
+        var key = 'LEVEL_' + String(level).toUpperCase();
+        return tt('GENERIC', key + '_' + String(id).toUpperCase(), tt('GENERIC', key, fallback || level));
+    };
 
     if (step.kind === 'choose') {
         var group = document.createElement('div');
