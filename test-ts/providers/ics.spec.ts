@@ -25,6 +25,10 @@ describe("ICS provider (calendar link)", () => {
     expect(normalizeCalendarUrl("https://user:pw@example.org/a.ics")).to.equal(null);
     expect(normalizeCalendarUrl("file:///etc/passwd")).to.equal(null);
     expect(normalizeCalendarUrl("https://localhost/a.ics")).to.equal(null);
+    for (const h of ["192.168.1.10", "10.0.0.5", "172.20.1.1", "127.0.0.1", "169.254.1.1", "[::1]", "[fd00::1]"]) {
+      expect(normalizeCalendarUrl(`https://${h}/a.ics`), h).to.equal(null);
+    }
+    expect(normalizeCalendarUrl("https://172.32.1.1/a.ics")).to.equal("https://172.32.1.1/a.ics");
     expect(normalizeCalendarUrl("")).to.equal(null);
   });
 

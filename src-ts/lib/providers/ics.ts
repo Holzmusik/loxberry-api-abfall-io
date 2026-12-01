@@ -12,7 +12,18 @@ const TIMEOUT_MS = 30_000;
 const UA = "Mozilla/5.0 (X11; Linux x86_64; rv:145.0) Gecko/20100101 Firefox/145.0";
 export const YEAR_PLACEHOLDER = "{YEAR}";
 
-/** webcal:// → https://, trims; null when not an acceptable https link. */
+/** IP literals of the local network / the device itself (no reason for an operator's calendar to live there). */
+function isNonPublicIp(host: string): boolean {
+  const h = host.replace(/^\[|\]$/g, "").toLowerCase();
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/.exec(h);
+  if (v4) {
+    const [a, b] = [Number(v4[1]), Number(v4[2])];
+    return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+  }
+  return h === "::1" || h.startsWith("fc") || h.startsWith("fd") || h.startsWith("fe80");
+}
+
+/** webcal:// → https://, trims; null when not an acceptable https link to a public host. */
 export function normalizeCalendarUrl(input: string): string | null {
   let s = input.trim();
   if (s.length === 0 || s.length > 2000) return null;
@@ -23,7 +34,9 @@ export function normalizeCalendarUrl(input: string): string | null {
   } catch {
     return null;
   }
-  if (u.protocol !== "https:" || u.username || u.password || !u.hostname.includes(".")) return null;
+  if (u.protocol !== "https:" || u.username || u.password) return null;
+  if (!u.hostname.includes(".") && !u.hostname.includes(":")) return null; // localhost, LAN names
+  if (isNonPublicIp(u.hostname)) return null;
   return s;
 }
 
