@@ -120,8 +120,11 @@ export function describeProviderContract(getProvider: () => Provider, fixtures: 
           const a = await walkCascade(p, fx);
           expect(a.last.kind, `ended with ${JSON.stringify(a.last).slice(0, 200)}`).to.equal("done");
           // Optional refinements (e.g. a house number) may follow a state that is already complete,
-          // but the first step never is.
-          expect(p.isComplete(a.steps[0].state), "first step already complete").to.equal(false);
+          // but a first step that still asks for something never is. (Map + place hint may resolve
+          // everything at once: then the very first step is "done".)
+          if (a.steps[0].kind !== "done") {
+            expect(p.isComplete(a.steps[0].state), "first step already complete").to.equal(false);
+          }
           expect(p.isComplete(a.last.state)).to.equal(true);
           // state must survive a JSON round trip and sanitize() (it is stored in the config file)
           const stored = p.sanitize(JSON.parse(JSON.stringify(a.last.state)));

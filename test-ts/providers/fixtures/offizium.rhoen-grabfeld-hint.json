@@ -1,0 +1,15 @@
+{
+ "provider": "offizium",
+ "title": "Abfuhr-Wecker, Karte + Ortssuche (Altstadt|Bad Neustadt) ohne einen Klick",
+ "now": "2026-12-01T10:17:00.289Z",
+ "hint": {
+  "operator": "rhoen-grabfeld",
+  "place": {
+   "name": "Altstadt",
+   "municipality": "Bad Neustadt"
+  }
+ },
+ "choices": [],
+ "minEvents": 55,
+ "routesFrom": "offizium.rhoen-grabfeld.json"
+}

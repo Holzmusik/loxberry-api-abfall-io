@@ -63,6 +63,42 @@ const res = await p.fetch(p.sanitize(step.state), { now, log: console });
 const events = (res.ics.match(/BEGIN:VEVENT/g) ?? []).length;
 console.log(`done: ${p.label(step.state)} - ${events} events, ${routes.length} requests`);
 
+/**
+ * Some upstreams answer every step with one huge document (offizium: ~3 MB per district).
+ * Keep only what the recorded walk needs, so fixtures stay small.
+ */
+const TRIMMERS: Record<string, (state: Record<string, unknown>, body: string) => string> = {
+  offizium(state, body) {
+    const city = (state.city as { id: string }).id;
+    const area = (state.area as { id: string }).id;
+    const d = JSON.parse(body);
+    const cfg = d.mdiv?.config ?? {};
+    return JSON.stringify({
+      mdiv: {
+        config: {
+          cities: cfg.cities,
+          areas: (cfg.areas ?? []).filter((a: { city_id?: unknown }) => String(a.city_id) === city),
+          abfall_types: cfg.abfall_types,
+        },
+      },
+      abfall_dates: (d.abfall_dates ?? []).filter(
+        (e: { abfall_city_id?: unknown; abfall_area_id?: unknown }) =>
+          String(e.abfall_city_id) === city && String(e.abfall_area_id) === area,
+      ),
+    });
+  },
+};
+const trim = TRIMMERS[providerId];
+if (trim) {
+  for (const r of routes) {
+    if (r.contentType.includes("json") && r.body.length > 200_000) {
+      const before = r.body.length;
+      r.body = trim(step.state, r.body);
+      console.log(`trimmed ${r.url.slice(0, 80)}: ${before} -> ${r.body.length} bytes`);
+    }
+  }
+}
+
 const out = {
   provider: providerId,
   title,
