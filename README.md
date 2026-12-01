@@ -4,10 +4,6 @@
   <img src="icons/icon_256.png" alt="Abfall.io LoxBerry plugin icon (wheelie bin and calendar)" width="128" height="128" />
 </p>
 
-[![CI](https://github.com/spid3r/loxberry-api-abfall-io/actions/workflows/ci.yml/badge.svg)](https://github.com/spid3r/loxberry-api-abfall-io/actions/workflows/ci.yml)
-[![Release](https://github.com/spid3r/loxberry-api-abfall-io/actions/workflows/release.yml/badge.svg)](https://github.com/spid3r/loxberry-api-abfall-io/actions/workflows/release.yml)
-[![Beta release](https://github.com/spid3r/loxberry-api-abfall-io/actions/workflows/beta-release.yml/badge.svg)](https://github.com/spid3r/loxberry-api-abfall-io/actions/workflows/beta-release.yml)
-
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg)](https://www.conventionalcommits.org/en/v1.0.0/)
 [![semantic-release](https://img.shields.io/badge/semantic--release-e10079?logo=semantic-release&logoColor=white)](https://github.com/semantic-release/semantic-release)
 [![Commitlint](https://img.shields.io/badge/commitlint-config--conventional-blue)](https://commitlint.js.org/)
@@ -17,11 +13,13 @@
 [![Playwright](https://img.shields.io/badge/Playwright-e2e-45ba4b?logo=playwright&logoColor=white)](./test-e2e/)
 [![LoxBerry](https://img.shields.io/badge/LoxBerry-3.x-2d2d2d)](https://wiki.loxberry.de/)
 
-> **Fork notice:** this fork of [spid3r/loxberry-api-abfall-io](https://github.com/spid3r/loxberry-api-abfall-io)
-> goes its own way: nine data sources behind one provider contract, a clickable region map with place search, a generic
-> calendar-link source and an early warning when the known dates run out. Releases:
-> [Holzmusik/loxberry-api-abfall-io/releases](https://github.com/Holzmusik/loxberry-api-abfall-io/releases); the
-> plugin's auto-update follows `release.cfg` on branch `fork`.
+> **Independent fork.** Originally based on [spid3r/loxberry-api-abfall-io](https://github.com/spid3r/loxberry-api-abfall-io)
+> by Thorsten Wolf - thanks for the groundwork (build and release tooling, tests, MQTT/Loxone output, status page).
+> This fork goes its own way: nine data sources behind one provider contract, a clickable region map with place search,
+> a generic calendar-link source and an early warning when the known dates run out. It is maintained separately -
+> please report problems and questions in the [issues of this fork](https://github.com/Holzmusik/loxberry-api-abfall-io/issues),
+> not upstream. Releases: [Holzmusik/loxberry-api-abfall-io/releases](https://github.com/Holzmusik/loxberry-api-abfall-io/releases);
+> the plugin's auto-update follows `release.cfg` on branch `fork`.
 
 LoxBerry 3 plugin that retrieves waste-collection schedules straight from your waste operator's public calendar
 and exposes them as JSON, flat-text (Loxone) and MQTT topics. The **Location** tab shows a map of Germany with every
