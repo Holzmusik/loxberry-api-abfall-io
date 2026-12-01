@@ -101,7 +101,10 @@ final class AbfallioI18N {
 
         $lbhomedir = getenv("LBHOMEDIR") ?: (is_dir("/opt/loxberry") ? "/opt/loxberry" : "");
         if ($lbhomedir) {
-            $generalCfg = $lbhomedir . "/system/general.cfg";
+            // LoxBerry keeps general.cfg in config/system/ (older layouts: system/)
+            $generalCfg = is_readable($lbhomedir . "/config/system/general.cfg")
+                ? $lbhomedir . "/config/system/general.cfg"
+                : $lbhomedir . "/system/general.cfg";
             if (is_readable($generalCfg)) {
                 $cfg = @parse_ini_file($generalCfg, true);
                 if (is_array($cfg) && isset($cfg["BASE"]["LANG"])) {

@@ -26,6 +26,7 @@ import { findProvider } from "./providers/registry.js";
 import type { Provider, ProviderState } from "./providers/types.js";
 import { isProviderError } from "./providers/types.js";
 import { LEGACY_PROVIDER_IDS } from "./types.js";
+import { effectiveLanguage } from "./system-language.js";
 import type {
   ApiStatus,
   FetchStatus,
@@ -666,7 +667,7 @@ async function finalizeAndCache(config: PluginConfig, text: string, location: st
       }
     }
   }
-  const built = buildTermine(upcoming, now, config.language);
+  const built = buildTermine(upcoming, now, effectiveLanguage(config));
 
   const intervalHours = normalizedFetchIntervalHours(config.fetch_interval_hours);
   const fuzzMinutes = Math.max(0, config.fetch_fuzz_minutes ?? DEFAULT_FETCH_FUZZ_MINUTES);
@@ -743,7 +744,7 @@ export async function refreshCachedData(config = loadConfig(), now = new Date())
   const cached = readCache();
   if (!cached || !cached.termine) return null;
   const source = pickFilteredTermine(cachedUpcoming(cached), config.categories_filter);
-  const { termine, upcoming } = buildTermine(source, now, config.language);
+  const { termine, upcoming } = buildTermine(source, now, effectiveLanguage(config));
   const changed = JSON.stringify(termine) !== JSON.stringify(cached.termine) || !cached.upcoming;
   const mqttRetry = !!config.mqtt?.enabled && cached.mqtt?.ok !== true;
   if (!changed && !mqttRetry) {
@@ -770,7 +771,7 @@ export async function recordFetchFailure(config: PluginConfig, err: unknown, now
   const ts = nowTimestamp(now);
   const base: WasteData = cached ?? { timestamp: "", standort: "", location: locationLabel(config), termine: {} };
   const source = pickFilteredTermine(cachedUpcoming(base), config.categories_filter);
-  const { termine, upcoming } = buildTermine(source, now, config.language);
+  const { termine, upcoming } = buildTermine(source, now, effectiveLanguage(config));
   const failures = (base.status === "error" ? base.failed_attempts ?? 0 : 0) + 1;
   const retryH = retryBackoffHours(failures, normalizedFetchIntervalHours(config.fetch_interval_hours));
   const message = err instanceof Error ? err.message : String(err);
