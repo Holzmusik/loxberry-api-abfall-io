@@ -1,0 +1,78 @@
+/**
+ * Records one contract-test fixture by walking a provider LIVE (a handful of requests).
+ *
+ *   npx tsx scripts/record-contract-fixture.mts <provider> <name> "<title>" [--operator KEY] [--place NAME[|MUNICIPALITY]] CHOICE...
+ *
+ * CHOICE = "#<index>" or an exact option name, one per list step. The chosen option NAMES are
+ * written to the fixture, so it stays readable. Output: test-ts/providers/fixtures/<provider>.<name>.json
+ * Use public example addresses only (operator offices, town halls, main streets).
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { getProvider } from "../src-ts/lib/providers/registry.js";
+import type { LocationHint, PickInput, Step } from "../src-ts/lib/providers/types.js";
+
+const args = process.argv.slice(2);
+const [providerId, name, title] = args;
+if (!providerId || !name || !title) {
+  console.error('usage: record-contract-fixture.mts <provider> <name> "<title>" [--operator KEY] [--place NAME[|MUNICIPALITY]] CHOICE...');
+  process.exit(1);
+}
+const hint: LocationHint = {};
+const choices: string[] = [];
+for (let i = 3; i < args.length; i++) {
+  if (args[i] === "--operator") hint.operator = args[++i];
+  else if (args[i] === "--place") {
+    const [n, m] = args[++i].split("|");
+    hint.place = m ? { name: n, municipality: m } : { name: n };
+  } else choices.push(args[i]);
+}
+
+interface Route { url: string; method: string; status: number; contentType: string; body: string }
+const routes: Route[] = [];
+const realFetch = globalThis.fetch;
+globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+  const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  const method = (init?.method ?? "GET").toUpperCase();
+  const res = await realFetch(input, init);
+  const body = await res.clone().text();
+  if (!routes.some((r) => r.url === url && r.method === method)) {
+    routes.push({ url, method, status: res.status, contentType: res.headers.get("content-type") ?? "", body });
+  }
+  return res;
+}) as typeof fetch;
+
+const p = getProvider(providerId);
+const now = new Date();
+const picked: { name: string }[] = [];
+let step: Step = await p.start(hint.operator || hint.place ? hint : undefined);
+let ci = 0;
+while (step.kind === "choose") {
+  const c = choices[ci++];
+  if (c === undefined) throw new Error(`no choice given for level "${step.level}" (${step.options.length} options, e.g. ${step.options.slice(0, 5).map((o) => o.name).join(", ")})`);
+  const opt = c.startsWith("#") ? step.options[Number(c.slice(1))] : step.options.find((o) => o.name === c);
+  if (!opt) throw new Error(`option "${c}" not in level "${step.level}"`);
+  picked.push({ name: opt.name });
+  console.log(`${step.level}: ${opt.name}`);
+  const pick: PickInput = { level: step.level, option: opt };
+  step = await p.next(step.state, pick, hint.operator || hint.place ? hint : undefined);
+}
+if (step.kind !== "done") throw new Error(`cascade ended with ${JSON.stringify(step).slice(0, 300)}`);
+const res = await p.fetch(p.sanitize(step.state), { now, log: console });
+const events = (res.ics.match(/BEGIN:VEVENT/g) ?? []).length;
+console.log(`done: ${p.label(step.state)} - ${events} events, ${routes.length} requests`);
+
+const out = {
+  provider: providerId,
+  title,
+  now: now.toISOString(),
+  ...(hint.operator || hint.place ? { hint } : {}),
+  choices: picked,
+  minEvents: Math.max(1, Math.floor(events / 2)),
+  routes,
+};
+const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../test-ts/providers/fixtures");
+const file = path.join(dir, `${providerId}.${name}.json`);
+fs.writeFileSync(file, JSON.stringify(out, null, 1) + "\n");
+console.log(`${file} (${fs.statSync(file).size} bytes)`);

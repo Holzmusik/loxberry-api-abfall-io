@@ -1,3 +1,4 @@
+import { awidoProvider } from "./awido.js";
 import type { Provider } from "./types.js";
 import { PROVIDER_API_VERSION, ProviderError } from "./types.js";
 
@@ -5,7 +6,7 @@ import { PROVIDER_API_VERSION, ProviderError } from "./types.js";
  * All data sources known to the plugin. The core looks providers up here and never imports one
  * directly. A new provider = one file in this folder + one line in PROVIDERS.
  */
-const PROVIDERS: Provider[] = [];
+const PROVIDERS: Provider[] = [awidoProvider];
 
 const ID_RE = /^[a-z][a-z0-9_-]{1,31}$/;
 

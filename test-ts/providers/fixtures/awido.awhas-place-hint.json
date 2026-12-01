@@ -1,0 +1,21 @@
+{
+ "provider": "awido",
+ "title": "AWIDO, Betreiber aus der Liste, Ort per Ortssuche (Augsfeld|Haßfurt)",
+ "now": "2026-12-01T10:15:27.331Z",
+ "hint": {
+  "place": {
+   "name": "Augsfeld",
+   "municipality": "Haßfurt"
+  }
+ },
+ "choices": [
+  {
+   "name": "Abfallwirtschaft Landkreis Haßberge"
+  },
+  {
+   "name": "Augsfeld"
+  }
+ ],
+ "minEvents": 104,
+ "routesFrom": "awido.awhas-hassfurt.json"
+}
