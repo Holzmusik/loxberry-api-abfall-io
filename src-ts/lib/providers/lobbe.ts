@@ -175,6 +175,7 @@ export const lobbeProvider: Provider = {
   sanitize,
   isComplete,
   label,
+  operatorKey: (state) => (sanitize(state).state as { id?: string } | undefined)?.id,
   async fetch(state, ctx: FetchContext) {
     const s = sanitize(state);
     if (!isComplete(s)) throw new ProviderError("INVALID_STATE", "Lobbe: no complete address.");

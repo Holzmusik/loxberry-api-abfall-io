@@ -193,6 +193,11 @@ export interface Provider {
 
   /** Operators with their districts, for the region map (optional). */
   coverage?(): CoverageOperator[];
+  /**
+   * Operator of a (saved) state, as used for LocationHint.operator and the region map
+   * (e.g. AWIDO customer, abfall.io key). Undefined for providers without operators (calendar link).
+   */
+  operatorKey?(state: ProviderState): string | undefined;
   /** Only for the five providers that predate the contract. */
   legacy?: LegacyConfigBridge;
 }

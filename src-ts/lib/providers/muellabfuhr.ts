@@ -133,5 +133,6 @@ export const muellabfuhrProvider: Provider = {
       throw toProviderError(err);
     }
   },
+  operatorKey: (state) => (sanitize(state).mandator as { id?: string } | undefined)?.id,
   legacy: legacy as unknown as LegacyConfigBridge,
 };

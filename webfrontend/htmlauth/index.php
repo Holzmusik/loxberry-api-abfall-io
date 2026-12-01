@@ -42,7 +42,6 @@ if (is_string($config['provider'] ?? null) && preg_match('/^[a-z][a-z0-9_-]{1,31
     $provider = $config['provider'];
     $providerIsGeneric = true;
 }
-$genericStates = is_array($config['providers'] ?? null) ? $config['providers'] : [];
 $ofConfig = is_array($config['offizium'] ?? null) ? $config['offizium'] : [];
 $ofInstance = (string) ($ofConfig['instance'] ?? '');
 $ofCity = trim((string) (($ofConfig['city'] ?? [])['name'] ?? ''));
@@ -510,30 +509,7 @@ if (!$use_loxberry_frame) {
 
     <!-- LOCATION TAB: Entsorgungsregion zuerst, dann Straße -->
     <div class="tab-content<?= $tab === 'location' ? ' active' : '' ?>" id="tab-location">
-        <?php
-        // Region map: always open (useful as an overview too). The district of the saved address is outlined;
-        // "delete address" keeps the portal/region on purpose, so only outline while an address is stored.
-        $mapHasAddress = [
-            'abfallio' => !empty($location['street_name']) || !empty($location['house_id']),
-            'hausmuell' => $hmLocationLabel !== '',
-            'muellabfuhr' => $mfLocationLabel !== '',
-            'awido' => $awLocationLabel !== '',
-            'offizium' => $ofLocationLabel !== '',
-        ][$provider] ?? false;
-        // Contract providers (e.g. ics) have no operator key; they remember the district they were chosen for.
-        $genericState = $providerIsGeneric && is_array($genericStates[$provider] ?? null) ? $genericStates[$provider] : [];
-        $mapCurrentAgs = ($providerIsGeneric && !empty($genericState['url']) && preg_match('/^\d{5}$/', (string) ($genericState['ags'] ?? '')))
-            ? (string) $genericState['ags'] : '';
-        $mapCurrentKey = !$mapHasAddress ? '' : ([
-            'abfallio' => $serviceKey,
-            'hausmuell' => (string) ($hmConfig['subdomain'] ?? ''),
-            'muellabfuhr' => (string) $mfMandatorId,
-            'awido' => (string) $awCustomer,
-            'offizium' => (string) $ofInstance,
-        ][$provider] ?? '');
-        ?>
-        <details class="abfallio-map-box" id="abfallio-map-box" data-testid="abfallio-map-box" open
-                 data-provider="<?= htmlspecialchars((string) $provider) ?>" data-key="<?= htmlspecialchars($mapCurrentKey) ?>" data-ags="<?= htmlspecialchars($mapCurrentAgs) ?>">
+        <details class="abfallio-map-box" id="abfallio-map-box" data-testid="abfallio-map-box" open>
             <summary><?= htmlspecialchars(AbfallioI18N::t('MAP', 'SECTION')) ?></summary>
             <p class="abfallio-map-intro"><?= htmlspecialchars(AbfallioI18N::t('MAP', 'INTRO')) ?></p>
             <div class="abfallio-map-layout">
@@ -574,321 +550,32 @@ if (!$use_loxberry_frame) {
             </summary>
         <div class="form-group abfallio-provider-switch" data-testid="abfallio-provider-switch" style="margin:0.6rem 0 0; padding:0.75rem 1rem; border:1px solid #e0e0e0; border-radius:8px; background:#fafafa;">
             <p class="abfallio-map-muted" style="margin:0 0 0.5rem;"><?= htmlspecialchars(AbfallioI18N::t('MAP', 'SOURCE_HINT')) ?></p>
-            <label style="display:flex; gap:0.5rem; align-items:flex-start; font-weight:normal; margin:0.2rem 0;">
-                <input type="radio" name="abfallio-provider" value="abfallio" <?= $provider === 'abfallio' ? 'checked' : '' ?> onchange="abfallioSetProvider(this.value)" style="width:auto; margin-top:0.3em;">
-                <span><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'PROVIDER_ABFALLIO')) ?></span>
-            </label>
-            <label style="display:flex; gap:0.5rem; align-items:flex-start; font-weight:normal; margin:0.2rem 0;">
-                <input type="radio" name="abfallio-provider" value="hausmuell" <?= $provider === 'hausmuell' ? 'checked' : '' ?> onchange="abfallioSetProvider(this.value)" style="width:auto; margin-top:0.3em;">
-                <span><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'PROVIDER_HAUSMUELL')) ?></span>
-            </label>
-            <label style="display:flex; gap:0.5rem; align-items:flex-start; font-weight:normal; margin:0.2rem 0;">
-                <input type="radio" name="abfallio-provider" value="muellabfuhr" <?= $provider === 'muellabfuhr' ? 'checked' : '' ?> onchange="abfallioSetProvider(this.value)" style="width:auto; margin-top:0.3em;">
-                <span><?= htmlspecialchars(AbfallioI18N::t('MUELLABFUHR', 'PROVIDER')) ?></span>
-            </label>
-            <label style="display:flex; gap:0.5rem; align-items:flex-start; font-weight:normal; margin:0.2rem 0;">
-                <input type="radio" name="abfallio-provider" value="awido" <?= $provider === 'awido' ? 'checked' : '' ?> onchange="abfallioSetProvider(this.value)" style="width:auto; margin-top:0.3em;">
-                <span><?= htmlspecialchars(AbfallioI18N::t('AWIDO', 'PROVIDER')) ?></span>
-            </label>
-            <label style="display:flex; gap:0.5rem; align-items:flex-start; font-weight:normal; margin:0.2rem 0;">
-                <input type="radio" name="abfallio-provider" value="offizium" <?= $provider === 'offizium' ? 'checked' : '' ?> onchange="abfallioSetProvider(this.value)" style="width:auto; margin-top:0.3em;">
-                <span><?= htmlspecialchars(AbfallioI18N::t('OFFIZIUM', 'PROVIDER')) ?></span>
-            </label>
+            <!-- radios for every data source are built by abfallioGenericInit() from provider_info -->
             <small><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'HELP_PROVIDER')) ?></small>
         </div>
         </details>
 
-        <!-- hausmuell.info (ATURIS): Portal, dann Ort → Ortsteil → Straße → Hausnummer (je nach Portal) -->
-        <div id="abfallio-provider-hausmuell" data-testid="abfallio-provider-hausmuell" style="<?= $provider === 'hausmuell' ? '' : 'display:none;' ?>">
-            <h3 class="section-title" style="margin-top:0; padding-top:0; border-top:none;"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'SECTION_PORTAL')) ?></h3>
-            <div class="form-group">
-                <label for="hm-portal"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'LABEL_PORTAL')) ?></label>
-                <select id="hm-portal" data-saved="<?= htmlspecialchars((string) ($hmConfig['subdomain'] ?? '')) ?>">
-                    <option value=""><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'PLACEHOLDER_PORTAL')) ?></option>
-                </select>
-                <small><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'HELP_PORTAL')) ?></small>
-            </div>
+        <!-- Data sources: radios + sections are built by abfallioGenericInit() from provider_info / provider_current -->
+        <div id="abfallio-generic-sections"></div>
 
-            <h3 class="section-title"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'SECTION_ADDRESS')) ?></h3>
-            <?php if ($hmLocationLabel !== ''): ?>
-            <div class="selected-location" id="hm-current">
-                <strong><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'CURRENT_LOCATION')) ?></strong>
-                <?= htmlspecialchars($hmLocationLabel) ?>
-            </div>
-            <?php endif; ?>
-
-            <div id="hm-trail" class="alert alert-info" style="display:none;"></div>
-            <div class="form-group" id="hm-level-group" style="display:none;">
-                <label for="hm-filter" id="hm-level-label"></label>
-                <input type="text" id="hm-filter" placeholder="<?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'PLACEHOLDER_FILTER')) ?>" autocomplete="off">
-                <div class="search-results" id="hm-results" style="display:block; max-height:320px; overflow-y:auto;"></div>
-            </div>
-            <div id="hm-msg" style="display:none; margin-bottom:0.75rem;"></div>
-
-            <div id="hm-selection" data-testid="abfallio-hm-selection" style="display:none;">
-                <button class="btn btn-primary" id="btn-hm-save" onclick="hmSave()"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'BTN_SAVE')) ?></button>
-            </div>
-
-            <div class="form-group" style="margin-top: 0.75rem;">
-                <button type="button" class="btn btn-secondary" id="btn-hm-restart" onclick="hmRestart()"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'BTN_RESTART')) ?></button>
-                <button type="button" class="btn btn-secondary" id="btn-hm-reset" onclick="hmReset()"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'BTN_RESET')) ?></button>
-            </div>
-
-            <div class="alert alert-info" style="margin-top: 20px;">
-                <strong><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'INFO_TITLE')) ?></strong>
-                <?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'INFO_TEXT')) ?>
-            </div>
-        </div>
-
-        <!-- portal.muellabfuhr-deutschland.de: Landkreis, dann Ort → (Ortsteil) → (Straße) -->
-        <div id="abfallio-provider-muellabfuhr" data-testid="abfallio-provider-muellabfuhr" style="<?= $provider === 'muellabfuhr' ? '' : 'display:none;' ?>">
-            <h3 class="section-title" style="margin-top:0; padding-top:0; border-top:none;"><?= htmlspecialchars(AbfallioI18N::t('MUELLABFUHR', 'SECTION_DISTRICT')) ?></h3>
-            <div class="form-group">
-                <label for="mf-district"><?= htmlspecialchars(AbfallioI18N::t('MUELLABFUHR', 'LABEL_DISTRICT')) ?></label>
-                <select id="mf-district" data-saved="<?= htmlspecialchars($mfMandatorId) ?>">
-                    <option value=""><?= htmlspecialchars(AbfallioI18N::t('MUELLABFUHR', 'PLACEHOLDER_DISTRICT')) ?></option>
-                </select>
-                <small><?= htmlspecialchars(AbfallioI18N::t('MUELLABFUHR', 'HELP_DISTRICT')) ?></small>
-            </div>
-
-            <h3 class="section-title"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'SECTION_ADDRESS')) ?></h3>
-            <?php if ($mfLocationLabel !== ''): ?>
-            <div class="selected-location" id="mf-current">
-                <strong><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'CURRENT_LOCATION')) ?></strong>
-                <?= htmlspecialchars($mfLocationLabel) ?>
-            </div>
-            <?php endif; ?>
-
-            <div id="mf-trail" class="alert alert-info" style="display:none;"></div>
-            <div class="form-group" id="mf-level-group" style="display:none;">
-                <label for="mf-filter" id="mf-level-label"></label>
-                <input type="text" id="mf-filter" placeholder="<?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'PLACEHOLDER_FILTER')) ?>" autocomplete="off">
-                <div class="search-results" id="mf-results" style="display:block; max-height:320px; overflow-y:auto;"></div>
-            </div>
-            <div id="mf-msg" style="display:none; margin-bottom:0.75rem;"></div>
-
-            <div id="mf-selection" data-testid="abfallio-mf-selection" style="display:none;">
-                <button class="btn btn-primary" id="btn-mf-save" onclick="mfSave()"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'BTN_SAVE')) ?></button>
-            </div>
-
-            <div class="form-group" style="margin-top: 0.75rem;">
-                <button type="button" class="btn btn-secondary" id="btn-mf-restart" onclick="mfRestart()"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'BTN_RESTART')) ?></button>
-                <button type="button" class="btn btn-secondary" id="btn-mf-reset" onclick="mfReset()"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'BTN_RESET')) ?></button>
-            </div>
-
-            <div class="alert alert-info" style="margin-top: 20px;">
-                <strong><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'INFO_TITLE')) ?></strong>
-                <?= htmlspecialchars(AbfallioI18N::t('MUELLABFUHR', 'INFO_TEXT')) ?>
-            </div>
-        </div>
-
-        <!-- AWIDO (cubefour): Kunde, dann Ort → Straße/Bereich → (Hausnummer) -->
-        <div id="abfallio-provider-awido" data-testid="abfallio-provider-awido" style="<?= $provider === 'awido' ? '' : 'display:none;' ?>">
-            <h3 class="section-title" style="margin-top:0; padding-top:0; border-top:none;"><?= htmlspecialchars(AbfallioI18N::t('AWIDO', 'SECTION_CUSTOMER')) ?></h3>
-            <div class="form-group">
-                <label for="aw-customer"><?= htmlspecialchars(AbfallioI18N::t('AWIDO', 'LABEL_CUSTOMER')) ?></label>
-                <select id="aw-customer" data-saved="<?= htmlspecialchars($awCustomer) ?>">
-                    <option value=""><?= htmlspecialchars(AbfallioI18N::t('AWIDO', 'PLACEHOLDER_CUSTOMER')) ?></option>
-                </select>
-                <small><?= htmlspecialchars(AbfallioI18N::t('AWIDO', 'HELP_CUSTOMER')) ?></small>
-            </div>
-
-            <h3 class="section-title"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'SECTION_ADDRESS')) ?></h3>
-            <?php if ($awLocationLabel !== ''): ?>
-            <div class="selected-location" id="aw-current">
-                <strong><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'CURRENT_LOCATION')) ?></strong>
-                <?= htmlspecialchars($awLocationLabel) ?>
-            </div>
-            <?php endif; ?>
-
-            <div id="aw-trail" class="alert alert-info" style="display:none;"></div>
-            <div class="form-group" id="aw-level-group" style="display:none;">
-                <label for="aw-filter" id="aw-level-label"></label>
-                <input type="text" id="aw-filter" placeholder="<?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'PLACEHOLDER_FILTER')) ?>" autocomplete="off">
-                <div class="search-results" id="aw-results" style="display:block; max-height:320px; overflow-y:auto;"></div>
-            </div>
-            <div id="aw-msg" style="display:none; margin-bottom:0.75rem;"></div>
-
-            <div id="aw-selection" data-testid="abfallio-aw-selection" style="display:none;">
-                <button class="btn btn-primary" id="btn-aw-save" onclick="awSave()"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'BTN_SAVE')) ?></button>
-            </div>
-
-            <div class="form-group" style="margin-top: 0.75rem;">
-                <button type="button" class="btn btn-secondary" id="btn-aw-restart" onclick="awRestart()"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'BTN_RESTART')) ?></button>
-                <button type="button" class="btn btn-secondary" id="btn-aw-reset" onclick="awReset()"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'BTN_RESET')) ?></button>
-            </div>
-
-            <div class="alert alert-info" style="margin-top: 20px;">
-                <strong><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'INFO_TITLE')) ?></strong>
-                <?= htmlspecialchars(AbfallioI18N::t('AWIDO', 'INFO_TEXT')) ?>
-            </div>
-        </div>
-
-        <!-- offizium "Abfuhr-Wecker": Landkreis, dann Gemeinde → Ortsteil -->
-        <div id="abfallio-provider-offizium" data-testid="abfallio-provider-offizium" style="<?= $provider === 'offizium' ? '' : 'display:none;' ?>">
-            <h3 class="section-title" style="margin-top:0; padding-top:0; border-top:none;"><?= htmlspecialchars(AbfallioI18N::t('OFFIZIUM', 'SECTION_DISTRICT')) ?></h3>
-            <div class="form-group">
-                <label for="of-instance"><?= htmlspecialchars(AbfallioI18N::t('MUELLABFUHR', 'LABEL_DISTRICT')) ?></label>
-                <select id="of-instance" data-saved="<?= htmlspecialchars($ofInstance) ?>">
-                    <option value=""><?= htmlspecialchars(AbfallioI18N::t('MUELLABFUHR', 'PLACEHOLDER_DISTRICT')) ?></option>
-                </select>
-            </div>
-
-            <h3 class="section-title"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'SECTION_ADDRESS')) ?></h3>
-            <?php if ($ofLocationLabel !== ''): ?>
-            <div class="selected-location" id="of-current">
-                <strong><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'CURRENT_LOCATION')) ?></strong>
-                <?= htmlspecialchars($ofLocationLabel) ?>
-            </div>
-            <?php endif; ?>
-
-            <div id="of-trail" class="alert alert-info" style="display:none;"></div>
-            <div class="form-group" id="of-level-group" style="display:none;">
-                <label for="of-filter" id="of-level-label"></label>
-                <input type="text" id="of-filter" placeholder="<?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'PLACEHOLDER_FILTER')) ?>" autocomplete="off">
-                <div class="search-results" id="of-results" style="display:block; max-height:320px; overflow-y:auto;"></div>
-            </div>
-            <div id="of-msg" style="display:none; margin-bottom:0.75rem;"></div>
-
-            <div id="of-selection" data-testid="abfallio-of-selection" style="display:none;">
-                <button class="btn btn-primary" id="btn-of-save" onclick="ofSave()"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'BTN_SAVE')) ?></button>
-            </div>
-
-            <div class="form-group" style="margin-top: 0.75rem;">
-                <button type="button" class="btn btn-secondary" id="btn-of-restart" onclick="ofRestart()"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'BTN_RESTART')) ?></button>
-                <button type="button" class="btn btn-secondary" id="btn-of-reset" onclick="ofReset()"><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'BTN_RESET')) ?></button>
-            </div>
-
-            <div class="alert alert-info" style="margin-top: 20px;">
-                <strong><?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'INFO_TITLE')) ?></strong>
-                <?= htmlspecialchars(AbfallioI18N::t('OFFIZIUM', 'INFO_TEXT')) ?>
-            </div>
-        </div>
-
-        <!-- Contract providers without an own UI part (e.g. calendar link): radios + sections built by abfallioGenericInit() -->
-        <div id="abfallio-generic-sections" data-active="<?= $providerIsGeneric ? htmlspecialchars($provider) : '' ?>"
-             data-states="<?= htmlspecialchars(json_encode((object) $genericStates, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>"></div>
-
-        <!-- api.abfall.io: Entsorgungsregion zuerst, dann Straße -->
-        <div id="abfallio-provider-abfallio" data-testid="abfallio-provider-abfallio" style="<?= $provider === 'abfallio' ? '' : 'display:none;' ?>">
-        <p class="abfallio-location-order-hint" style="font-size:0.9em; color:#444; line-height:1.5; margin:0 0 1rem;"><?= htmlspecialchars(AbfallioI18N::t('LOCATION', 'HINT_REGION_THEN_STREET')) ?></p>
-
-        <h3 class="section-title" style="margin-top:0; padding-top:0; border-top:none;"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'SECTION_API_REGION')) ?></h3>
-        <div class="form-group">
-            <label for="service-region-search"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'LABEL_SERVICE_REGION')) ?></label>
-            <input type="text" id="service-region-search" value="<?= htmlspecialchars($serviceRegionDisplay) ?>" placeholder="<?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'PLACEHOLDER_SERVICE_REGION')) ?>" autocomplete="off" spellcheck="false">
-            <div class="search-results" id="service-region-results" style="display:none;max-width:100%;"></div>
-            <input type="hidden" id="service-key" value="<?= htmlspecialchars($serviceKey) ?>">
-            <small><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'HELP_SERVICE_REGION')) ?></small>
-            <div style="margin-top:0.5rem;">
-                <button type="button" class="btn btn-secondary" id="btn-refresh-service-map" onclick="refreshServiceMapList()"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'BTN_REFRESH_SERVICE_MAP')) ?></button>
-            </div>
-            <small style="display:block;margin-top:0.35em;"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'HELP_SERVICE_MAP_REFRESH')) ?></small>
-        </div>
-
-        <details class="abfallio-supported-regions" id="abfallio-supported-regions" data-testid="abfallio-supported-regions" data-region-count="<?= (int) $abfallioServiceMapCount ?>" style="margin:0 0 1rem; border:1px solid #e0e0e0; border-radius:8px; padding:0.75rem 1rem; background:#fafafa;">
-            <summary style="cursor:pointer; font-weight:600; color:#2e7d32; font-size:0.95em;">
-                <?php
-                $sum = AbfallioI18N::t('SETTINGS', 'SUPPORTED_REGIONS_SUMMARY');
-                echo htmlspecialchars(str_replace('%n', (string) $abfallioServiceMapCount, $sum));
-                ?>
-            </summary>
-            <p style="font-size:0.88em; color:#555; margin:0.6rem 0 0.5rem; line-height:1.5;"><?php te('SETTINGS', 'SUPPORTED_REGIONS_INTRO'); ?></p>
-            <?php
-            $srcKey = 'SUPPORTED_REGIONS_SOURCE_' . strtoupper($abfallioServiceMapListSource);
-            $srcLine = AbfallioI18N::t('SETTINGS', $srcKey, '');
-            if ($srcLine === '') {
-                $srcLine = AbfallioI18N::t('SETTINGS', 'SUPPORTED_REGIONS_SOURCE_NONE', '');
-            }
-            ?>
-            <p style="font-size:0.8em; color:#666; margin:0 0 0.5rem;">
-                <strong><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'SUPPORTED_REGIONS_LIST_LABEL'), ENT_QUOTES, 'UTF-8') ?></strong>
-                <?= $srcLine !== '' ? ' ' . htmlspecialchars($srcLine, ENT_QUOTES, 'UTF-8') : '' ?>
-            </p>
-            <?php if ($abfallioServiceMapCount > 0) { ?>
-            <ul id="abfallio-region-list" class="abfallio-region-name-list" data-testid="abfallio-region-list" style="list-style:disc; padding-left:1.35rem; max-height:min(50vh, 320px); overflow-y:auto; margin:0.25rem 0 0.5rem; font-size:0.88em; line-height:1.45;">
-                <?php
-                foreach ($abfallioServiceMapDisplay as $row) {
-                    if (!is_array($row)) {
-                        continue;
-                    }
-                    $rtitle = (string) ($row['title'] ?? '');
-                    $rurl = trim((string) ($row['url'] ?? ''));
-                    $href = '';
-                    if ($rurl !== '' && (stripos($rurl, 'https://') === 0 || stripos($rurl, 'http://') === 0)) {
-                        $href = $rurl;
-                    }
-                    ?>
-                <li class="abfallio-region-list-item" style="margin-bottom:0.4em;">
-                    <div class="abfallio-region-title"><?= htmlspecialchars($rtitle, ENT_QUOTES, 'UTF-8') ?></div>
-                    <?php if ($href !== '') { ?>
-                    <div class="abfallio-region-url" style="font-size:0.9em; margin-top:0.2em; line-height:1.35;">
-                        <a href="<?= htmlspecialchars($href, ENT_QUOTES, 'UTF-8') ?>"
-                           rel="noopener noreferrer"
-                           target="_blank"
-                           style="word-break:break-all; color:#1565c0; text-decoration:none; border-bottom:1px solid rgba(21,101,192,0.35);"
-                        ><?= htmlspecialchars($href, ENT_QUOTES, 'UTF-8') ?></a>
+        <!-- abfall.io extras: own service key + region list refresh; moved into the abfall.io section by JS -->
+        <div id="abfallio-extras-abfallio" style="display:none;">
+            <details class="abfallio-expert-service" style="margin: 0.75rem 0 0;">
+                <summary style="cursor: pointer; font-size: 0.9em; color: #555;"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'EXPERT_SERVICE_TOGGLE')) ?></summary>
+                <div class="form-group" style="margin-top:0.75rem; margin-bottom:0;">
+                    <label for="service-key-expert"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'LABEL_SERVICE_KEY')) ?></label>
+                    <input type="text" id="service-key-expert" data-role="none" value="" placeholder="<?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'PLACEHOLDER_SERVICE_KEY')) ?>" maxlength="32" autocomplete="off" spellcheck="false" style="font-family: ui-monospace, monospace;">
+                    <small><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'HELP_SERVICE_KEY')) ?></small>
+                    <div style="margin-top:0.5rem;">
+                        <button type="button" class="btn btn-secondary" id="btn-service-key-expert" onclick="abfallioUseExpertKey()"><?= htmlspecialchars(AbfallioI18N::t('GENERIC', 'BTN_USE_KEY')) ?></button>
                     </div>
-                    <?php } ?>
-                </li>
-                <?php } ?>
-            </ul>
-            <?php } else { ?>
-            <p style="color:#b71c1c; font-size:0.88em; margin:0.25rem 0 0.5rem;"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'SUPPORTED_REGIONS_EMPTY')) ?></p>
-            <?php } ?>
-            <p style="font-size:0.78em; color:#666; margin:0.4rem 0 0; line-height:1.5;"><?php th('SETTINGS', 'SUPPORTED_REGIONS_FOOTNOTE'); ?></p>
-        </details>
-
-        <details class="abfallio-expert-service" style="margin: 0 0 1rem;">
-            <summary style="cursor: pointer; font-size: 0.9em; color: #555;"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'EXPERT_SERVICE_TOGGLE')) ?></summary>
-            <div class="form-group" style="margin-top:0.75rem; margin-bottom:0;">
-                <label for="service-key-expert"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'LABEL_SERVICE_KEY')) ?></label>
-                <input type="text" id="service-key-expert" value="<?= htmlspecialchars($serviceKey) ?>" placeholder="<?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'PLACEHOLDER_SERVICE_KEY')) ?>" maxlength="32" pattern="[0-9a-fA-F]{0,32}" autocomplete="off" inputmode="verbatim" spellcheck="false" style="font-family: ui-monospace, monospace;">
-                <small><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'HELP_SERVICE_KEY')) ?></small>
+                </div>
+            </details>
+            <div style="margin-top:0.75rem;">
+                <button type="button" class="btn btn-secondary" id="btn-refresh-service-map" onclick="refreshServiceMapList()"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'BTN_REFRESH_SERVICE_MAP')) ?></button>
+                <small style="display:block;margin-top:0.35em;"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'HELP_SERVICE_MAP_REFRESH')) ?></small>
             </div>
-        </details>
-
-        <div class="form-group" style="margin-bottom:1rem;">
-            <button type="button" class="btn btn-primary" id="btn-save-config-from-location" onclick="saveSettings('tab-location', null, this)"><?= htmlspecialchars(AbfallioI18N::t('LOCATION', 'BTN_SAVE_CONFIG')) ?></button>
-            <button type="button" class="btn btn-secondary" id="btn-reset-region" onclick="resetRegion()"><?= htmlspecialchars(AbfallioI18N::t('LOCATION', 'BTN_RESET_REGION')) ?></button>
-            <small style="display:block; margin-top:0.5em; color:#555;"><?= htmlspecialchars(AbfallioI18N::t('LOCATION', 'HELP_SAVE_CONFIG')) ?></small>
-            <small style="display:block; margin-top:0.35em; color:#666;"><?= htmlspecialchars(AbfallioI18N::t('LOCATION', 'HELP_RESET_REGION')) ?></small>
         </div>
-
-        <h3 class="section-title"><?= htmlspecialchars(AbfallioI18N::t('LOCATION', 'SECTION_STREET')) ?></h3>
-        <?php if (!empty($location['street_name'])): ?>
-        <div class="selected-location" id="aio-current">
-            <strong><?= htmlspecialchars(AbfallioI18N::t('LOCATION', 'CURRENT_LOCATION')) ?></strong>
-            <?= htmlspecialchars(trim($location['street_name'] . ' ' . ($location['hnr_name'] ?? ''))) ?>
-        </div>
-        <?php endif; ?>
-
-        <!-- Click-through address: Gemeinde → (Ortsteil) → Straße → Hausnummer, legacy form API or abfall.io v3 -->
-        <div id="aio-trail" class="alert alert-info" style="display:none;"></div>
-        <div class="form-group" id="aio-level-group" style="display:none;">
-            <label for="aio-filter" id="aio-level-label"></label>
-            <input type="text" id="aio-filter" placeholder="<?= htmlspecialchars(AbfallioI18N::t('HAUSMUELL', 'PLACEHOLDER_FILTER')) ?>" autocomplete="off">
-            <div class="search-results" id="aio-results" style="display:block; max-height:320px; overflow-y:auto;"></div>
-        </div>
-        <div id="aio-msg" style="display:none; margin-bottom:0.75rem;"></div>
-        <div class="form-group" id="aio-start-group">
-            <button type="button" class="btn btn-secondary" id="btn-aio-start" onclick="aioRestart()"><?= htmlspecialchars(AbfallioI18N::t('LOCATION', 'BTN_SELECT_ADDRESS')) ?></button>
-        </div>
-
-        <div id="location-selection" class="abfallio-location-selection" style="display:none;" data-testid="abfallio-location-selection">
-            <button class="btn btn-primary" id="btn-aio-save" onclick="aioSave()"><?= htmlspecialchars(AbfallioI18N::t('LOCATION', 'BTN_SAVE')) ?></button>
-        </div>
-
-        <div class="form-group" style="margin-top: 0.75rem;">
-            <button type="button" class="btn btn-secondary" id="btn-reset-street" onclick="resetStreetOnly()"><?= htmlspecialchars(AbfallioI18N::t('LOCATION', 'BTN_RESET_STREET')) ?></button>
-            <small style="display:block; margin-top:0.4em; color:#666;"><?= htmlspecialchars(AbfallioI18N::t('LOCATION', 'HELP_RESET_STREET')) ?></small>
-        </div>
-
-        <div class="alert alert-info" style="margin-top: 20px;">
-            <strong><?= htmlspecialchars(AbfallioI18N::t('LOCATION', 'INFO_DATA_SOURCE_TITLE')) ?></strong>
-            <?= htmlspecialchars(AbfallioI18N::t('LOCATION', 'INFO_DATA_SOURCE_TEXT')) ?>
-        </div>
-        </div><!-- /#abfallio-provider-abfallio -->
     </div>
 
     <!-- SETTINGS TAB -->
@@ -1227,217 +914,6 @@ function abfallioBindCategoriesFilterInput() {
 }
 abfallioBindCategoriesFilterInput();
 
-var serviceRegionTimer = null;
-var serviceRegionSearchInput = document.getElementById('service-region-search');
-if (serviceRegionSearchInput) {
-    serviceRegionSearchInput.addEventListener('input', function() {
-        var q = this.value.trim();
-        clearTimeout(serviceRegionTimer);
-        if (q.length < 2) {
-            var res = document.getElementById('service-region-results');
-            if (res) res.style.display = 'none';
-            return;
-        }
-        serviceRegionTimer = setTimeout(function() { searchServiceRegion(q); }, 350);
-    });
-}
-var serviceKeyExpert = document.getElementById('service-key-expert');
-if (serviceKeyExpert) {
-    function syncExpertToServiceKey() {
-        var sk = document.getElementById('service-key');
-        if (!sk) return;
-        var v = (serviceKeyExpert && serviceKeyExpert.value) ? serviceKeyExpert.value.trim().toLowerCase() : '';
-        var only = v.replace(/[^a-f0-9]/g, '').slice(0, 32);
-        if (v === '') {
-            sk.value = '';
-        } else {
-            sk.value = only;
-        }
-    }
-    serviceKeyExpert.addEventListener('input', syncExpertToServiceKey);
-    serviceKeyExpert.addEventListener('change', syncExpertToServiceKey);
-}
-
-function searchServiceRegion(q) {
-    abfallioGetJson({ action: 'search_service', q: q })
-        .then(function(data) {
-            var el = document.getElementById('service-region-results');
-            if (!el) return;
-            if (!data || data.error || !Array.isArray(data) || data.length === 0) {
-                el.innerHTML = '<div class="search-result-msg" style="color:#999;">' + tt('LOCATION', 'MSG_NO_RESULTS') + '</div>';
-                el.style.display = 'block';
-                return;
-            }
-            el.innerHTML = '';
-            data.forEach(function(item) {
-                var div = document.createElement('div');
-                div.className = 'search-result';
-                div.textContent = item.name || item.title;
-                div.onclick = function() { selectServiceRegion(item); };
-                el.appendChild(div);
-            });
-            el.style.display = 'block';
-        })
-        .catch(function() {
-            var el = document.getElementById('service-region-results');
-            if (!el) return;
-            el.innerHTML = '<div class="search-result-msg" style="color:#c62828;">' + tt('LOCATION', 'MSG_SEARCH_FAILED') + '</div>';
-            el.style.display = 'block';
-        });
-}
-
-function selectServiceRegion(item) {
-    var hid = document.getElementById('service-key');
-    var vis = document.getElementById('service-region-search');
-    var exp = document.getElementById('service-key-expert');
-    if (hid) hid.value = (item.id || '').toLowerCase();
-    if (vis) vis.value = item.name || item.title || '';
-    if (exp) exp.value = hid ? hid.value : '';
-    var el = document.getElementById('service-region-results');
-    if (el) el.style.display = 'none';
-}
-
-/* ---- api.abfall.io click-through address (Gemeinde → Ortsteil → Straße → Hausnummer; legacy or v3 API) ---- */
-var aioState = null;
-var aioLevel = null;
-var aioItems = [];
-
-function aioShowMsg(text, color) {
-    var el = document.getElementById('aio-msg');
-    if (!el) return;
-    if (!text) { el.style.display = 'none'; el.textContent = ''; return; }
-    el.style.display = 'block';
-    el.style.color = color || '#999';
-    el.textContent = text;
-}
-
-function aioRestart() {
-    aioState = {};
-    aioLevel = null;
-    aioItems = [];
-    document.getElementById('location-selection').style.display = 'none';
-    document.getElementById('aio-start-group').style.display = 'none';
-    aioRenderTrail();
-    aioStep();
-}
-
-function aioRenderTrail() {
-    var el = document.getElementById('aio-trail');
-    var parts = [];
-    if (aioState) {
-        ['kommune', 'bezirk', 'strasse', 'hnr'].forEach(function(k) {
-            if (aioState[k] && aioState[k].name) parts.push(aioState[k].name);
-        });
-    }
-    if (parts.length === 0) { el.style.display = 'none'; return; }
-    el.style.display = 'block';
-    el.innerHTML = '';
-    var b = document.createElement('strong');
-    b.textContent = tt('LOCATION', 'SELECTED') + ' ';
-    el.appendChild(b);
-    el.appendChild(document.createTextNode(parts.join(' › ')));
-}
-
-function aioStep() {
-    var group = document.getElementById('aio-level-group');
-    group.style.display = 'none';
-    aioShowMsg(tt('HAUSMUELL', 'MSG_LOADING'));
-    abfallioPostForm({ action: 'aio_step', state: JSON.stringify(aioState) })
-        .then(function(resp) {
-            if (resp && resp.error === 'service_key_required') {
-                aioShowMsg(tt('LOCATION', 'MSG_SERVICE_KEY_REQUIRED'), '#b71c1c');
-                document.getElementById('aio-start-group').style.display = 'block';
-                return;
-            }
-            if (!resp || resp.error) {
-                aioShowMsg(tt('HAUSMUELL', 'MSG_LOAD_FAILED') + (resp && resp.error ? ': ' + resp.error : ''), '#c62828');
-                document.getElementById('aio-start-group').style.display = 'block';
-                return;
-            }
-            if (resp.api) aioState.api = resp.api;
-            if (resp.done) {
-                if (resp.house_id) aioState.house_id = String(resp.house_id);
-                if (resp.complete) {
-                    aioShowMsg('');
-                    document.getElementById('location-selection').style.display = 'block';
-                } else {
-                    aioShowMsg(tt('LOCATION', 'MSG_INCOMPLETE'), '#b71c1c');
-                    document.getElementById('aio-start-group').style.display = 'block';
-                }
-                return;
-            }
-            aioShowMsg('');
-            aioLevel = resp.level;
-            aioItems = Array.isArray(resp.items) ? resp.items : [];
-            document.getElementById('aio-level-label').textContent = tt('LOCATION', 'LEVEL_' + String(resp.level).toUpperCase());
-            var f = document.getElementById('aio-filter');
-            f.value = '';
-            group.style.display = 'block';
-            if (abfallioMapAutoPick(aioItems, aioPick, f)) return;
-            aioRenderList();
-            f.focus();
-        })
-        .catch(function() { aioShowMsg(tt('STATUS', 'MSG_CONNECTION_ERROR'), '#c62828'); });
-}
-
-function aioRenderList() {
-    var el = document.getElementById('aio-results');
-    var q = hmFold(document.getElementById('aio-filter').value.trim());
-    var shown = aioItems.filter(function(it) { return q === '' || hmFold(it.name).indexOf(q) !== -1; });
-    el.innerHTML = '';
-    if (shown.length === 0) {
-        el.innerHTML = '<div class="search-result-msg" style="color:#999;">' + tt('LOCATION', 'MSG_NO_RESULTS') + '</div>';
-        return;
-    }
-    shown.forEach(function(it) {
-        var div = document.createElement('div');
-        div.className = 'search-result';
-        div.textContent = it.name;
-        div.onclick = function() { aioPick(it); };
-        el.appendChild(div);
-    });
-}
-
-function aioPick(item) {
-    if (!aioState || !aioLevel) return;
-    aioState[aioLevel] = { id: String(item.id), name: item.name };
-    if (item.house_id) aioState.house_id = String(item.house_id);
-    aioRenderTrail();
-    aioStep();
-}
-
-function aioSave() {
-    if (!aioState) return;
-    var done = abfallioButtonBusy(document.getElementById('btn-aio-save'));
-    abfallioPostForm({ action: 'aio_save', state: JSON.stringify(aioState) })
-        .then(function(resp) {
-            done(!!(resp && resp.success));
-            if (resp && resp.success) {
-                showAlert('tab-location', tt('LOCATION', 'MSG_SAVED'), 'success');
-                setTimeout(function() {
-                    var u = new URL(window.location.href);
-                    u.searchParams.set('tab', 'status');
-                    u.searchParams.set('dofetch', '1');
-                    window.location.href = u.toString();
-                }, 800);
-            } else {
-                showAlert('tab-location', 'Error: ' + ((resp && resp.error) || 'Unknown'), 'error');
-            }
-        })
-        .catch(function() { done(false); showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); });
-}
-
-(function aioInit() {
-    var f = document.getElementById('aio-filter');
-    if (f) f.addEventListener('input', aioRenderList);
-})();
-
-/* ---- Data source switch + hausmuell.info address cascade ---- */
-var hmState = null;
-var hmLevel = null;
-var hmItems = [];
-var hmPortalsLoaded = false;
-
 /** LoxBerry (jQuery Mobile) draws radios itself: redraw all after a change made by script (map, generic radios). */
 function abfallioRefreshProviderRadios() {
     if (window.jQuery && window.jQuery.fn && window.jQuery.fn.checkboxradio) {
@@ -1445,11 +921,11 @@ function abfallioRefreshProviderRadios() {
     }
 }
 
-function abfallioSetProvider(value) {
+function abfallioSetProvider(value, opts) {
     var radio = document.querySelector('input[name="abfallio-provider"][value="' + value + '"]');
     if (radio && !radio.checked) radio.checked = true;
     abfallioRefreshProviderRadios();
-    ['abfallio', 'hausmuell', 'muellabfuhr', 'awido', 'offizium'].concat(abfallioGeneric.ids).forEach(function(p) {
+    abfallioGeneric.ids.forEach(function(p) {
         var el = document.getElementById('abfallio-provider-' + p);
         if (el) el.style.display = p === value ? '' : 'none';
     });
@@ -1463,11 +939,8 @@ function abfallioSetProvider(value) {
             return !!(resp && resp.success);
         })
         .catch(function() { showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); return false; });
-    if (value === 'hausmuell') hmInit();
-    if (value === 'muellabfuhr') mfInit();
-    if (value === 'awido') awInit();
-    if (value === 'offizium') ofInit();
-    if (abfallioGeneric.infos[value]) abfallioGenericOpen(value);
+    // the map opens the steps itself (with its hint); a radio click shows the saved address of that source
+    if (!opts || opts.open !== false) abfallioGenericOpen(value);
     var cur = document.getElementById('abfallio-provider-current');
     if (cur) cur.textContent = tt('MAP', 'SRC_' + String(value).toUpperCase(), value);
     return saved;
@@ -1532,14 +1005,15 @@ function abfallioMapBuild(geo, cov) {
 }
 
 function abfallioMapMarkCurrent() {
-    var M = abfallioMap, box = document.getElementById('abfallio-map-box');
-    var prov = box.getAttribute('data-provider') || '', key = (box.getAttribute('data-key') || '').toLowerCase();
-    // contract providers without operator key (calendar link) remember the district instead
-    var curAgs = box.getAttribute('data-ags') || '';
-    if (curAgs && M.paths[curAgs]) M.paths[curAgs].classList.add('cur');
-    if (!key) return;
+    var M = abfallioMap, cur = abfallioGeneric.current;
+    if (!M.svg) return; // map not built yet: called again when it is
+    Object.keys(M.paths).forEach(function(a) { M.paths[a].classList.remove('cur'); });
+    if (!cur || !cur.complete) return;
+    if (cur.ags && M.paths[cur.ags]) M.paths[cur.ags].classList.add('cur');
+    if (!cur.operator) return;
+    var key = String(cur.operator).toLowerCase();
     M.ops.forEach(function(op) {
-        if (op.provider !== prov || String(op.key).toLowerCase() !== key) return;
+        if (op.provider !== cur.provider || String(op.key).toLowerCase() !== key) return;
         op.areas.forEach(function(a) { var p = M.paths[a.ags]; if (p) p.classList.add('cur'); });
     });
 }
@@ -1780,800 +1254,54 @@ function abfallioMapSearch(q) {
     el.style.display = 'block';
 }
 
-var abfallioMapHint = null;
-
-/** Normalised place name for matching ("Wolfmannshausen (Grabfeld)" -> "wolfmannshausen"). */
-function abfallioMapNorm(s) {
-    return hmFold(String(s || '').replace(/\s*\(.*?\)\s*/g, ' ')).replace(/[^a-z0-9]+/g, ' ').trim();
-}
-
-/**
- * Called by every address cascade before it shows a list: if the place searched on the map matches
- * exactly one entry, pick it (returns true). Otherwise pre-filter the list with the place name.
- */
-function abfallioMapAutoPick(items, pick, filterInput) {
-    var h = abfallioMapHint;
-    if (!h || !Array.isArray(items) || items.length === 0) return false;
-    if (Date.now() > h.until || h.names.length === 0) { abfallioMapHint = null; return false; }
-    for (var i = 0; i < h.names.length; i++) {
-        var want = abfallioMapNorm(h.names[i]);
-        var exact = items.filter(function(it) { return abfallioMapNorm(it.name) === want; });
-        var word = exact.length ? exact : items.filter(function(it) { return (' ' + abfallioMapNorm(it.name) + ' ').indexOf(' ' + want + ' ') !== -1; });
-        if (word.length === 1) {
-            h.names.splice(i, 1);
-            if (h.names.length === 0) abfallioMapHint = null;
-            pick(word[0]);
-            return true;
-        }
-    }
-    // No unique entry: show the list filtered by the searched place, then stop guessing.
-    var last = h.names[h.names.length - 1];
-    abfallioMapHint = null;
-    if (filterInput && items.some(function(it) { return abfallioMapNorm(it.name).indexOf(abfallioMapNorm(last)) !== -1; })) {
-        filterInput.value = last;
-    }
-    return false;
-}
-
 /** Take over an operator from the map: switch the data source, preselect its region, start the address cascade. */
 function abfallioMapChoose(op) {
     var M = abfallioMap;
-    // Searched a village/municipality? Let the address cascade pick it (municipality first, then the village).
-    abfallioMapHint = M.place && M.sel === M.place.ags
-        ? { names: (M.place.g ? [M.place.g, M.place.n] : [M.place.n]), until: Date.now() + 120000 }
-        : null;
     var radio = document.querySelector('input[name="abfallio-provider"][value="' + op.provider + '"]');
     if (!radio) return;
-    var switched = !radio.checked;
-    radio.checked = true;
-    var saved = switched ? abfallioSetProvider(op.provider) : Promise.resolve(true);
-    var done = function() {
-        var generic = !!abfallioGeneric.infos[op.provider];
-        showAlert('tab-location', tt('MAP', generic ? 'MSG_TAKEN_GENERIC' : 'MSG_TAKEN').replace('%s', op.title), 'success');
+    var saved = radio.checked ? Promise.resolve(true) : abfallioSetProvider(op.provider, { open: false });
+    var hint = { ags: op.ags || M.sel || '', ort: op.title, operator: op.key || undefined };
+    // place searched on the map → the provider may preselect it (contract: LocationHint.place)
+    if (M.place && M.sel === M.place.ags) hint.place = M.place.g ? { name: M.place.n, municipality: M.place.g } : { name: M.place.n };
+    saved.then(function() {
+        abfallioGenericOpen(op.provider, hint);
+        var info = abfallioGeneric.infos[op.provider];
+        showAlert('tab-location', tt('MAP', info && info.input === 'form' ? 'MSG_TAKEN_GENERIC' : 'MSG_TAKEN').replace('%s', op.title), 'success');
         var section = document.getElementById('abfallio-provider-' + op.provider);
         if (section && section.scrollIntoView) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-    if (abfallioGeneric.infos[op.provider]) {
-        // Contract provider (e.g. calendar link): open its steps with the district as hint.
-        abfallioMapHint = null; // only the classic cascades read it; contract providers get LocationHint.place
-        saved.then(function() {
-            var gh = { ags: op.ags || M.sel || '', ort: op.title, operator: op.key || undefined };
-            // place searched on the map → the provider may preselect it (contract: LocationHint.place)
-            if (M.place && M.sel === M.place.ags) gh.place = M.place.g ? { name: M.place.n, municipality: M.place.g } : { name: M.place.n };
-            abfallioGenericOpen(op.provider, gh);
-            done();
-        });
-        return;
-    }
-    if (op.provider === 'abfallio') {
-        // Sequential: set_provider and the region save both write the config file.
-        saved.then(function() {
-            selectServiceRegion({ id: op.key, name: op.title });
-            saveSettings('tab-location', function() { aioRestart(); done(); });
-        });
-        return;
-    }
-    var spec = {
-        hausmuell: ['hm-portal', hmInit, hmRestart],
-        muellabfuhr: ['mf-district', mfInit, mfRestart],
-        awido: ['aw-customer', awInit, awRestart],
-        offizium: ['of-instance', ofInit, ofRestart]
-    }[op.provider];
-    if (!spec) return;
-    spec[1]();
-    var sel = document.getElementById(spec[0]);
-    var tries = 0;
-    // The option lists load asynchronously (first use of a data source): wait for the entry.
-    var timer = setInterval(function() {
-        var found = Array.prototype.some.call(sel.options, function(o) { return o.value === String(op.key); });
-        if (!found && ++tries < 80) return;
-        clearInterval(timer);
-        if (!found) return;
-        sel.value = String(op.key);
-        hmRefreshSelect(sel);
-        spec[2]();
-        done();
-    }, 150);
+    });
 }
 
 function hmFold(s) {
     return String(s || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
-function hmShowMsg(text, color) {
-    var el = document.getElementById('hm-msg');
-    if (!el) return;
-    if (!text) { el.style.display = 'none'; el.textContent = ''; return; }
-    el.style.display = 'block';
-    el.style.color = color || '#999';
-    el.textContent = text;
-}
-
-/** LoxBerry (jQuery Mobile) replaces <select> by a styled button that must be refreshed after JS changes. */
-function hmRefreshSelect(sel) {
-    if (window.jQuery && window.jQuery.fn && window.jQuery.fn.selectmenu) {
-        try { window.jQuery(sel).selectmenu('refresh', true); } catch (e) { /* not enhanced (standalone page) */ }
-    }
-}
-
-function hmInit() {
-    var sel = document.getElementById('hm-portal');
-    if (!sel || hmPortalsLoaded) return;
-    hmPortalsLoaded = true;
-    sel.addEventListener('change', function() { hmRestart(); });
-    document.getElementById('hm-filter').addEventListener('input', hmRenderList);
-    abfallioGetJson({ action: 'hm_providers' })
-        .then(function(list) {
-            if (!Array.isArray(list)) return;
-            var saved = sel.getAttribute('data-saved') || '';
-            list.forEach(function(p) {
-                var o = document.createElement('option');
-                o.value = p.subdomain;
-                o.textContent = p.title + ' (' + p.subdomain + '.hausmuell.info)';
-                if (p.subdomain === saved) o.selected = true;
-                sel.appendChild(o);
-            });
-            hmRefreshSelect(sel);
-            // With a saved address, show it and wait for "Start selection over" / a portal change.
-            if (document.getElementById('hm-current') && sel.value === saved && saved !== '') {
-                hmShowMsg('');
-                return;
-            }
-            hmRestart();
-        })
-        .catch(function() { hmShowMsg(tt('HAUSMUELL', 'MSG_LOAD_FAILED'), '#c62828'); });
-}
-
-function hmRestart() {
-    var sub = document.getElementById('hm-portal').value;
-    hmState = sub ? { subdomain: sub } : null;
-    hmLevel = null;
-    hmItems = [];
-    document.getElementById('hm-selection').style.display = 'none';
-    document.getElementById('hm-level-group').style.display = 'none';
-    hmRenderTrail();
-    if (!hmState) {
-        hmShowMsg(tt('HAUSMUELL', 'MSG_PICK_PORTAL'));
-        return;
-    }
-    hmStep();
-}
-
-function hmRenderTrail() {
-    var el = document.getElementById('hm-trail');
-    var parts = [];
-    if (hmState) {
-        ['ort', 'ortsteil', 'strasse', 'hnr'].forEach(function(k) {
-            if (hmState[k] && hmState[k].name) parts.push(hmState[k].name);
-        });
-    }
-    if (parts.length === 0) { el.style.display = 'none'; return; }
-    el.style.display = 'block';
-    el.innerHTML = '';
-    var b = document.createElement('strong');
-    b.textContent = tt('HAUSMUELL', 'SELECTED') + ' ';
-    el.appendChild(b);
-    el.appendChild(document.createTextNode(parts.join(' › ')));
-}
-
-function hmStep() {
-    var group = document.getElementById('hm-level-group');
-    group.style.display = 'none';
-    hmShowMsg(tt('HAUSMUELL', 'MSG_LOADING'));
-    abfallioPostForm({ action: 'hm_step', state: JSON.stringify(hmState) })
-        .then(function(resp) {
-            if (!resp || resp.error) {
-                hmShowMsg(tt('HAUSMUELL', 'MSG_LOAD_FAILED') + (resp && resp.error ? ': ' + resp.error : ''), '#c62828');
-                return;
-            }
-            if (resp.done) {
-                if (resp.complete) {
-                    hmShowMsg('');
-                    document.getElementById('hm-selection').style.display = 'block';
-                } else {
-                    hmShowMsg(tt('HAUSMUELL', 'MSG_INCOMPLETE'), '#b71c1c');
-                }
-                return;
-            }
-            hmShowMsg('');
-            hmLevel = resp.level;
-            hmItems = Array.isArray(resp.items) ? resp.items : [];
-            document.getElementById('hm-level-label').textContent = tt('HAUSMUELL', 'LEVEL_' + String(resp.level).toUpperCase());
-            var f = document.getElementById('hm-filter');
-            f.value = '';
-            group.style.display = 'block';
-            if (abfallioMapAutoPick(hmItems, hmPick, f)) return;
-            hmRenderList();
-            f.focus();
-        })
-        .catch(function() { hmShowMsg(tt('STATUS', 'MSG_CONNECTION_ERROR'), '#c62828'); });
-}
-
-function hmRenderList() {
-    var el = document.getElementById('hm-results');
-    var q = hmFold(document.getElementById('hm-filter').value.trim());
-    var shown = hmItems.filter(function(it) { return q === '' || hmFold(it.name).indexOf(q) !== -1; });
-    el.innerHTML = '';
-    if (shown.length === 0) {
-        el.innerHTML = '<div class="search-result-msg" style="color:#999;">' + tt('HAUSMUELL', 'MSG_NO_RESULTS') + '</div>';
-        return;
-    }
-    shown.forEach(function(it) {
-        var div = document.createElement('div');
-        div.className = 'search-result';
-        div.textContent = it.name;
-        div.onclick = function() { hmPick(it); };
-        el.appendChild(div);
-    });
-}
-
-function hmPick(item) {
-    if (!hmState || !hmLevel) return;
-    hmState[hmLevel] = { id: String(item.id), name: item.name };
-    if (item.egebiet) hmState.egebiet = String(item.egebiet);
-    if (hmLevel === 'ort' && typeof item.has_ortsteile === 'boolean') hmState.ort_has_ortsteile = item.has_ortsteile;
-    hmRenderTrail();
-    hmStep();
-}
-
-function hmSave() {
-    if (!hmState) return;
-    var done = abfallioButtonBusy(document.getElementById('btn-hm-save'));
-    abfallioPostForm({ action: 'hm_save', state: JSON.stringify(hmState) })
-        .then(function(resp) {
-            done(!!(resp && resp.success));
-            if (resp && resp.success) {
-                showAlert('tab-location', tt('HAUSMUELL', 'MSG_SAVED'), 'success');
-                setTimeout(function() {
-                    var u = new URL(window.location.href);
-                    u.searchParams.set('tab', 'status');
-                    u.searchParams.set('dofetch', '1');
-                    window.location.href = u.toString();
-                }, 800);
-            } else {
-                showAlert('tab-location', 'Error: ' + ((resp && resp.error) || 'Unknown'), 'error');
-            }
-        })
-        .catch(function() { showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); });
-}
-
-function hmReset() {
-    if (!confirm(tt('HAUSMUELL', 'CONFIRM_RESET'))) return;
-    abfallioPostForm({ action: 'hm_reset' })
-        .then(function(resp) {
-            if (resp && resp.success) {
-                window.location.reload();
-            } else {
-                showAlert('tab-location', 'Error: ' + ((resp && resp.error) || 'Unknown'), 'error');
-            }
-        })
-        .catch(function() { showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); });
-}
-
-/* ---- Müllabfuhr Deutschland: district, then location tree (Ort → Ortsteil → Straße) ---- */
-var mfState = null;
-var mfDepth = 0;
-var mfItems = [];
-var mfLoaded = false;
-
-function mfShowMsg(text, color) {
-    var el = document.getElementById('mf-msg');
-    if (!el) return;
-    if (!text) { el.style.display = 'none'; el.textContent = ''; return; }
-    el.style.display = 'block';
-    el.style.color = color || '#999';
-    el.textContent = text;
-}
-
-function mfInit() {
-    var sel = document.getElementById('mf-district');
-    if (!sel || mfLoaded) return;
-    mfLoaded = true;
-    sel.addEventListener('change', function() { mfRestart(); });
-    document.getElementById('mf-filter').addEventListener('input', mfRenderList);
-    mfShowMsg(tt('HAUSMUELL', 'MSG_LOADING'));
-    abfallioGetJson({ action: 'mf_mandators' })
-        .then(function(list) {
-            if (!Array.isArray(list)) {
-                mfShowMsg(tt('HAUSMUELL', 'MSG_LOAD_FAILED') + (list && list.error ? ': ' + list.error : ''), '#c62828');
-                return;
-            }
-            var saved = sel.getAttribute('data-saved') || '';
-            list.forEach(function(m) {
-                var o = document.createElement('option');
-                o.value = m.id;
-                o.textContent = m.name;
-                if (String(m.id) === saved) o.selected = true;
-                sel.appendChild(o);
-            });
-            hmRefreshSelect(sel);
-            if (document.getElementById('mf-current') && saved !== '' && sel.value === saved) {
-                mfShowMsg('');
-                return;
-            }
-            mfRestart();
-        })
-        .catch(function() { mfShowMsg(tt('HAUSMUELL', 'MSG_LOAD_FAILED'), '#c62828'); });
-}
-
-function mfRestart() {
-    var sel = document.getElementById('mf-district');
-    var opt = sel.options[sel.selectedIndex];
-    mfState = sel.value ? { mandator: { id: sel.value, name: opt ? opt.textContent : '' }, path: [], final: false } : null;
-    mfItems = [];
-    document.getElementById('mf-selection').style.display = 'none';
-    document.getElementById('mf-level-group').style.display = 'none';
-    mfRenderTrail();
-    if (!mfState) {
-        mfShowMsg(tt('MUELLABFUHR', 'MSG_PICK_DISTRICT'));
-        return;
-    }
-    mfStep();
-}
-
-function mfRenderTrail() {
-    var el = document.getElementById('mf-trail');
-    var parts = mfState ? mfState.path.map(function(p) { return p.name; }) : [];
-    if (parts.length === 0) { el.style.display = 'none'; return; }
-    el.style.display = 'block';
-    el.innerHTML = '';
-    var b = document.createElement('strong');
-    b.textContent = tt('HAUSMUELL', 'SELECTED') + ' ';
-    el.appendChild(b);
-    el.appendChild(document.createTextNode(parts.join(' › ')));
-}
-
-function mfStep() {
-    var group = document.getElementById('mf-level-group');
-    group.style.display = 'none';
-    mfShowMsg(tt('HAUSMUELL', 'MSG_LOADING'));
-    abfallioPostForm({ action: 'mf_step', state: JSON.stringify(mfState) })
-        .then(function(resp) {
-            if (!resp || resp.error) {
-                mfShowMsg(tt('HAUSMUELL', 'MSG_LOAD_FAILED') + (resp && resp.error ? ': ' + resp.error : ''), '#c62828');
-                return;
-            }
-            if (resp.done) {
-                if (resp.complete) {
-                    mfShowMsg('');
-                    document.getElementById('mf-selection').style.display = 'block';
-                } else {
-                    mfShowMsg(tt('MUELLABFUHR', 'MSG_INCOMPLETE'), '#b71c1c');
-                }
-                return;
-            }
-            mfShowMsg('');
-            mfDepth = resp.depth || 0;
-            mfItems = Array.isArray(resp.items) ? resp.items : [];
-            var key = mfDepth <= 2 ? 'LEVEL_' + mfDepth : 'LEVEL_N';
-            document.getElementById('mf-level-label').textContent = tt('MUELLABFUHR', key);
-            var f = document.getElementById('mf-filter');
-            f.value = '';
-            group.style.display = 'block';
-            if (abfallioMapAutoPick(mfItems, mfPick, f)) return;
-            mfRenderList();
-            f.focus();
-        })
-        .catch(function() { mfShowMsg(tt('STATUS', 'MSG_CONNECTION_ERROR'), '#c62828'); });
-}
-
-function mfRenderList() {
-    var el = document.getElementById('mf-results');
-    var q = hmFold(document.getElementById('mf-filter').value.trim());
-    var shown = mfItems.filter(function(it) { return q === '' || hmFold(it.name).indexOf(q) !== -1; });
-    el.innerHTML = '';
-    if (shown.length === 0) {
-        el.innerHTML = '<div class="search-result-msg" style="color:#999;">' + tt('HAUSMUELL', 'MSG_NO_RESULTS') + '</div>';
-        return;
-    }
-    shown.forEach(function(it) {
-        var div = document.createElement('div');
-        div.className = 'search-result';
-        div.textContent = it.name;
-        div.onclick = function() { mfPick(it); };
-        el.appendChild(div);
-    });
-}
-
-function mfPick(item) {
-    if (!mfState) return;
-    mfState.path.push({ id: String(item.id), name: item.name });
-    mfState.final = !!item.isFinal;
-    mfRenderTrail();
-    mfStep();
-}
-
-function mfSave() {
-    if (!mfState) return;
-    var done = abfallioButtonBusy(document.getElementById('btn-mf-save'));
-    abfallioPostForm({ action: 'mf_save', state: JSON.stringify(mfState) })
-        .then(function(resp) {
-            done(!!(resp && resp.success));
-            if (resp && resp.success) {
-                showAlert('tab-location', tt('HAUSMUELL', 'MSG_SAVED'), 'success');
-                setTimeout(function() {
-                    var u = new URL(window.location.href);
-                    u.searchParams.set('tab', 'status');
-                    u.searchParams.set('dofetch', '1');
-                    window.location.href = u.toString();
-                }, 800);
-            } else {
-                showAlert('tab-location', 'Error: ' + ((resp && resp.error) || 'Unknown'), 'error');
-            }
-        })
-        .catch(function() { showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); });
-}
-
-function mfReset() {
-    if (!confirm(tt('HAUSMUELL', 'CONFIRM_RESET'))) return;
-    abfallioPostForm({ action: 'mf_reset' })
-        .then(function(resp) {
-            if (resp && resp.success) {
-                window.location.reload();
-            } else {
-                showAlert('tab-location', 'Error: ' + ((resp && resp.error) || 'Unknown'), 'error');
-            }
-        })
-        .catch(function() { showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); });
-}
-
-/* ---- AWIDO (cubefour): customer, then Ort → Straße/Bereich → (Hausnummer) ---- */
-var awState = null;
-var awLevel = null;
-var awItems = [];
-var awLoaded = false;
-
-function awShowMsg(text, color) {
-    var el = document.getElementById('aw-msg');
-    if (!el) return;
-    if (!text) { el.style.display = 'none'; el.textContent = ''; return; }
-    el.style.display = 'block';
-    el.style.color = color || '#999';
-    el.textContent = text;
-}
-
-function awInit() {
-    var sel = document.getElementById('aw-customer');
-    if (!sel || awLoaded) return;
-    awLoaded = true;
-    sel.addEventListener('change', function() { awRestart(); });
-    document.getElementById('aw-filter').addEventListener('input', awRenderList);
-    abfallioGetJson({ action: 'aw_customers' })
-        .then(function(list) {
-            if (!Array.isArray(list)) {
-                awShowMsg(tt('HAUSMUELL', 'MSG_LOAD_FAILED'), '#c62828');
-                return;
-            }
-            var saved = sel.getAttribute('data-saved') || '';
-            list.forEach(function(c) {
-                var o = document.createElement('option');
-                o.value = c.customer;
-                o.textContent = c.title;
-                if (c.customer === saved) o.selected = true;
-                sel.appendChild(o);
-            });
-            hmRefreshSelect(sel);
-            if (document.getElementById('aw-current') && saved !== '' && sel.value === saved) {
-                awShowMsg('');
-                return;
-            }
-            awRestart();
-        })
-        .catch(function() { awShowMsg(tt('HAUSMUELL', 'MSG_LOAD_FAILED'), '#c62828'); });
-}
-
-function awRestart() {
-    var sub = document.getElementById('aw-customer').value;
-    awState = sub ? { customer: sub } : null;
-    awLevel = null;
-    awItems = [];
-    document.getElementById('aw-selection').style.display = 'none';
-    document.getElementById('aw-level-group').style.display = 'none';
-    awRenderTrail();
-    if (!awState) {
-        awShowMsg(tt('AWIDO', 'MSG_PICK_CUSTOMER'));
-        return;
-    }
-    awStep();
-}
-
-function awRenderTrail() {
-    var el = document.getElementById('aw-trail');
-    var parts = [];
-    if (awState) {
-        ['place', 'street', 'hnr'].forEach(function(k) {
-            if (awState[k] && awState[k].name) parts.push(awState[k].name);
-        });
-    }
-    if (parts.length === 0) { el.style.display = 'none'; return; }
-    el.style.display = 'block';
-    el.innerHTML = '';
-    var b = document.createElement('strong');
-    b.textContent = tt('HAUSMUELL', 'SELECTED') + ' ';
-    el.appendChild(b);
-    el.appendChild(document.createTextNode(parts.join(' › ')));
-}
-
-function awStep() {
-    var group = document.getElementById('aw-level-group');
-    group.style.display = 'none';
-    awShowMsg(tt('HAUSMUELL', 'MSG_LOADING'));
-    abfallioPostForm({ action: 'aw_step', state: JSON.stringify(awState) })
-        .then(function(resp) {
-            if (!resp || resp.error) {
-                awShowMsg(tt('HAUSMUELL', 'MSG_LOAD_FAILED') + (resp && resp.error ? ': ' + resp.error : ''), '#c62828');
-                return;
-            }
-            if (resp.done) {
-                if (resp.complete) {
-                    awShowMsg('');
-                    document.getElementById('aw-selection').style.display = 'block';
-                } else {
-                    awShowMsg(tt('AWIDO', 'MSG_INCOMPLETE'), '#b71c1c');
-                }
-                return;
-            }
-            awShowMsg('');
-            awLevel = resp.level;
-            awItems = Array.isArray(resp.items) ? resp.items : [];
-            document.getElementById('aw-level-label').textContent = tt('AWIDO', 'LEVEL_' + String(resp.level).toUpperCase());
-            var f = document.getElementById('aw-filter');
-            f.value = '';
-            group.style.display = 'block';
-            if (abfallioMapAutoPick(awItems, awPick, f)) return;
-            awRenderList();
-            f.focus();
-        })
-        .catch(function() { awShowMsg(tt('STATUS', 'MSG_CONNECTION_ERROR'), '#c62828'); });
-}
-
-function awRenderList() {
-    var el = document.getElementById('aw-results');
-    var q = hmFold(document.getElementById('aw-filter').value.trim());
-    var shown = awItems.filter(function(it) { return q === '' || hmFold(it.name).indexOf(q) !== -1; });
-    el.innerHTML = '';
-    if (shown.length === 0) {
-        el.innerHTML = '<div class="search-result-msg" style="color:#999;">' + tt('HAUSMUELL', 'MSG_NO_RESULTS') + '</div>';
-        return;
-    }
-    shown.forEach(function(it) {
-        var div = document.createElement('div');
-        div.className = 'search-result';
-        div.textContent = it.name;
-        div.onclick = function() { awPick(it); };
-        el.appendChild(div);
-    });
-}
-
-function awPick(item) {
-    if (!awState || !awLevel) return;
-    awState[awLevel] = { id: String(item.id), name: item.name };
-    awRenderTrail();
-    awStep();
-}
-
-function awSave() {
-    if (!awState) return;
-    var done = abfallioButtonBusy(document.getElementById('btn-aw-save'));
-    abfallioPostForm({ action: 'aw_save', state: JSON.stringify(awState) })
-        .then(function(resp) {
-            done(!!(resp && resp.success));
-            if (resp && resp.success) {
-                showAlert('tab-location', tt('HAUSMUELL', 'MSG_SAVED'), 'success');
-                setTimeout(function() {
-                    var u = new URL(window.location.href);
-                    u.searchParams.set('tab', 'status');
-                    u.searchParams.set('dofetch', '1');
-                    window.location.href = u.toString();
-                }, 800);
-            } else {
-                showAlert('tab-location', 'Error: ' + ((resp && resp.error) || 'Unknown'), 'error');
-            }
-        })
-        .catch(function() { done(false); showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); });
-}
-
-function awReset() {
-    if (!confirm(tt('HAUSMUELL', 'CONFIRM_RESET'))) return;
-    abfallioPostForm({ action: 'aw_reset' })
-        .then(function(resp) {
-            if (resp && resp.success) {
-                window.location.reload();
-            } else {
-                showAlert('tab-location', 'Error: ' + ((resp && resp.error) || 'Unknown'), 'error');
-            }
-        })
-        .catch(function() { showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); });
-}
-
-/* ---- offizium "Abfuhr-Wecker": district, then Gemeinde → Ortsteil ---- */
-var ofState = null;
-var ofLevel = null;
-var ofItems = [];
-var ofLoaded = false;
-
-function ofShowMsg(text, color) {
-    var el = document.getElementById('of-msg');
-    if (!el) return;
-    if (!text) { el.style.display = 'none'; el.textContent = ''; return; }
-    el.style.display = 'block';
-    el.style.color = color || '#999';
-    el.textContent = text;
-}
-
-function ofInit() {
-    var sel = document.getElementById('of-instance');
-    if (!sel || ofLoaded) return;
-    ofLoaded = true;
-    sel.addEventListener('change', function() { ofRestart(); });
-    document.getElementById('of-filter').addEventListener('input', ofRenderList);
-    abfallioGetJson({ action: 'of_instances' })
-        .then(function(list) {
-            if (!Array.isArray(list)) {
-                ofShowMsg(tt('HAUSMUELL', 'MSG_LOAD_FAILED'), '#c62828');
-                return;
-            }
-            var saved = sel.getAttribute('data-saved') || '';
-            list.forEach(function(i) {
-                var o = document.createElement('option');
-                o.value = i.id;
-                o.textContent = i.title;
-                if (i.id === saved || (saved === '' && list.length === 1)) o.selected = true;
-                sel.appendChild(o);
-            });
-            hmRefreshSelect(sel);
-            if (document.getElementById('of-current') && saved !== '' && sel.value === saved) {
-                ofShowMsg('');
-                return;
-            }
-            ofRestart();
-        })
-        .catch(function() { ofShowMsg(tt('HAUSMUELL', 'MSG_LOAD_FAILED'), '#c62828'); });
-}
-
-function ofRestart() {
-    var v = document.getElementById('of-instance').value;
-    ofState = v ? { instance: v } : null;
-    ofLevel = null;
-    ofItems = [];
-    document.getElementById('of-selection').style.display = 'none';
-    document.getElementById('of-level-group').style.display = 'none';
-    ofRenderTrail();
-    if (!ofState) {
-        ofShowMsg(tt('MUELLABFUHR', 'MSG_PICK_DISTRICT'));
-        return;
-    }
-    ofStep();
-}
-
-function ofRenderTrail() {
-    var el = document.getElementById('of-trail');
-    var parts = [];
-    if (ofState) {
-        ['city', 'area'].forEach(function(k) {
-            if (ofState[k] && ofState[k].name) parts.push(ofState[k].name);
-        });
-    }
-    if (parts.length === 0) { el.style.display = 'none'; return; }
-    el.style.display = 'block';
-    el.innerHTML = '';
-    var b = document.createElement('strong');
-    b.textContent = tt('HAUSMUELL', 'SELECTED') + ' ';
-    el.appendChild(b);
-    el.appendChild(document.createTextNode(parts.join(' › ')));
-}
-
-function ofStep() {
-    var group = document.getElementById('of-level-group');
-    group.style.display = 'none';
-    ofShowMsg(tt('HAUSMUELL', 'MSG_LOADING'));
-    abfallioPostForm({ action: 'of_step', state: JSON.stringify(ofState) })
-        .then(function(resp) {
-            if (!resp || resp.error) {
-                ofShowMsg(tt('HAUSMUELL', 'MSG_LOAD_FAILED') + (resp && resp.error ? ': ' + resp.error : ''), '#c62828');
-                return;
-            }
-            if (resp.done) {
-                if (resp.complete) {
-                    ofShowMsg('');
-                    document.getElementById('of-selection').style.display = 'block';
-                } else {
-                    ofShowMsg(tt('MUELLABFUHR', 'MSG_INCOMPLETE'), '#b71c1c');
-                }
-                return;
-            }
-            ofShowMsg('');
-            ofLevel = resp.level;
-            ofItems = Array.isArray(resp.items) ? resp.items : [];
-            document.getElementById('of-level-label').textContent = tt('OFFIZIUM', 'LEVEL_' + String(resp.level).toUpperCase());
-            var f = document.getElementById('of-filter');
-            f.value = '';
-            group.style.display = 'block';
-            if (abfallioMapAutoPick(ofItems, ofPick, f)) return;
-            ofRenderList();
-            f.focus();
-        })
-        .catch(function() { ofShowMsg(tt('STATUS', 'MSG_CONNECTION_ERROR'), '#c62828'); });
-}
-
-function ofRenderList() {
-    var el = document.getElementById('of-results');
-    var q = hmFold(document.getElementById('of-filter').value.trim());
-    var shown = ofItems.filter(function(it) { return q === '' || hmFold(it.name).indexOf(q) !== -1; });
-    el.innerHTML = '';
-    if (shown.length === 0) {
-        el.innerHTML = '<div class="search-result-msg" style="color:#999;">' + tt('HAUSMUELL', 'MSG_NO_RESULTS') + '</div>';
-        return;
-    }
-    shown.forEach(function(it) {
-        var div = document.createElement('div');
-        div.className = 'search-result';
-        div.textContent = it.name;
-        div.onclick = function() { ofPick(it); };
-        el.appendChild(div);
-    });
-}
-
-function ofPick(item) {
-    if (!ofState || !ofLevel) return;
-    ofState[ofLevel] = { id: String(item.id), name: item.name };
-    ofRenderTrail();
-    ofStep();
-}
-
-function ofSave() {
-    if (!ofState) return;
-    var done = abfallioButtonBusy(document.getElementById('btn-of-save'));
-    abfallioPostForm({ action: 'of_save', state: JSON.stringify(ofState) })
-        .then(function(resp) {
-            done(!!(resp && resp.success));
-            if (resp && resp.success) {
-                showAlert('tab-location', tt('HAUSMUELL', 'MSG_SAVED'), 'success');
-                setTimeout(function() {
-                    var u = new URL(window.location.href);
-                    u.searchParams.set('tab', 'status');
-                    u.searchParams.set('dofetch', '1');
-                    window.location.href = u.toString();
-                }, 800);
-            } else {
-                showAlert('tab-location', 'Error: ' + ((resp && resp.error) || 'Unknown'), 'error');
-            }
-        })
-        .catch(function() { done(false); showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); });
-}
-
-function ofReset() {
-    if (!confirm(tt('HAUSMUELL', 'CONFIRM_RESET'))) return;
-    abfallioPostForm({ action: 'of_reset' })
-        .then(function(resp) {
-            if (resp && resp.success) {
-                window.location.reload();
-            } else {
-                showAlert('tab-location', 'Error: ' + ((resp && resp.error) || 'Unknown'), 'error');
-            }
-        })
-        .catch(function() { showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); });
-}
-
-/* ---- Contract providers without an own UI part (e.g. calendar link): one generic renderer ----
- * Radios and sections are built from provider_info; every step comes from provider_step
- * (kinds: choose, form, done, error - see docs/provider-contract.md). A new provider needs no UI code. */
-var abfallioGeneric = { infos: {}, ids: [], cur: null, seq: 0 };
+/* ---- Data sources: one generic renderer for every provider (see docs/provider-contract.md) ----
+ * Radios and sections are built from provider_info, the saved address comes from provider_current,
+ * every step from provider_step (kinds: choose, form, done, error). A new provider needs no UI code. */
+var abfallioGeneric = { infos: {}, ids: [], cur: null, seq: 0, current: null };
 
 function abfallioGenericTitle(info) {
     return tt('GENERIC', 'PROVIDER_' + String(info.id).toUpperCase(), info.title);
 }
 
+/** Provider-specific text first (KEY_<PROVIDER>), then the shared one (KEY), then the fallback. */
+function abfallioGenericText(id, key, fallback) {
+    return tt('GENERIC', key + '_' + String(id).toUpperCase(), tt('GENERIC', key, fallback));
+}
+
 function abfallioGenericInit() {
     var box = document.getElementById('abfallio-generic-sections');
     if (!box) return;
-    abfallioGetJson({ action: 'provider_info' })
-        .then(function(list) {
+    Promise.all([abfallioGetJson({ action: 'provider_info' }), abfallioGetJson({ action: 'provider_current' })])
+        .then(function(res) {
+            var list = res[0], current = res[1];
             if (!Array.isArray(list)) return;
-            var active = box.getAttribute('data-active') || '';
+            abfallioGeneric.current = current && current.provider ? current : null;
+            var active = abfallioGeneric.current ? abfallioGeneric.current.provider : '';
             var radios = document.querySelector('.abfallio-provider-switch');
             var help = radios ? radios.querySelector('small') : null;
-            list.filter(function(i) { return i && !i.legacy && /^[a-z][a-z0-9_-]{1,31}$/.test(i.id); }).forEach(function(info) {
+            list.filter(function(i) { return i && /^[a-z][a-z0-9_-]{1,31}$/.test(i.id); }).forEach(function(info) {
                 abfallioGeneric.infos[info.id] = info;
                 abfallioGeneric.ids.push(info.id);
                 if (radios) {
@@ -2591,7 +1319,7 @@ function abfallioGenericInit() {
                     lab.appendChild(inp);
                     lab.appendChild(sp);
                     radios.insertBefore(lab, help);
-                    // Same look as the server-rendered radios (LoxBerry's jQuery Mobile enhances only at page load).
+                    // Same look as LoxBerry's other radios (jQuery Mobile enhances only at page load).
                     if (window.jQuery && window.jQuery.fn && window.jQuery.fn.checkboxradio) {
                         try { window.jQuery(inp).checkboxradio(); } catch (e) { /* standalone page without jQM */ }
                     }
@@ -2599,6 +1327,7 @@ function abfallioGenericInit() {
                 var sec = document.createElement('div');
                 sec.id = 'abfallio-provider-' + info.id;
                 sec.className = 'abfallio-generic';
+                sec.setAttribute('data-testid', 'abfallio-provider-' + info.id);
                 sec.style.display = info.id === active ? '' : 'none';
                 var h = document.createElement('h3');
                 h.className = 'section-title';
@@ -2613,22 +1342,21 @@ function abfallioGenericInit() {
                 var msg = document.createElement('div');
                 msg.className = 'abfallio-generic-msg';
                 msg.style.cssText = 'display:none; margin:0.5rem 0 0.75rem;';
-                var reset = document.createElement('button');
-                reset.type = 'button';
-                reset.className = 'btn btn-secondary';
-                reset.style.marginTop = '0.75rem';
-                reset.textContent = tt('GENERIC', 'BTN_RESET');
-                reset.addEventListener('click', function() { abfallioGenericReset(info.id); });
                 sec.appendChild(h);
                 sec.appendChild(notes);
                 sec.appendChild(step);
                 sec.appendChild(msg);
-                sec.appendChild(reset);
+                // provider extras rendered by the page (e.g. abfall.io: own key, region list refresh)
+                var extras = document.getElementById('abfallio-extras-' + info.id);
+                if (extras) { extras.style.display = ''; sec.appendChild(extras); }
                 box.appendChild(sec);
             });
-            if (active && abfallioGeneric.infos[active]) abfallioGenericOpen(active);
+            var cur = document.getElementById('abfallio-provider-current');
+            if (cur && active) cur.textContent = tt('MAP', 'SRC_' + active.toUpperCase(), active);
+            abfallioMapMarkCurrent();
+            if (active) abfallioGenericShowCurrent(active, abfallioGeneric.current);
         })
-        .catch(function() { /* generic providers unavailable: the classic sources still work */ });
+        .catch(function() { abfallioGenericMsgAny(tt('HAUSMUELL', 'MSG_LOAD_FAILED'), '#c62828'); });
 }
 
 function abfallioGenericSection(id) {
@@ -2645,21 +1373,33 @@ function abfallioGenericMsg(id, text, color) {
     el.textContent = text;
 }
 
-function abfallioGenericSavedState(id) {
-    try {
-        var all = JSON.parse(document.getElementById('abfallio-generic-sections').getAttribute('data-states') || '{}');
-        return all && all[id] ? all[id] : null;
-    } catch (e) { return null; }
+function abfallioGenericMsgAny(text, color) {
+    var box = document.getElementById('abfallio-generic-sections');
+    if (box) { box.textContent = text; box.style.color = color || ''; }
 }
 
-/** Start (or reopen) the steps of a contract provider; hint comes from the map ({ ags, ort, operator }). */
+/** Saved address of a source: show it (with change / delete), or start/continue the steps. */
+function abfallioGenericShowCurrent(id, current) {
+    if (current && current.provider === id && current.complete) {
+        abfallioGenericRenderSaved(id, current);
+        return;
+    }
+    var st = current && current.provider === id && current.state ? current.state : null;
+    if (st && Object.keys(st).length) abfallioGenericRequest({ provider: id, state: st });
+    else abfallioGenericRequest({ provider: id });
+}
+
+/** Open a source: with a hint (map) the steps start fresh; otherwise its saved address is shown. */
 function abfallioGenericOpen(id, hint) {
-    var saved = abfallioGenericSavedState(id);
     abfallioGeneric.cur = { id: id, hint: hint || null };
-    var req = { provider: id };
-    if (hint) req.hint = hint;
-    else if (saved) req.state = saved;
-    abfallioGenericRequest(req);
+    if (hint) {
+        abfallioGenericRequest({ provider: id, hint: hint });
+        return;
+    }
+    var my = ++abfallioGeneric.seq;
+    abfallioGetJson({ action: 'provider_current', provider: id })
+        .then(function(current) { if (my === abfallioGeneric.seq) abfallioGenericShowCurrent(id, current); })
+        .catch(function() { if (my === abfallioGeneric.seq) abfallioGenericRequest({ provider: id }); });
 }
 
 function abfallioGenericRequest(req) {
@@ -2683,6 +1423,39 @@ function abfallioGenericNext(id, state, pick) {
     abfallioGenericRequest(req);
 }
 
+function abfallioGenericButton(text, cls, onClick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn ' + cls;
+    b.textContent = text;
+    b.addEventListener('click', function() { onClick(b); });
+    return b;
+}
+
+function abfallioGenericRenderSaved(id, current) {
+    var sec = abfallioGenericSection(id);
+    if (!sec) return;
+    var box = sec.querySelector('.abfallio-generic-step');
+    box.innerHTML = '';
+    var saved = document.createElement('div');
+    saved.className = 'selected-location abfallio-generic-saved';
+    var strong = document.createElement('strong');
+    strong.textContent = tt('GENERIC', 'SAVED') + ' ';
+    saved.appendChild(strong);
+    saved.appendChild(document.createTextNode(current.label || '—'));
+    box.appendChild(saved);
+    var row = document.createElement('div');
+    row.style.cssText = 'display:flex; flex-wrap:wrap; gap:0.5rem;';
+    row.appendChild(abfallioGenericButton(tt('GENERIC', 'BTN_CHANGE'), 'btn-secondary', function() {
+        // start again at the saved operator (portal, district, region …); a calendar link opens its form
+        abfallioGeneric.cur = { id: id, hint: current.operator ? { operator: current.operator } : null };
+        if (current.operator) abfallioGenericRequest({ provider: id, hint: { operator: current.operator } });
+        else abfallioGenericRequest({ provider: id, state: current.state || {} });
+    }));
+    row.appendChild(abfallioGenericButton(abfallioGenericText(id, 'BTN_DELETE', ''), 'btn-secondary', function() { abfallioGenericReset(id); }));
+    box.appendChild(row);
+}
+
 function abfallioGenericRender(id, step) {
     var sec = abfallioGenericSection(id);
     if (!sec) return;
@@ -2690,8 +1463,7 @@ function abfallioGenericRender(id, step) {
     box.innerHTML = '';
     // provider-specific text first (LEVEL_<LEVEL>_<PROVIDER>), then the shared one (LEVEL_<LEVEL>), then the provider's own
     var label = function(level, fallback) {
-        var key = 'LEVEL_' + String(level).toUpperCase();
-        return tt('GENERIC', key + '_' + String(id).toUpperCase(), tt('GENERIC', key, fallback || level));
+        return abfallioGenericText(id, 'LEVEL_' + String(level).toUpperCase(), fallback || level);
     };
 
     if (step.kind === 'choose') {
@@ -2702,6 +1474,7 @@ function abfallioGenericRender(id, step) {
         var filter = document.createElement('input');
         filter.type = 'text';
         filter.setAttribute('data-role', 'none');
+        filter.className = 'abfallio-generic-filter';
         filter.placeholder = tt('HAUSMUELL', 'PLACEHOLDER_FILTER');
         var list = document.createElement('div');
         list.className = 'search-results';
@@ -2709,7 +1482,15 @@ function abfallioGenericRender(id, step) {
         var draw = function() {
             var q = hmFold(filter.value.trim());
             list.innerHTML = '';
-            (step.options || []).filter(function(o) { return q === '' || hmFold(o.name).indexOf(q) !== -1; }).forEach(function(o) {
+            var shown = (step.options || []).filter(function(o) { return q === '' || hmFold(o.name).indexOf(q) !== -1 || hmFold(o.hint || '').indexOf(q) !== -1; });
+            if (shown.length === 0) {
+                var none = document.createElement('div');
+                none.className = 'search-result-msg';
+                none.style.color = '#999';
+                none.textContent = tt('HAUSMUELL', 'MSG_NO_RESULTS');
+                list.appendChild(none);
+            }
+            shown.forEach(function(o) {
                 var d = document.createElement('div');
                 d.className = 'search-result';
                 d.textContent = o.name + (o.hint ? ' (' + o.hint + ')' : '');
@@ -2719,10 +1500,11 @@ function abfallioGenericRender(id, step) {
         };
         filter.addEventListener('input', draw);
         group.appendChild(lab);
-        if (step.searchable) group.appendChild(filter);
+        if (step.searchable || (step.options || []).length > 12) group.appendChild(filter);
         group.appendChild(list);
         box.appendChild(group);
         draw();
+        box.appendChild(abfallioGenericButton(tt('GENERIC', 'BTN_RESTART'), 'btn-secondary', function() { abfallioGenericOpen(id); }));
         return;
     }
 
@@ -2746,37 +1528,24 @@ function abfallioGenericRender(id, step) {
             g.appendChild(i);
             box.appendChild(g);
         });
-        var go = document.createElement('button');
-        go.type = 'button';
-        go.className = 'btn btn-primary';
-        go.textContent = tt('GENERIC', 'BTN_CHECK');
-        go.addEventListener('click', function() {
+        box.appendChild(abfallioGenericButton(tt('GENERIC', 'BTN_CHECK'), 'btn-primary', function() {
             var values = {};
             Object.keys(inputs).forEach(function(k) { values[k] = inputs[k].value.trim(); });
             abfallioGenericNext(id, step.state, { level: step.level, values: values });
-        });
-        box.appendChild(go);
+        }));
         return;
     }
 
     if (step.kind === 'done') {
         var ok = document.createElement('div');
         ok.className = 'selected-location';
-        ok.textContent = tt('GENERIC', 'DONE').replace('%s', step.summary || '');
-        var save = document.createElement('button');
-        save.type = 'button';
-        save.className = 'btn btn-primary';
-        save.textContent = tt('GENERIC', 'BTN_SAVE');
-        save.addEventListener('click', function() { abfallioGenericSave(id, step.state, save); });
-        var back = document.createElement('button');
-        back.type = 'button';
-        back.className = 'btn btn-secondary';
-        back.style.marginLeft = '0.5rem';
-        back.textContent = tt('GENERIC', 'BTN_CHANGE');
-        back.addEventListener('click', function() { abfallioGenericNext(id, step.state); });
+        ok.textContent = abfallioGenericText(id, 'DONE', '%s').replace('%s', step.summary || '');
         box.appendChild(ok);
-        box.appendChild(save);
-        box.appendChild(back);
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex; flex-wrap:wrap; gap:0.5rem;';
+        row.appendChild(abfallioGenericButton(tt('GENERIC', 'BTN_SAVE'), 'btn-primary', function(b) { abfallioGenericSave(id, step.state, b); }));
+        row.appendChild(abfallioGenericButton(tt('GENERIC', 'BTN_RESTART'), 'btn-secondary', function() { abfallioGenericOpen(id); }));
+        box.appendChild(row);
         return;
     }
 
@@ -2785,15 +1554,10 @@ function abfallioGenericRender(id, step) {
     err.className = 'alert alert-error';
     var text = tt('GENERIC', 'ERR_' + String(step.code || 'NETWORK'), step.message || '');
     var url = step.state && typeof step.state.url === 'string' ? step.state.url : '';
-    if (step.code === 'NO_DATES' && url.indexOf('{YEAR}') === -1) text += ' ' + tt('GENERIC', 'HINT_YEAR');
+    if (step.code === 'NO_DATES' && id === 'ics' && url.indexOf('{YEAR}') === -1) text += ' ' + tt('GENERIC', 'HINT_YEAR');
     err.textContent = text;
-    var retry = document.createElement('button');
-    retry.type = 'button';
-    retry.className = 'btn btn-secondary';
-    retry.textContent = tt('GENERIC', 'BTN_RETRY');
-    retry.addEventListener('click', function() { abfallioGenericNext(id, step.state); });
     box.appendChild(err);
-    box.appendChild(retry);
+    box.appendChild(abfallioGenericButton(tt('GENERIC', 'BTN_RETRY'), 'btn-secondary', function() { abfallioGenericNext(id, step.state); }));
 }
 
 function abfallioGenericSave(id, state, btn) {
@@ -2817,7 +1581,7 @@ function abfallioGenericSave(id, state, btn) {
 }
 
 function abfallioGenericReset(id) {
-    if (!confirm(tt('GENERIC', 'CONFIRM_RESET'))) return;
+    if (!confirm(abfallioGenericText(id, 'CONFIRM_DELETE', ''))) return;
     abfallioPostForm({ action: 'provider_reset', provider: id })
         .then(function(resp) {
             if (resp && resp.success) window.location.reload();
@@ -2826,46 +1590,24 @@ function abfallioGenericReset(id) {
         .catch(function() { showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); });
 }
 
+/** abfall.io: use a 32-character service key that is not in the region list. */
+function abfallioUseExpertKey() {
+    var inp = document.getElementById('service-key-expert');
+    var key = inp ? inp.value.trim().toLowerCase() : '';
+    if (!/^[0-9a-f]{32}$/.test(key)) {
+        showAlert('tab-location', tt('SETTINGS', 'MSG_SERVICE_KEY_INVALID'), 'error');
+        return;
+    }
+    abfallioGenericOpen('abfallio', { operator: key });
+}
+
 (function providerAutoInit() {
     var pc = document.querySelector('.plugin-container');
     var at = (pc && pc.getAttribute('data-active-tab')) || 'status';
-    var r = document.querySelector('input[name="abfallio-provider"]:checked');
     if (at !== 'location') return;
     abfallioMapInit();
     abfallioGenericInit();
-    if (!r) return;
-    if (r.value === 'hausmuell') hmInit();
-    if (r.value === 'muellabfuhr') mfInit();
-    if (r.value === 'awido') awInit();
-    if (r.value === 'offizium') ofInit();
 })();
-
-function refreshServiceMapList() {
-    var btn = document.getElementById('btn-refresh-service-map');
-    if (btn) {
-        btn.disabled = true;
-    }
-    abfallioGetJson({ action: 'refresh_service_map' })
-        .then(function(resp) {
-            if (btn) {
-                btn.disabled = false;
-            }
-            if (resp && resp.success) {
-                var n = (resp && typeof resp.count === 'number') ? resp.count : 0;
-                var msg = tt('SETTINGS', 'MSG_SERVICE_MAP_REFRESHED').split('%n').join(String(n));
-                showAlert('tab-location', msg, 'success');
-            } else {
-                var err = (resp && resp.error) ? String(resp.error) : 'Refresh failed';
-                showAlert('tab-location', err, 'error');
-            }
-        })
-        .catch(function() {
-            if (btn) {
-                btn.disabled = false;
-            }
-            showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error');
-        });
-}
 
 /**
  * Inline feedback on the clicked button (the tab-level alert is at the top of a long page and
@@ -2916,15 +1658,9 @@ function saveSettings(alertTab, onSuccess, btn) {
     var done = abfallioButtonBusy(btn);
     var filter = document.getElementById('categories-filter').value.trim();
     var filterArr = filter ? filter.split(',').map(function(s) { return s.trim(); }).filter(Boolean) : [];
-    // From the Location tab only the region is stored: the other fields on this page may be stale
-    // (e.g. MQTT enabled meanwhile in another tab) and must not overwrite the saved settings.
-    var payload = tab === 'tab-location' ? {
+    // The abfall.io region is part of the address (Location tab); it is not sent from here.
+    var payload = {
         action: 'save_settings',
-        only_region: '1',
-        service_key: document.getElementById('service-key').value.trim()
-    } : {
-        action: 'save_settings',
-        service_key: document.getElementById('service-key').value.trim(),
         fetch_interval_hours: document.getElementById('fetch-interval').value,
         fetch_fuzz_minutes: document.getElementById('fetch-fuzz').value,
         categories_filter: JSON.stringify(filterArr),
@@ -2957,38 +1693,6 @@ function saveSettings(alertTab, onSuccess, btn) {
         .catch(function() {
             done(false);
             showAlert(tab, tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error');
-        });
-}
-
-function resetRegion() {
-    if (!confirm(tt('LOCATION', 'CONFIRM_RESET_REGION'))) {
-        return;
-    }
-    document.getElementById('service-key').value = '';
-    document.getElementById('service-region-search').value = '';
-    var exp = document.getElementById('service-key-expert');
-    if (exp) {
-        exp.value = '';
-    }
-    saveSettings('tab-location', function() {
-        window.location.reload();
-    });
-}
-
-function resetStreetOnly() {
-    if (!confirm(tt('LOCATION', 'CONFIRM_RESET_STREET'))) {
-        return;
-    }
-    abfallioPostForm({ action: 'reset_location' })
-        .then(function(resp) {
-            if (resp && resp.success) {
-                window.location.reload();
-            } else {
-                showAlert('tab-location', 'Error: ' + (resp && resp.error ? resp.error : 'Unknown'), 'error');
-            }
-        })
-        .catch(function() {
-            showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error');
         });
 }
 

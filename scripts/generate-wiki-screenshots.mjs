@@ -65,9 +65,9 @@ async function sanitizeUi(page) {
     setValue("mqtt-password", "********");
     setValue("mqtt-host", "localhost");
 
-    // Saved address of every provider (#hm-current, #mf-current, #aw-current, #of-current, abfall.io block)
-    // and the "Selected: …" trails of the click-through address selection.
-    document.querySelectorAll(".selected-location, #hm-trail, #mf-trail, #aw-trail, #of-trail").forEach((el) => {
+    // Saved address / finished selection of the active data source (generic renderer: .abfallio-generic-saved,
+    // "Ausgewählt: …"); loaded after the page, captured after networkidle.
+    document.querySelectorAll(".selected-location").forEach((el) => {
       if (!(el instanceof HTMLElement) || el.style.display === "none") return;
       const strong = el.querySelector("strong");
       const label = strong ? `${strong.textContent ?? ""} ` : "";

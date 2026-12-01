@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import {
+  activeProvider,
   clearLog,
   configuredServiceKey,
   fetchData,
@@ -46,7 +47,7 @@ import type { ProviderId } from "../lib/types.js";
 import { decodeShellQueryArg } from "../lib/shell-query-arg.js";
 import { findProvider } from "../lib/providers/registry.js";
 import { isProviderError } from "../lib/providers/types.js";
-import { configWithSavedState, parseStepRequest, providerInfos, runStep } from "../lib/providers/wire.js";
+import { configWithSavedState, configWithoutState, currentSelection, parseStepRequest, providerInfos, runStep } from "../lib/providers/wire.js";
 import { searchServiceRegions } from "../lib/service-map.js";
 
 function printJson(data: unknown): void {
@@ -345,6 +346,26 @@ async function main(): Promise<void> {
 
   if (command === "provider_info") {
     printJson(providerInfos());
+    return;
+  }
+
+  if (command === "provider_current") {
+    // provider_current [id] → saved address of that source (default: the active one) for the Location tab.
+    const cfg = loadConfig();
+    const id = args[0] && findProvider(args[0]) ? args[0] : activeProvider(cfg);
+    printJson(currentSelection(cfg, id));
+    return;
+  }
+
+  if (command === "provider_reset") {
+    // provider_reset <id> → forget the saved address of that source (legacy fields or providers.<id>).
+    const p = findProvider(args[0] ?? "");
+    if (!p) {
+      printJson({ success: false, error: "Unknown data source." });
+      process.exit(1);
+    }
+    saveConfig(configWithoutState(loadConfig(), p));
+    printJson({ success: true });
     return;
   }
 

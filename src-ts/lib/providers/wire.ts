@@ -97,6 +97,40 @@ export function configWithSavedState(prev: PluginConfig, provider: Provider, raw
   return { ...base, providers: { ...(prev.providers ?? {}), [provider.info.id]: state } };
 }
 
+/** What is configured right now (Location tab: active radio, saved address, map outline). */
+export interface CurrentSelection {
+  provider: string;
+  complete: boolean;
+  label: string;
+  operator?: string;
+  /** District of the address when known (calendar link: from the map). */
+  ags?: string;
+  state: ProviderState;
+}
+
+export function currentSelection(cfg: PluginConfig, providerId: string): CurrentSelection | null {
+  const p = findProvider(providerId);
+  if (!p) return null;
+  const state = p.sanitize(p.legacy ? p.legacy.read(cfg as Record<string, unknown>) : (cfg.providers?.[p.info.id] ?? {}));
+  const ags = typeof state.ags === "string" && /^\d{5}$/.test(state.ags) ? state.ags : undefined;
+  return {
+    provider: p.info.id,
+    complete: p.isComplete(state),
+    label: p.label(state),
+    operator: p.operatorKey?.(state),
+    ...(ags ? { ags } : {}),
+    state,
+  };
+}
+
+/** "Delete saved address": legacy providers clear their old fields, contract providers providers.<id>. */
+export function configWithoutState(prev: PluginConfig, provider: Provider): PluginConfig {
+  if (provider.legacy) return provider.legacy.write(prev as Record<string, unknown>, {}) as PluginConfig;
+  const providers = { ...(prev.providers ?? {}) };
+  delete providers[provider.info.id];
+  return { ...prev, providers };
+}
+
 /** Public info for the UI (title, notes, input kind). */
 export function providerInfos(): (ProviderInfo & { legacy: boolean })[] {
   return listProviders().map((p) => ({ ...p.info, legacy: !!p.legacy }));

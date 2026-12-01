@@ -177,32 +177,21 @@ test.describe("@e2e abfallio full plugin lifecycle (destructive)", () => {
     const skipMapRefresh = process.env.E2E_SKIP_SERVICE_MAP_REFRESH === "1";
     const skipServiceRegion = process.env.E2E_SKIP_SERVICE_REGION === "1";
 
-    await test.step("location: service region, supported list, optional refresh + optional Ludwigshafen", async () => {
+    await test.step("location: abfall.io via the data-source radio, region list, optional refresh", async () => {
       const locationSetupUrl = `/admin/plugins/${PLUGIN_FOLDER}/index.php?lang=en&tab=location`;
       await page.goto(locationSetupUrl);
       await expect(page.locator("#tab-location.tab-content.active")).toBeVisible({
         timeout: 15_000,
       });
-
-      const supportedPanel = page.locator("#abfallio-supported-regions");
-      await expect(supportedPanel, "settings must show which abfall.io providers are in the list").toBeVisible();
-      const dataCount = parseInt(
-        (await supportedPanel.getAttribute("data-region-count")) ?? "0",
-        10,
-      );
-      expect(
-        dataCount,
-        "data-region-count should reflect entries in the service map file",
-      ).toBeGreaterThan(0);
-      await supportedPanel.locator("summary").click();
-      await expect(
-        page.locator("#abfallio-region-list li").first(),
-        "collapsible list should enumerate at least one region",
-      ).toBeVisible({ timeout: 5_000 });
+      // Radios are built by the page from provider_info; the box is folded below the map.
+      await page.locator("#abfallio-provider-box > summary").click();
+      await page.locator('input[name="abfallio-provider"][value="abfallio"]').check({ force: true });
+      const section = page.locator("#abfallio-provider-abfallio");
+      await expect(section).toBeVisible({ timeout: 15_000 });
 
       if (!skipMapRefresh) {
-        await expect(page.locator("#btn-refresh-service-map")).toBeVisible();
-        await page.locator("#btn-refresh-service-map").click();
+        await expect(section.locator("#btn-refresh-service-map")).toBeVisible();
+        await section.locator("#btn-refresh-service-map").click();
         await expect(page.locator("#tab-location .alert-success")).toBeVisible({
           timeout: 120_000,
         });
@@ -218,49 +207,34 @@ test.describe("@e2e abfallio full plugin lifecycle (destructive)", () => {
         ).toBeGreaterThan(0);
       }
 
-      if (!skipServiceRegion) {
-        const regionSearch = page.locator("#service-region-search");
-        await expect(regionSearch).toBeVisible();
-        await regionSearch.fill("");
-        await regionSearch.type("Ludwigshaf", { delay: 25 });
-        const regResults = page.locator("#service-region-results .search-result");
-        await expect(
-          regResults.filter({ hasText: /Ludwigshafen am Rhein/i }).first(),
-        ).toBeVisible({ timeout: 25_000 });
-        await regResults.filter({ hasText: /Ludwigshafen am Rhein/i }).first().click();
-        await page
-          .getByRole("button", { name: /save region|settings/i })
-          .first()
-          .click();
-        await expect(page.locator("#tab-location .alert-success")).toBeVisible({
-          timeout: 30_000,
-        });
-        const hiddenKey = page.locator("#service-key");
-        await expect(hiddenKey).toHaveValue("6efba91e69a5b454ac0ae3497978fe1d");
-      }
+      // A saved address is shown first; "Change" starts the steps at the saved region.
+      const change = section.getByRole("button", { name: /^change$/i });
+      if (await change.isVisible().catch(() => false)) await change.click();
     });
 
-    await page.goto(adminUrl);
-
-    // English UI: server-rendered active panel for ?tab=location (LoxBerry $navbar + our CSS).
-    await expect(page.locator("#tab-location.tab-content.active")).toBeVisible({
-      timeout: 15_000,
-    });
-
-    // Steps 1+2: click-through address (Gemeinde → Ortsteil → Straße → Hausnummer, levels depend on
-    // the operator). On the street level filter for TEST_STREET_QUERY / prefer TEST_STREET_NAME; on every
-    // other level the first entry is fine for the fixture.
-    await page.locator("#btn-aio-start").click();
-    const results = page.locator("#aio-results .search-result");
-    const filter = page.locator("#aio-filter");
-    const levelLabel = page.locator("#aio-level-label");
-    for (let level = 0; level < 5; level++) {
+    // Steps 1+2: region (when not preselected) → Gemeinde → (Ortsteil) → Straße → (Hausnummer), levels depend on
+    // the operator. On the street level filter for TEST_STREET_QUERY / prefer TEST_STREET_NAME; on every other
+    // level the first entry is fine for the fixture. Without E2E_SKIP_SERVICE_REGION the region is Ludwigshafen.
+    const section = page.locator("#abfallio-provider-abfallio");
+    const results = section.locator(".abfallio-generic-step .search-result");
+    const filter = section.locator(".abfallio-generic-step .abfallio-generic-filter");
+    const levelLabel = section.locator(".abfallio-generic-step label").first();
+    const saveButton = section.getByRole("button", { name: /save address/i });
+    for (let level = 0; level < 6; level++) {
       const ready = await Promise.race([
         results.first().waitFor({ state: "visible", timeout: 30_000 }).then(() => "list"),
-        page.locator("#location-selection").waitFor({ state: "visible", timeout: 30_000 }).then(() => "done"),
+        saveButton.waitFor({ state: "visible", timeout: 30_000 }).then(() => "done"),
       ]);
       if (ready === "done") break;
-      const isStreetLevel = /stra(ss|ß)e|street/i.test((await levelLabel.textContent()) ?? "");
+      const label = (await levelLabel.textContent()) ?? "";
+      const isRegionLevel = /region/i.test(label);
+      const isStreetLevel = /stra(ss|ß)e|street/i.test(label);
+      if (isRegionLevel && !skipServiceRegion) {
+        await filter.fill("Ludwigshaf");
+        await results.filter({ hasText: /Ludwigshafen am Rhein/i }).first().click();
+        await page.waitForTimeout(500);
+        continue;
+      }
       if (isStreetLevel && streetQuery) {
         await filter.fill(streetQuery);
       }
@@ -273,13 +247,10 @@ test.describe("@e2e abfallio full plugin lifecycle (destructive)", () => {
       await page.waitForTimeout(500);
     }
 
-    // Step 3: confirm and save. aioSave() in the UI takes care of:
-    //   - persisting the location (AJAX),
-    //   - auto-switching to the Status & Data tab after ~800ms,
-    //   - automatically calling doFetch() to trigger a real API call.
-    // We must NOT re-click #btn-fetch ourselves or we race with that flow.
-    await expect(page.locator("#location-selection")).toBeVisible();
-    await page.getByRole("button", { name: /save location/i }).click();
+    // Step 3: save. The page persists the address (provider_save), switches to the Status & Data tab
+    // after ~800ms and triggers a real fetch there. We must NOT re-click #btn-fetch ourselves.
+    await expect(saveButton).toBeVisible();
+    await saveButton.click();
 
     // The toast added by showAlert() auto-dismisses after 5s and lives as
     // a *direct child* of #tab-status (not inside the empty #status-alert

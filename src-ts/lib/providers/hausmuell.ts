@@ -135,5 +135,9 @@ export const hausmuellProvider: Provider = {
       throw toProviderError(err);
     }
   },
+  operatorKey: (state) => {
+    const v = sanitize(state).subdomain;
+    return typeof v === "string" && v ? v : undefined;
+  },
   legacy: legacy as unknown as LegacyConfigBridge,
 };

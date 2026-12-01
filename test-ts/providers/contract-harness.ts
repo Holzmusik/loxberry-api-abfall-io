@@ -157,6 +157,8 @@ export function describeProviderContract(getProvider: () => Provider, fixtures: 
         await withFixtures(fx.routes, async () => {
           const { last } = await walkCascade(p, fx);
           const label = p.label(last.state);
+          // operatorKey() must name the operator the walk was started with (map "take over")
+          if (p.operatorKey && fx.hint?.operator) expect(p.operatorKey(last.state)).to.equal(fx.hint.operator);
           expect(label).to.be.a("string").and.not.empty;
           expect(SECRET_LIKE.test(label), `label "${label}" looks like it contains a key`).to.equal(false);
         });

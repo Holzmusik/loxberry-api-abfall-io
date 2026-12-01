@@ -1,7 +1,7 @@
 import { expect } from "chai";
 import { findProvider } from "../../src-ts/lib/providers/registry.js";
 import { isProviderError } from "../../src-ts/lib/providers/types.js";
-import { configWithSavedState, parseHint, parsePick, parseStepRequest, providerInfos, runStep } from "../../src-ts/lib/providers/wire.js";
+import { configWithSavedState, configWithoutState, currentSelection, parseHint, parsePick, parseStepRequest, providerInfos, runStep } from "../../src-ts/lib/providers/wire.js";
 import type { PluginConfig } from "../../src-ts/lib/types.js";
 
 describe("provider wire format (UI → CLI → provider)", () => {
@@ -62,6 +62,28 @@ describe("provider wire format (UI → CLI → provider)", () => {
 
   it("refuses to save an incomplete address", () => {
     expect(() => configWithSavedState({}, findProvider("ics")!, { ags: "16066" })).to.throw(/incomplete/i);
+  });
+
+  it("reports the current selection for legacy and contract providers", () => {
+    const aw: PluginConfig = {
+      provider: "awido",
+      awido: { customer: "awhas", place: { id: "11111111-2222-3333-4444-555555555555", name: "Haßfurt" }, street: { id: "11111111-2222-3333-4444-666666666666", name: "Augsfeld" } },
+    };
+    const c = currentSelection(aw, "awido")!;
+    expect(c).to.include({ provider: "awido", complete: true, label: "Haßfurt, Augsfeld", operator: "awhas" });
+    const ics = currentSelection({ provider: "ics", providers: { ics: { url: "https://x.example.org/a.ics", ags: "09674", title: "Haßberge" } } }, "ics")!;
+    expect(ics).to.include({ complete: true, label: "Haßberge", ags: "09674" });
+    expect(ics.operator).to.equal(undefined);
+    expect(currentSelection({}, "nope")).to.equal(null);
+  });
+
+  it("deletes a saved address (legacy fields or providers.<id>), nothing else", () => {
+    const aw: PluginConfig = { provider: "awido", awido: { customer: "awhas" }, mqtt: { enabled: true } };
+    const a = configWithoutState(aw, findProvider("awido")!);
+    expect(a.awido).to.deep.equal({});
+    expect(a.mqtt).to.deep.equal({ enabled: true });
+    const i = configWithoutState({ providers: { ics: { url: "https://x.example.org/a.ics" }, other: { v: 1 } } }, findProvider("ics")!);
+    expect(i.providers).to.deep.equal({ other: { v: 1 } });
   });
 
   it("lists all providers for the UI", () => {

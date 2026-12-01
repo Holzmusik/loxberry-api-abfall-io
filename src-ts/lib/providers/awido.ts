@@ -112,5 +112,9 @@ export const awidoProvider: Provider = {
       throw toProviderError(err);
     }
   },
+  operatorKey: (state) => {
+    const v = sanitize(state).customer;
+    return typeof v === "string" && v ? v : undefined;
+  },
   legacy: legacy as unknown as LegacyConfigBridge,
 };

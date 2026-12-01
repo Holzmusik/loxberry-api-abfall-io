@@ -281,20 +281,22 @@ switch ($action) {
         echo $output ?: json_encode(['success' => false, 'error' => 'No response from provider_save']);
         break;
 
+    case 'provider_current':
+        $pid = (string) ($_GET['provider'] ?? '');
+        $args = preg_match('/^[a-z][a-z0-9_-]{1,31}$/', $pid) ? ['provider_current', $pid] : ['provider_current'];
+        $output = run_api($node, $api_script, $args);
+        echo $output ?: json_encode(null);
+        break;
+
     case 'provider_reset':
-        // Forget the saved state of a contract provider (providers.<id>); legacy providers have their own resets.
+        // Forget the saved address of a source (legacy fields or providers.<id>; done by the CLI).
         $id = (string) ($_POST['provider'] ?? '');
         if (!preg_match('/^[a-z][a-z0-9_-]{1,31}$/', $id)) {
             json_response(['success' => false, 'error' => 'Invalid provider']);
         }
-        $config_file = $plugin_config . '/abfall.json';
         abfallio_ensure_plugin_config_dir($plugin_config);
-        $config = file_exists($config_file) ? (json_decode(file_get_contents($config_file), true) ?: []) : [];
-        if (isset($config['providers']) && is_array($config['providers'])) {
-            unset($config['providers'][$id]);
-        }
-        file_put_contents($config_file, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-        json_response(['success' => true]);
+        $output = run_api($node, $api_script, ['provider_reset', $id]);
+        echo $output ?: json_encode(['success' => false, 'error' => 'No response from provider_reset']);
         break;
 
     /* ---- AWIDO (cubefour) upstream ---- */
@@ -467,14 +469,18 @@ switch ($action) {
         $config_file = $plugin_config . '/abfall.json';
         abfallio_ensure_plugin_config_dir($plugin_config);
         $config = file_exists($config_file) ? (json_decode(file_get_contents($config_file), true) ?: []) : [];
-        $sk = trim((string) ($_POST['service_key'] ?? ''));
-        if ($sk !== '' && !preg_match('/^[a-fA-F0-9]{32}$/', $sk)) {
-            json_response(['success' => false, 'error' => 'Invalid service key', 'code' => 'service_key']);
-        }
         $old_sk = strtolower((string) ($config['service_key'] ?? ''));
-        $config['service_key'] = $sk === '' ? '' : strtolower($sk);
-        if ($sk === '') {
-            $config['location'] = [];
+        // The abfall.io region is chosen on the Location tab (provider steps). Only touch it when it is posted
+        // explicitly - the Settings tab no longer sends it, and a missing field must not delete the region.
+        if (array_key_exists('service_key', $_POST)) {
+            $sk = trim((string) $_POST['service_key']);
+            if ($sk !== '' && !preg_match('/^[a-fA-F0-9]{32}$/', $sk)) {
+                json_response(['success' => false, 'error' => 'Invalid service key', 'code' => 'service_key']);
+            }
+            $config['service_key'] = $sk === '' ? '' : strtolower($sk);
+            if ($sk === '') {
+                $config['location'] = [];
+            }
         }
         // Location tab ("save region"): store only the region. Posting every settings field from a page that may
         // have been loaded earlier silently reverted other settings (e.g. MQTT switched off again).

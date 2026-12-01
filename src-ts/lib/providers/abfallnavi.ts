@@ -228,6 +228,10 @@ export const abfallnaviProvider: Provider = {
   sanitize,
   isComplete,
   label,
+  operatorKey: (state) => {
+    const v = sanitize(state).service;
+    return typeof v === "string" && v ? v : undefined;
+  },
   async fetch(state) {
     const s = sanitize(state);
     if (!isComplete(s)) throw new ProviderError("INVALID_STATE", "AbfallNavi: no complete address.");

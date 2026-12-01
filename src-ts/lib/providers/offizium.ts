@@ -96,5 +96,9 @@ export const offiziumProvider: Provider = {
       throw toProviderError(err);
     }
   },
+  operatorKey: (state) => {
+    const v = sanitize(state).instance;
+    return typeof v === "string" && v ? v : undefined;
+  },
   legacy: legacy as unknown as LegacyConfigBridge,
 };

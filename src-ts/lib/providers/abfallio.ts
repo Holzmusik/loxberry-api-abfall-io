@@ -171,5 +171,9 @@ export const abfallioProvider: Provider = {
       throw toProviderError(err);
     }
   },
+  operatorKey: (state) => {
+    const v = sanitize(state).service_key;
+    return typeof v === "string" && v ? v : undefined;
+  },
   legacy: legacy as unknown as LegacyConfigBridge,
 };

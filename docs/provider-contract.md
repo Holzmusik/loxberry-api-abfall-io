@@ -131,7 +131,7 @@ npx tsx scripts/record-contract-fixture.mts <provider> <name> "<Titel>" [--opera
 2. Generischer ICS-Provider auf einem **zusätzlichen** generischen Oberflächenpfad (erledigt: `providers/ics.ts`,
    Kernpfad für Provider ohne Altbrücke, CLI `provider_info|provider_step|provider_save`, ajax `provider_*`,
    allgemeiner Renderer in `index.php`, Karte: graue Kreise → „Kalender-Link eintragen“).
-3. Jumomind (inkl. MyMüll) auf demselben Pfad.
-4. Die fünf alten Oberflächenteile nach und nach auf den generischen Pfad umziehen.
+3. Jumomind (inkl. MyMüll), AbfallNavi und Lobbe auf demselben Pfad (erledigt).
+4. Die fünf alten Oberflächenteile auf den generischen Pfad umziehen (erledigt: alle Datenquellen laufen über einen
+   Renderer; `provider_current` liefert die gespeicherte Adresse, `operatorKey()` den Betreiber für „Ändern“ und Karte).
 5. Abdeckung aus `coverage()` erzeugen.
-6. Standortvorschlag aus der Miniserver-Konfiguration.
