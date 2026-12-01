@@ -1010,11 +1010,32 @@ function abfallioMapMarkCurrent() {
     Object.keys(M.paths).forEach(function(a) { M.paths[a].classList.remove('cur'); });
     if (!cur || !cur.complete) return;
     if (cur.ags && M.paths[cur.ags]) M.paths[cur.ags].classList.add('cur');
-    if (!cur.operator) return;
-    var key = String(cur.operator).toLowerCase();
+    if (!cur.operator || (cur.ags && M.paths[cur.ags])) return;
+    var key = String(cur.operator).toLowerCase(), areas = {};
     M.ops.forEach(function(op) {
         if (op.provider !== cur.provider || String(op.key).toLowerCase() !== key) return;
-        op.areas.forEach(function(a) { var p = M.paths[a.ags]; if (p) p.classList.add('cur'); });
+        op.areas.forEach(function(a) { if (M.paths[a.ags]) areas[a.ags] = 1; });
+    });
+    var list = Object.keys(areas);
+    var mark = function(l) { l.forEach(function(a) { M.paths[a].classList.add('cur'); }); };
+    if (list.length <= 1) { mark(list); return; }
+    // One service for many districts (e.g. the MyMüll app): outline only the district(s) whose place names
+    // occur in the saved address ("Borchen-Etteln" → Kreis Paderborn), else nothing rather than all of them.
+    abfallioMapLoadPlaces(function() {
+        if (abfallioGeneric.current !== cur) return;
+        // whole words only: "Detmolder Straße" must not hit the village "Straß"
+        var words = function(t) { return ' ' + hmFold(t).split(/[^a-z0-9]+/).filter(Boolean).join(' ') + ' '; };
+        var full = words(cur.label || ''), best = 0, hit = [];
+        list.forEach(function(a) {
+            var sc = 0;
+            M.places.forEach(function(p) {
+                if (p.a !== a) return;
+                if (full.indexOf(words(p.n)) !== -1) sc++;
+                if (p.g && full.indexOf(words(p.g)) !== -1) sc++;
+            });
+            if (sc > best) { best = sc; hit = [a]; } else if (sc && sc === best) hit.push(a);
+        });
+        mark(hit.length <= 3 ? hit : []);
     });
 }
 
@@ -1193,30 +1214,41 @@ function abfallioMapSelect(ags, zoom, place) {
     });
 }
 
+/** Municipality / village index (~1 MB, ~48,000 names): fetched once, on first use; `done` runs when it is there. */
+function abfallioMapLoadPlaces(done) {
+    var M = abfallioMap;
+    if (M.places) return;
+    (M.placesWaiting = M.placesWaiting || []).push(done);
+    if (M.placesLoading) return;
+    M.placesLoading = true;
+    var finish = function(list) {
+        M.places = list;
+        var w = M.placesWaiting; M.placesWaiting = [];
+        w.forEach(function(f) { try { f(); } catch (e) { /* ignore */ } });
+    };
+    fetch('region-places.json', { credentials: 'same-origin' })
+        .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function(d) {
+            // Flatten once: [{n: name, g: municipality, f: folded name, a: district}]
+            var list = [];
+            Object.keys(d).forEach(function(a) {
+                (d[a] || []).forEach(function(e) {
+                    var i = e.indexOf('|');
+                    var n = i < 0 ? e : e.slice(0, i);
+                    list.push({ n: n, g: i < 0 ? '' : e.slice(i + 1), f: hmFold(n), a: a });
+                });
+            });
+            finish(list);
+        })
+        .catch(function() { finish([]); });
+}
+
 function abfallioMapSearch(q) {
     var M = abfallioMap, el = document.getElementById('abfallio-map-results');
     var f = hmFold(String(q || '').trim());
     if (f.length < 2) { el.innerHTML = ''; el.style.display = 'none'; return; }
     // Municipality / village index (~1 MB, ~48,000 names): fetched on the first search only.
-    if (!M.places && !M.placesLoading) {
-        M.placesLoading = true;
-        fetch('region-places.json', { credentials: 'same-origin' })
-            .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-            .then(function(d) {
-                // Flatten once: [{n: name, g: municipality, f: folded name, a: district}]
-                var list = [];
-                Object.keys(d).forEach(function(a) {
-                    (d[a] || []).forEach(function(e) {
-                        var i = e.indexOf('|');
-                        var n = i < 0 ? e : e.slice(0, i);
-                        list.push({ n: n, g: i < 0 ? '' : e.slice(i + 1), f: hmFold(n), a: a });
-                    });
-                });
-                M.places = list;
-                abfallioMapSearch(document.getElementById('abfallio-map-search').value);
-            })
-            .catch(function() { M.places = []; });
-    }
+    abfallioMapLoadPlaces(function() { abfallioMapSearch(document.getElementById('abfallio-map-search').value); });
     var hits = [], seen = {};
     // score: 0 = exact name, 1 = name starts with the query, 2 = contained anywhere
     var score = function(name) { var n = hmFold(name); return n === f ? 0 : n.indexOf(f) === 0 ? 1 : n.indexOf(f) !== -1 ? 2 : -1; };
