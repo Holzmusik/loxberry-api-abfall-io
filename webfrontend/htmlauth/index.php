@@ -1609,6 +1609,33 @@ function abfallioUseExpertKey() {
     abfallioGenericInit();
 })();
 
+function refreshServiceMapList() {
+    var btn = document.getElementById('btn-refresh-service-map');
+    if (btn) {
+        btn.disabled = true;
+    }
+    abfallioGetJson({ action: 'refresh_service_map' })
+        .then(function(resp) {
+            if (btn) {
+                btn.disabled = false;
+            }
+            if (resp && resp.success) {
+                var n = (resp && typeof resp.count === 'number') ? resp.count : 0;
+                var msg = tt('SETTINGS', 'MSG_SERVICE_MAP_REFRESHED').split('%n').join(String(n));
+                showAlert('tab-location', msg, 'success');
+            } else {
+                var err = (resp && resp.error) ? String(resp.error) : 'Refresh failed';
+                showAlert('tab-location', err, 'error');
+            }
+        })
+        .catch(function() {
+            if (btn) {
+                btn.disabled = false;
+            }
+            showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error');
+        });
+}
+
 /**
  * Inline feedback on the clicked button (the tab-level alert is at the top of a long page and
  * easy to miss): "Saving…" while busy, then green "✓ Saved" / red "✗ Error" for a few seconds.
