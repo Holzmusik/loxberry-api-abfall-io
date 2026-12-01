@@ -104,11 +104,20 @@ export interface OffiziumConfig {
   area?: OffiziumPick;
 }
 
-/** Which upstream delivers the schedule. Missing = `abfallio` (configs from before 1.6). */
-export type ProviderId = "abfallio" | "hausmuell" | "muellabfuhr" | "awido" | "offizium";
+/** The five upstreams from before the provider contract (own config blocks). */
+export type LegacyProviderId = "abfallio" | "hausmuell" | "muellabfuhr" | "awido" | "offizium";
+export const LEGACY_PROVIDER_IDS: readonly LegacyProviderId[] = ["abfallio", "hausmuell", "muellabfuhr", "awido", "offizium"];
+
+/**
+ * Which upstream delivers the schedule. Missing = `abfallio` (configs from before 1.6).
+ * Besides the legacy ids: the id of any contract provider in providers/registry.ts (e.g. "ics").
+ */
+export type ProviderId = LegacyProviderId | (string & {});
 
 export interface PluginConfig {
   provider?: ProviderId;
+  /** State of contract providers without a legacy block, by provider id (see docs/provider-contract.md). */
+  providers?: Record<string, Record<string, unknown>>;
   hausmuell?: HausmuellConfig;
   muellabfuhr?: MuellabfuhrConfig;
   awido?: AwidoConfig;

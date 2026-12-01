@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { calendarHorizon, isoToDatum } from "./calendar-horizon.js";
 import { log } from "./logger.js";
-import { isNoCollectionDatesError } from "./errors.js";
+import { isNoCollectionDatesError, NoCollectionDatesError } from "./errors.js";
 import { publishWasteData, safeTopicSegment } from "./mqtt-publisher.js";
 import { readMergedCronInstallProbe, resolvePaths } from "./paths.js";
 import { foldForSearch } from "./fold-for-search.js";
@@ -22,6 +22,10 @@ import { awidoLocationLabel, customerTitle, fetchAwido, isAwidoAddressComplete, 
 import { fetchOffizium, findInstance, isOffiziumAddressComplete, offiziumLocationLabel } from "./offizium-service.js";
 import { cascadeLabel, isCascadeComplete, legacyFetchIcs, v3FetchIcs } from "./abfallio-cascade.js";
 import { getServiceMapSourceInfo, loadServiceMap, titleForServiceKey } from "./service-map.js";
+import { findProvider } from "./providers/registry.js";
+import type { Provider, ProviderState } from "./providers/types.js";
+import { isProviderError } from "./providers/types.js";
+import { LEGACY_PROVIDER_IDS } from "./types.js";
 import type {
   ApiStatus,
   FetchStatus,
@@ -372,7 +376,7 @@ export function inferKommuneFromStreetId(streetId: string): string {
   return match ? match[1] : "";
 }
 
-const PROVIDER_LABEL: Record<ProviderId, string> = {
+const PROVIDER_LABEL: Record<string, string> = {
   abfallio: "api.abfall.io",
   hausmuell: "hausmuell.info",
   muellabfuhr: "muellabfuhr-deutschland.de",
@@ -383,11 +387,33 @@ const PROVIDER_LABEL: Record<ProviderId, string> = {
 /** Active upstream; configs written before the provider switch existed are abfall.io. */
 export function activeProvider(cfg: PluginConfig): ProviderId {
   const p = cfg.provider;
-  return p === "hausmuell" || p === "muellabfuhr" || p === "awido" || p === "offizium" ? p : "abfallio";
+  if (p === "hausmuell" || p === "muellabfuhr" || p === "awido" || p === "offizium") return p;
+  if (p && contractProviderById(p)) return p;
+  return "abfallio";
+}
+
+/**
+ * Provider from the registry that lives only in the contract (no legacy config block, e.g. "ics"):
+ * the core handles it generically; the five older providers keep their own branches below.
+ */
+function contractProviderById(id: string): Provider | undefined {
+  const p = findProvider(id);
+  return p && !p.legacy && !(LEGACY_PROVIDER_IDS as readonly string[]).includes(id) ? p : undefined;
+}
+
+function contractProvider(cfg: PluginConfig): Provider | undefined {
+  return cfg.provider ? contractProviderById(cfg.provider) : undefined;
+}
+
+/** Saved state of a contract provider (sanitized). */
+function contractState(cfg: PluginConfig, p: Provider): ProviderState {
+  return p.sanitize(cfg.providers?.[p.info.id] ?? {});
 }
 
 /** True once the chosen upstream has everything it needs to download a calendar. */
 export function isLocationComplete(cfg: PluginConfig): boolean {
+  const cp = contractProvider(cfg);
+  if (cp) return cp.isComplete(contractState(cfg, cp));
   switch (activeProvider(cfg)) {
     case "hausmuell":
       return isHausmuellAddressComplete(cfg.hausmuell);
@@ -417,6 +443,8 @@ function isAbfallioAddressSaved(loc: LocationConfig | undefined): boolean {
  */
 export async function fetchData(config = loadConfig()): Promise<WasteData> {
   try {
+    const cp = contractProvider(config);
+    if (cp) return await fetchContractProviderData(config, cp);
     switch (activeProvider(config)) {
       case "hausmuell":
         return await fetchHausmuellData(config);
@@ -445,6 +473,8 @@ export async function fetchData(config = loadConfig()): Promise<WasteData> {
 
 /** Human-readable address of the active upstream (same as shown on the Status tab). */
 export function locationLabel(cfg: PluginConfig): string {
+  const cp = contractProvider(cfg);
+  if (cp) return cp.label(contractState(cfg, cp));
   switch (activeProvider(cfg)) {
     case "hausmuell":
       return hausmuellLocationLabel(cfg.hausmuell);
@@ -459,6 +489,31 @@ export function locationLabel(cfg: PluginConfig): string {
       return loc.api ? cascadeLabel(loc) : `${loc.street_name ?? ""} ${loc.hnr_name ?? ""}`.trim();
     }
   }
+}
+
+/** Generic path for contract providers: fetch through the provider, persist updated state, shared tail. */
+async function fetchContractProviderData(config: PluginConfig, p: Provider): Promise<WasteData> {
+  const state = contractState(config, p);
+  if (!p.isComplete(state)) {
+    throw new Error(`${p.info.title}: nothing configured yet. Please complete the Location tab.`);
+  }
+  log.info(`Fetching data via provider "${p.info.id}": ${p.label(state)}`);
+  let res;
+  try {
+    res = await p.fetch(state, { now: new Date(), log });
+  } catch (err) {
+    // NO_DATES is not an error for the core (status no_future_dates, regular interval).
+    if (isProviderError(err) && err.code === "NO_DATES") throw new NoCollectionDatesError(err.message);
+    throw err;
+  }
+  if (res.state) {
+    const updated = p.sanitize(res.state);
+    if (JSON.stringify(updated) !== JSON.stringify(state)) {
+      const fresh = loadConfig();
+      saveConfig({ ...fresh, providers: { ...(fresh.providers ?? {}), [p.info.id]: updated } });
+    }
+  }
+  return finalizeAndCache(config, res.ics, p.label(state));
 }
 
 async function fetchOffiziumData(config: PluginConfig): Promise<WasteData> {
@@ -757,11 +812,18 @@ export function getStatus(): ApiStatus {
   const sm = getServiceMapSourceInfo();
   const provider = activeProvider(cfg);
   const key = configuredServiceKey(cfg);
+  const cp = contractProvider(cfg);
   let has_region: boolean;
   let region_title: string;
   let has_street: boolean;
   let location: string;
-  if (provider === "hausmuell") {
+  if (cp) {
+    const st = contractState(cfg, cp);
+    has_region = true;
+    region_title = typeof st.title === "string" && st.title ? st.title : cp.info.title;
+    has_street = cp.isComplete(st);
+    location = cp.label(st);
+  } else if (provider === "hausmuell") {
     const hm = cfg.hausmuell ?? {};
     has_region = isValidSubdomain(hm.subdomain);
     region_title = has_region ? providerTitle(hm.subdomain) : "";
@@ -797,7 +859,7 @@ export function getStatus(): ApiStatus {
     cookie_status: "not_needed",
     cookie_created: "",
     cookie_expires: "",
-    client_id: `(${PROVIDER_LABEL[provider]} - no registration)`,
+    client_id: `(${PROVIDER_LABEL[provider] ?? cp?.info.title ?? provider} - no registration)`,
     last_fetch: cached.timestamp ?? "",
     next_fetch_due: cached.next_fetch_due ?? "",
     location,
@@ -808,7 +870,7 @@ export function getStatus(): ApiStatus {
     termine_count: Object.keys(cached.termine ?? {}).length,
     cached_data: cachedData,
     /** Single upstream; value is for display. Schedules are fetched as an ICS calendar in the background. */
-    api_mode: PROVIDER_LABEL[provider],
+    api_mode: PROVIDER_LABEL[provider] ?? cp?.info.title ?? provider,
     mqtt: mqttStatus,
     install_cron: readMergedCronInstallProbe(),
     service_map: { source: sm.source, count: sm.count },
