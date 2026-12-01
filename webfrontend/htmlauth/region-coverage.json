@@ -1675,6 +1675,335 @@
      ]
     }
    ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "zew2",
+   "title": "Städteregion Aachen und Kreis Düren (ZEW / AWA)",
+   "areas": [
+    {
+     "ags": "05334"
+    },
+    {
+     "ags": "05358"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "bav",
+   "title": "Bergischer Abfallwirtschaftsverband (BAV)",
+   "areas": [
+    {
+     "ags": "05374",
+     "part": [
+      "Engelskirchen",
+      "Hückeswagen",
+      "Lindlar",
+      "Morsbach",
+      "Nümbrecht",
+      "Radevormwald",
+      "Reichshof"
+     ]
+    },
+    {
+     "ags": "05378",
+     "part": [
+      "Burscheid",
+      "Kürten",
+      "Leichlingen",
+      "Odenthal",
+      "Overath",
+      "Wermelskirchen"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "coe",
+   "title": "Kreis Coesfeld",
+   "areas": [
+    {
+     "ags": "05558"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "wml2",
+   "title": "Westmünsterland (EGW)",
+   "areas": [
+    {
+     "ags": "05554"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "krwaf",
+   "title": "Kreise Warendorf und Gütersloh (AWG / GEG)",
+   "areas": [
+    {
+     "ags": "05570"
+    },
+    {
+     "ags": "05754"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "krhs",
+   "title": "Kreis Heinsberg",
+   "areas": [
+    {
+     "ags": "05370"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "pi",
+   "title": "Kreis Pinneberg",
+   "areas": [
+    {
+     "ags": "01056"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "unna",
+   "title": "Kreis Unna (GWA)",
+   "areas": [
+    {
+     "ags": "05978"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "viersen",
+   "title": "Kreis Viersen",
+   "areas": [
+    {
+     "ags": "05166"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "awvlippe",
+   "title": "Abfallwirtschaftsverband Lippe",
+   "areas": [
+    {
+     "ags": "05766"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "aachen",
+   "title": "Stadt Aachen",
+   "areas": [
+    {
+     "ags": "05334",
+     "part": [
+      "Aachen"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "aw-bgl2",
+   "title": "Bergisch Gladbach",
+   "areas": [
+    {
+     "ags": "05378",
+     "part": [
+      "Bergisch Gladbach"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "din",
+   "title": "Dinslaken",
+   "areas": [
+    {
+     "ags": "05170",
+     "part": [
+      "Dinslaken"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "dorsten",
+   "title": "Stadt Dorsten",
+   "areas": [
+    {
+     "ags": "05562",
+     "part": [
+      "Dorsten"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "hlv",
+   "title": "Halver",
+   "areas": [
+    {
+     "ags": "05962",
+     "part": [
+      "Halver"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "kronberg",
+   "title": "Kronberg im Taunus",
+   "areas": [
+    {
+     "ags": "06434",
+     "part": [
+      "Kronberg im Taunus"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "nds",
+   "title": "Stadt Norderstedt",
+   "areas": [
+    {
+     "ags": "01060",
+     "part": [
+      "Norderstedt"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "stl",
+   "title": "Lüdenscheid (STL)",
+   "areas": [
+    {
+     "ags": "05962",
+     "part": [
+      "Lüdenscheid"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "cux",
+   "title": "Stadt Cuxhaven",
+   "areas": [
+    {
+     "ags": "03352",
+     "part": [
+      "Cuxhaven"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "kranenburg",
+   "title": "Gemeinde Kranenburg",
+   "areas": [
+    {
+     "ags": "05154",
+     "part": [
+      "Kranenburg"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "portawestfalica",
+   "title": "Stadt Porta Westfalica",
+   "areas": [
+    {
+     "ags": "05770",
+     "part": [
+      "Porta Westfalica"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "nuernberg",
+   "title": "Stadt Nürnberg",
+   "areas": [
+    {
+     "ags": "09564"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "cottbus",
+   "title": "Stadt Cottbus",
+   "areas": [
+    {
+     "ags": "12052"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "muelheim",
+   "title": "Mülheim an der Ruhr (MHEG)",
+   "areas": [
+    {
+     "ags": "05117"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "solingen",
+   "title": "Stadt Solingen",
+   "areas": [
+    {
+     "ags": "05122"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "oberhausen",
+   "title": "Oberhausen (WBO)",
+   "areas": [
+    {
+     "ags": "05119"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "frankenthal",
+   "title": "Stadt Frankenthal (Pfalz)",
+   "areas": [
+    {
+     "ags": "07311"
+    }
+   ]
   }
  ]
 }

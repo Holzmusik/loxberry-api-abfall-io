@@ -101,6 +101,13 @@ const TRIMMERS: Record<string, (state: Record<string, unknown>, body: string) =>
     });
   },
 };
+/** Long street lists: keep the chosen street and the first five (enough for the recorded walk). */
+TRIMMERS.abfallnavi = (state, body) => {
+  const street = (state.street as { id?: string } | undefined)?.id;
+  const list = JSON.parse(body);
+  if (!Array.isArray(list)) return body;
+  return JSON.stringify(list.filter((e: { id?: unknown }, i: number) => i < 5 || String(e.id) === street));
+};
 const trim = TRIMMERS[providerId];
 if (trim) {
   for (const r of routes) {

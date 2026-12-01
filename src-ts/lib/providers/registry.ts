@@ -1,4 +1,5 @@
 import { abfallioProvider } from "./abfallio.js";
+import { abfallnaviProvider } from "./abfallnavi.js";
 import { awidoProvider } from "./awido.js";
 import { hausmuellProvider } from "./hausmuell.js";
 import { icsProvider } from "./ics.js";
@@ -12,7 +13,7 @@ import { PROVIDER_API_VERSION, ProviderError } from "./types.js";
  * All data sources known to the plugin. The core looks providers up here and never imports one
  * directly. A new provider = one file in this folder + one line in PROVIDERS.
  */
-const PROVIDERS: Provider[] = [abfallioProvider, hausmuellProvider, muellabfuhrProvider, awidoProvider, offiziumProvider, jumomindProvider, icsProvider];
+const PROVIDERS: Provider[] = [abfallioProvider, hausmuellProvider, muellabfuhrProvider, awidoProvider, offiziumProvider, jumomindProvider, abfallnaviProvider, icsProvider];
 
 const ID_RE = /^[a-z][a-z0-9_-]{1,31}$/;
 
