@@ -16,7 +16,8 @@
 > **Independent fork.** Originally based on [spid3r/loxberry-api-abfall-io](https://github.com/spid3r/loxberry-api-abfall-io)
 > by Thorsten Wolf - thanks for the groundwork (build and release tooling, tests, MQTT/Loxone output, status page).
 > This fork goes its own way: nine data sources behind one provider contract, a clickable region map with place search,
-> a generic calendar-link source and an early warning when the known dates run out. It is maintained separately -
+> a generic calendar-link source and an early warning when the known dates run out. It is maintained separately by
+> S.Ludwig ([@Holzmusik](https://github.com/Holzmusik)) -
 > please report problems and questions in the [issues of this fork](https://github.com/Holzmusik/loxberry-api-abfall-io/issues),
 > not upstream. Releases: [Holzmusik/loxberry-api-abfall-io/releases](https://github.com/Holzmusik/loxberry-api-abfall-io/releases);
 > the plugin's auto-update follows `release.cfg` on branch `fork`.

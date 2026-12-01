@@ -66,7 +66,7 @@ Im Tab **Standort** zeigt eine **Deutschlandkarte** alle abgedeckten Kreise: Kre
 
 **Abrufintervall:** Mindestens **6 Stunden** zwischen Abrufen ist voreingestellt und nach oben verlängerbar; zusätzlich wirkt eine **Zufallsverschiebung** der Ausführungsminute, um gleichzeitige Lastspitzen zu reduzieren.
 
-**Herkunft:** Eigenständige Weiterentwicklung, ursprünglich basierend auf **[[https://github.com/spid3r/loxberry-api-abfall-io|spid3r/loxberry-api-abfall-io]]** von Thorsten Wolf. Fragen und Fehler bitte beim Fork melden (siehe unten), nicht beim ursprünglichen Projekt.
+**Herkunft:** Eigenständige Weiterentwicklung von S.Ludwig ([[https://github.com/Holzmusik|Holzmusik]]), ursprünglich basierend auf **[[https://github.com/spid3r/loxberry-api-abfall-io|spid3r/loxberry-api-abfall-io]]** von Thorsten Wolf. Fragen und Fehler bitte beim Fork melden (siehe unten), nicht beim ursprünglichen Projekt.
 
 **Disclaimer:** Das Projekt ist **öffentlich/community‑geführt**, **nicht** offiziell durch die Betreiber der genutzten Dienste (api.abfall.io, hausmuell.info, Müllabfuhr Deutschland, AWIDO, Abfuhr‑Wecker, Jumomind, AbfallNavi, Lobbe) oder durch die Entsorger. Die öffentlichen Dienste können ihr Angebot ändern; die Nutzung durch dieses Plugin kann dadurch eingeschränkt werden oder ausfallen. Volltext: **[[https://github.com/Holzmusik/loxberry-api-abfall-io/blob/fork/DISCLAIMER.md|DISCLAIMER auf GitHub]]**.
 
