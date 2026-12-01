@@ -348,14 +348,14 @@ Each provider is checked against recorded upstream answers (`test-ts/providers/`
 ```mermaid
 flowchart TB
   subgraph Admin["Admin UI (PHP)"]
-    UI["index.php: map + generic address steps"]
-    AJAX["ajax.php → abfall_api.cjs (Node CLI)"]
+    UI["index.php: map + address steps"]
+    AJAX["ajax.php → abfall_api.cjs"]
   end
-  MAP["region-map.json · region-places.json · region-coverage.json"]
-  REG["Provider registry: 9 providers behind one contract"]
+  MAP["Map data: region-*.json"]
+  REG["Provider registry (9 providers)"]
   CFG["$LBHOMEDIR/config/plugins/abfallio/abfall.json"]
   CRON["Cron hourly → fetch.cjs (Node)"]
-  API["Upstream: api.abfall.io · hausmuell.info · Müllabfuhr Deutschland · AWIDO · Abfuhr-Wecker · Jumomind · AbfallNavi · Lobbe · own ICS link"]
+  API["Upstream services (see data source table)"]
   CACHE["$LBHOMEDIR/data/plugins/abfallio/abfall_data.json"]
   subgraph Out["Outputs"]
     MQTT["MQTT topics (incl. calendar_*)"]
