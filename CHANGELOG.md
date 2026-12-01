@@ -1,3 +1,37 @@
+# [1.7.0-fork.3](https://github.com/Holzmusik/loxberry-api-abfall-io/releases/tag/v1.7.0-fork.3) (2026-12-01)
+
+* neue Datenquellen: Jumomind / MyMüll (22 Entsorger), AbfallNavi / regio iT (27), Lobbe App, eigener Kalender-Link (ICS/iCal) mit {YEAR} für den Jahreswechsel
+* ein gemeinsamer Ablauf für alle neun Datenquellen im Tab Standort (gespeicherte Adresse mit Ändern / Löschen)
+* Warnung, bevor die bekannten Termine ausgehen: Statuskarte, MQTT calendar_end / calendar_end_lox / calendar_days_left / calendar_expiring, loxone.php Calendar_End / Calendar_DaysLeft / Calendar_Expiring
+* Wochentage folgen der Systemsprache des LoxBerry
+* Karte: rund 155 Entsorger in über 150 Kreisen; markiert nur den Kreis der eingestellten Adresse
+* eigenständiger Fork, Fragen und Fehler in den Issues des Forks
+
+# [1.7.0-fork.2](https://github.com/Holzmusik/loxberry-api-abfall-io/releases/tag/v1.7.0-fork.2) (2026-11-30)
+
+* sieben abfall.io-Regionen mit neuem Schlüssel wieder verfügbar (Rhein-Neckar, ALBA Berlin, Kitzingen, Ostallgäu, Sigmaringen, Traunstein, Rottweil)
+* nicht mehr funktionierende abfall.io-Schlüssel werden ausgeblendet, auch nach einer Online-Aktualisierung
+
+# [1.7.0-fork.1](https://github.com/Holzmusik/loxberry-api-abfall-io/releases/tag/v1.7.0-fork.1) (2026-11-30)
+
+* Region auf der Karte wählen: Kreis anklicken oder Ort suchen, Entsorger übernehmen
+
+# [1.6.0-fork.6](https://github.com/Holzmusik/loxberry-api-abfall-io/releases/tag/v1.6.0-fork.6) (2026-11-30)
+
+* Plugin-Symbol im Browser-Tab (favicon.ico)
+
+# [1.6.0-fork.4](https://github.com/Holzmusik/loxberry-api-abfall-io/releases/tag/v1.6.0-fork.4) (2026-11-27)
+
+* Tage werden stündlich neu berechnet und stimmen direkt nach Mitternacht; neue Loxone-Werte und MQTT-Topics
+
+# [1.6.0-fork.3](https://github.com/Holzmusik/loxberry-api-abfall-io/releases/tag/v1.6.0-fork.3) (2026-11-26)
+
+* abfall.io repariert (Gemeinde-/Bezirksschritte, abfall.io v3)
+
+# [1.6.0-fork.2](https://github.com/Holzmusik/loxberry-api-abfall-io/releases/tag/v1.6.0-fork.2) (2026-11-26)
+
+* vier zusätzliche Datenquellen: hausmuell.info, Müllabfuhr Deutschland, AWIDO, Abfuhr-Wecker
+
 # [1.5.0](https://github.com/spid3r/loxberry-api-abfall-io/compare/v1.4.2...v1.5.0) (2026-05-26)
 
 

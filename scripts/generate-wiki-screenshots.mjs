@@ -73,6 +73,11 @@ async function sanitizeUi(page) {
       const label = strong ? `${strong.textContent ?? ""} ` : "";
       el.textContent = `${label}Beispielort, Beispielstraße 12`;
     });
+
+    // The map outlines the district of the saved address ("aktuell eingestellt"): would reveal the home region.
+    document.querySelectorAll("#abfallio-map-stage path.cur").forEach((el) => el.classList.remove("cur"));
+    const tip = document.getElementById("abfallio-map-tip");
+    if (tip) tip.style.display = "none";
   });
 }
 
@@ -101,6 +106,11 @@ async function captureTab(page, route, tabId, targetFile) {
   await page.goto(url.toString(), { waitUntil: "domcontentloaded" });
   await page.waitForLoadState("networkidle").catch(() => {});
   await page.waitForTimeout(450);
+  // Location tab: the map (region-map.json) and the place index for the outline load after networkidle.
+  if (tabId === "#tab-location") {
+    await page.waitForFunction(() => document.querySelectorAll("#abfallio-map-stage path.k").length > 300, null, { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(2500);
+  }
   await sanitizeUi(page);
   await activateTab(page, tabId);
   await page.waitForTimeout(120);

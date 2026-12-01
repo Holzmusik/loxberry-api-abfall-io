@@ -7,9 +7,9 @@ const __dirname = path.dirname(__filename);
 const root = path.resolve(__dirname, "..");
 
 export const REQUIRED_HEADINGS = [
-  "====== Abfall IO / Abfallabholung (api.abfall.io) ======",
+  "====== Abfall IO / Abfallabholung ======",
   "===== Überblick =====",
-  "===== Unterstützte Regionen (aus Service-Map) =====",
+  "===== Unterstützte Entsorger =====",
   "===== Screenshots (deutsche Oberfläche) =====",
   "===== Integration über MQTT =====",
   "===== Integration über HTTP (ohne MQTT) =====",

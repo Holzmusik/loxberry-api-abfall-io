@@ -15,8 +15,8 @@ describe("wiki automation", () => {
     });
 
     const text = fs.readFileSync(generatedPath, "utf-8");
-    expect(text).to.contain("====== Abfall IO / Abfallabholung (api.abfall.io) ======");
-    expect(text).to.contain("===== Unterstützte Regionen (aus Service-Map) =====");
+    expect(text).to.contain("====== Abfall IO / Abfallabholung ======");
+    expect(text).to.contain("===== Unterstützte Entsorger =====");
     expect(text).to.contain("Service-ID");
     expect(text).to.not.match(/\{\{[A-Z0-9_]+\}\}/);
   });
