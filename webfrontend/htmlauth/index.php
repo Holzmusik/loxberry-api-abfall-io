@@ -1499,8 +1499,21 @@ function abfallioGenericRender(id, step) {
             });
         };
         filter.addEventListener('input', draw);
+        // Place searched on the map that the provider could not pick on its own (several entries match, e.g. a town
+        // split into "Borchen-Alfen", "Borchen-Etteln" …): pre-filter the place list with it, once.
+        var cur = abfallioGeneric.cur;
+        var ph = cur && cur.id === id && cur.hint && cur.hint.place;
+        if (ph && !cur.placeUsed && /^(city|place|ort|ortsteil|kommune|bezirk|area|loc\d)$/.test(step.level)) {
+            [ph.municipality, ph.name].filter(Boolean).some(function(c) {
+                var q = hmFold(c);
+                if (!(step.options || []).some(function(o) { return hmFold(o.name).indexOf(q) !== -1; })) return false;
+                filter.value = c;
+                cur.placeUsed = true;
+                return true;
+            });
+        }
         group.appendChild(lab);
-        if (step.searchable || (step.options || []).length > 12) group.appendChild(filter);
+        if (step.searchable || filter.value || (step.options || []).length > 12) group.appendChild(filter);
         group.appendChild(list);
         box.appendChild(group);
         draw();
