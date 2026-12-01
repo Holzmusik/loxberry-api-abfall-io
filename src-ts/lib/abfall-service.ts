@@ -512,8 +512,19 @@ async function fetchHausmuellData(config: PluginConfig): Promise<WasteData> {
 }
 
 async function fetchAbfallioData(config: PluginConfig): Promise<WasteData> {
-  const loc = config.location ?? {};
-  const key = configuredServiceKey(config);
+  const { ics, label } = await fetchAbfallioIcs(configuredServiceKey(config), config.location ?? {});
+  return finalizeAndCache(config, ics, label);
+}
+
+/**
+ * Download the abfall.io calendar for a service key and a saved address: stepped/v3 selection
+ * (since 1.6) or the original street-first one. Returns the ICS text and the location label.
+ */
+export async function fetchAbfallioIcs(
+  key: string,
+  loc: LocationConfig,
+  now = new Date(),
+): Promise<{ ics: string; label: string }> {
   if (!key) {
     throw new Error(
       "No service key configured. In the admin UI, open Settings, choose your waste region (or enter the 32-character key), save, then set your address on the Location tab.",
@@ -524,8 +535,8 @@ async function fetchAbfallioData(config: PluginConfig): Promise<WasteData> {
       throw new Error("No address configured. Please select your address on the Location tab.");
     }
     log.info(`Fetching abfall.io (${loc.api} API): ${cascadeLabel(loc)}`);
-    const ics = loc.api === "v3" ? await v3FetchIcs(key, loc.house_id ?? "") : await legacyFetchIcs(key, loc);
-    return finalizeAndCache(config, ics, cascadeLabel(loc));
+    const ics = loc.api === "v3" ? await v3FetchIcs(key, loc.house_id ?? "", now) : await legacyFetchIcs(key, loc, now);
+    return { ics, label: cascadeLabel(loc) };
   }
   let fIdKommune = loc.f_id_kommune ?? "";
   const fIdStrasse = loc.f_id_strasse ?? "";
@@ -542,7 +553,6 @@ async function fetchAbfallioData(config: PluginConfig): Promise<WasteData> {
   }
 
   const { hiddenFields } = await initSession(key);
-  const now = new Date();
   const oneYear = new Date(now.getTime() + 365 * 24 * 3600 * 1000);
   const dateKey = (d: Date): string =>
     `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
@@ -573,7 +583,7 @@ async function fetchAbfallioData(config: PluginConfig): Promise<WasteData> {
 
   const streetName = loc.street_name ?? `Street ${fIdStrasse}`;
   const hnrName = loc.hnr_name ?? "";
-  return finalizeAndCache(config, text, `${streetName} ${hnrName}`.trim());
+  return { ics: text, label: `${streetName} ${hnrName}`.trim() };
 }
 
 /** Shared tail for every upstream: collect dates, apply filter, write cache, publish MQTT. */

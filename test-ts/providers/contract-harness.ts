@@ -6,6 +6,8 @@ import { isProviderError } from "../../src-ts/lib/providers/types.js";
 export interface FixtureRoute {
   match: RegExp;
   method?: string;
+  /** Exact request body (POST to one endpoint with different queries, e.g. GraphQL). */
+  requestBody?: string;
   status?: number;
   contentType?: string;
   body: string | object;
@@ -29,6 +31,14 @@ export interface ContractFixture {
 
 const silentLog = { info() {}, warn() {}, error() {} };
 
+/** Request body as text (string, URLSearchParams); other kinds are not used by the providers. */
+export function requestBodyText(body: unknown): string {
+  if (body == null) return "";
+  if (typeof body === "string") return body;
+  if (body instanceof URLSearchParams) return body.toString();
+  return String(body);
+}
+
 /** Replace global fetch by the recorded routes; unknown URLs fail the test (no live network). */
 export function withFixtures<T>(routes: FixtureRoute[], run: (calls: string[]) => Promise<T>): Promise<T> {
   const real = globalThis.fetch;
@@ -36,9 +46,15 @@ export function withFixtures<T>(routes: FixtureRoute[], run: (calls: string[]) =
   globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     const method = (init?.method ?? "GET").toUpperCase();
+    const body = requestBodyText(init?.body);
     calls.push(`${method} ${url}`);
-    const r = routes.find((x) => x.match.test(url) && (!x.method || x.method.toUpperCase() === method));
-    if (!r) throw new Error(`contract fixture: no recorded response for ${method} ${url}`);
+    const r = routes.find(
+      (x) =>
+        x.match.test(url) &&
+        (!x.method || x.method.toUpperCase() === method) &&
+        (x.requestBody === undefined || x.requestBody === body),
+    );
+    if (!r) throw new Error(`contract fixture: no recorded response for ${method} ${url} ${body.slice(0, 120)}`);
     const text = typeof r.body === "string" ? r.body : JSON.stringify(r.body);
     return new Response(text, {
       status: r.status ?? 200,

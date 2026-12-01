@@ -5,7 +5,8 @@ Dieses Dokument beschreibt die Schnittstelle zwischen dem Plugin-Kern und einem 
 Die Typen stehen in [`src-ts/lib/providers/types.ts`](../src-ts/lib/providers/types.ts), die Prüfung in
 [`test-ts/providers/contract-harness.ts`](../test-ts/providers/contract-harness.ts).
 
-Stand: Vertragsversion `PROVIDER_API_VERSION = 1` (Phase 0: Vertrag und Tests, noch kein Provider umgestellt).
+Stand: Vertragsversion `PROVIDER_API_VERSION = 1`. Phase 1 abgeschlossen: alle fünf bestehenden Provider haben einen Adapter
+in `src-ts/lib/providers/` und bestehen den Contract-Test. Kern und Oberfläche nutzen die Adapter noch nicht.
 
 ## Aufgabenteilung
 
@@ -109,10 +110,24 @@ bestehenden Provider noch über ihre eigenen Oberflächenteile).
 - `fetch()` liefert ICS mit Terminen und lehnt einen unvollständigen Zustand mit `ProviderError` ab,
 - keine Anfrage ohne aufgezeichnete Antwort (Unit-Tests laufen ohne Netz).
 
+Zusätzlich prüft `test-ts/providers/legacy-bridge.spec.ts` für die fünf alten Provider, dass eine über die
+Brücke geschriebene Config vom heutigen Kern (`isLocationComplete`, `locationLabel`) gelesen wird.
+
+## Testdaten aufnehmen
+
+```
+npx tsx scripts/record-contract-fixture.mts <provider> <name> "<Titel>" [--operator KEY] [--place NAME|GEMEINDE] AUSWAHL...
+```
+
+`AUSWAHL` ist `#<index>` oder ein exakter Eintragsname, eine pro Liste. Das Skript geht die Auswahl einmal live durch
+(nur wenige Abrufe), zeichnet alle Antworten samt Anfrage-Inhalt auf und schreibt
+`test-ts/providers/fixtures/<provider>.<name>.json`. Sehr große Antworten werden auf das Nötige gekürzt
+(siehe `TRIMMERS`). Eine weitere Testdatei kann die Antworten einer anderen mit `routesFrom` mitbenutzen.
+
 ## Phasen
 
-0. Vertrag, Registry, Contract-Test (dieser Stand).
-1. Dünne Adapter um die fünf bestehenden Provider, ohne deren Innenleben umzuschreiben.
+0. Vertrag, Registry, Contract-Test (erledigt).
+1. Dünne Adapter um die fünf bestehenden Provider, ohne deren Innenleben umzuschreiben (erledigt).
 2. Generischer ICS-Provider auf einem **zusätzlichen** generischen Oberflächenpfad.
 3. Jumomind (inkl. MyMüll) auf demselben Pfad.
 4. Die fünf alten Oberflächenteile nach und nach auf den generischen Pfad umziehen.

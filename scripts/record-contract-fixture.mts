@@ -12,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getProvider } from "../src-ts/lib/providers/registry.js";
 import type { LocationHint, PickInput, Step } from "../src-ts/lib/providers/types.js";
+import { requestBodyText } from "../test-ts/providers/contract-harness.js";
 
 const args = process.argv.slice(2);
 const [providerId, name, title] = args;
@@ -29,16 +30,17 @@ for (let i = 3; i < args.length; i++) {
   } else choices.push(args[i]);
 }
 
-interface Route { url: string; method: string; status: number; contentType: string; body: string }
+interface Route { url: string; method: string; requestBody?: string; status: number; contentType: string; body: string }
 const routes: Route[] = [];
 const realFetch = globalThis.fetch;
 globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
   const method = (init?.method ?? "GET").toUpperCase();
+  const requestBody = method === "GET" ? undefined : requestBodyText(init?.body);
   const res = await realFetch(input, init);
   const body = await res.clone().text();
-  if (!routes.some((r) => r.url === url && r.method === method)) {
-    routes.push({ url, method, status: res.status, contentType: res.headers.get("content-type") ?? "", body });
+  if (!routes.some((r) => r.url === url && r.method === method && r.requestBody === requestBody)) {
+    routes.push({ url, method, ...(requestBody !== undefined ? { requestBody } : {}), status: res.status, contentType: res.headers.get("content-type") ?? "", body });
   }
   return res;
 }) as typeof fetch;

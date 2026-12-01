@@ -11,6 +11,7 @@ import type { ContractFixture, FixtureRoute } from "../contract-harness.js";
 interface StoredRoute {
   url: string;
   method?: string;
+  requestBody?: string;
   status?: number;
   contentType?: string;
   body: string;
@@ -36,6 +37,7 @@ for (const f of fs.readdirSync(__dirname).filter((n) => n.endsWith(".json")).sor
   const routes: FixtureRoute[] = stored.map((r) => ({
     match: new RegExp(`^${escape(r.url)}$`),
     method: r.method,
+    requestBody: r.requestBody,
     status: r.status,
     contentType: r.contentType,
     body: r.body,
