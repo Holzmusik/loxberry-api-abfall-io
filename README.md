@@ -348,51 +348,58 @@ Each provider is checked against recorded upstream answers (`test-ts/providers/`
 ```mermaid
 flowchart TB
   subgraph Admin["Admin UI (PHP)"]
-    UI[htmlauth index + ajax]
+    UI["index.php: map + generic address steps"]
+    AJAX["ajax.php → abfall_api.cjs (Node CLI)"]
   end
+  MAP["region-map.json · region-places.json · region-coverage.json"]
+  REG["Provider registry: 9 providers behind one contract"]
   CFG["$LBHOMEDIR/config/plugins/abfallio/abfall.json"]
-  CRON["Cron → fetch.cjs (Node)"]
-  API["Upstream (by provider): api.abfall.io · hausmuell.info · Müllabfuhr Deutschland · AWIDO · Abfuhr-Wecker → ICS"]
+  CRON["Cron hourly → fetch.cjs (Node)"]
+  API["Upstream: api.abfall.io · hausmuell.info · Müllabfuhr Deutschland · AWIDO · Abfuhr-Wecker · Jumomind · AbfallNavi · Lobbe · own ICS link"]
   CACHE["$LBHOMEDIR/data/plugins/abfallio/abfall_data.json"]
   subgraph Out["Outputs"]
-    MQTT[MQTT topics]
-    LOX[loxone.php flat text]
+    MQTT["MQTT topics (incl. calendar_*)"]
+    LOX["loxone.php flat text (incl. Calendar_*)"]
     PUB["index.php JSON / help"]
   end
-  UI --> CFG
+  MAP --> UI
+  UI --> AJAX
+  AJAX -- "provider_step (address lists, live)" --> REG
+  AJAX -- "provider_save" --> CFG
   CRON --> CFG
-  CRON --> API
-  API --> CACHE
+  CRON -- "fetch when interval is due" --> REG
+  REG --> API
+  REG --> CACHE
+  CRON -- "else: recompute days from cache" --> CACHE
   CACHE --> MQTT
   CACHE --> LOX
   CACHE --> PUB
 ```
 
-### Development & release (overview)
+### Development & release (fork)
 
 ```mermaid
 flowchart LR
   subgraph Local["Local"]
-    E[Edit TS / PHP]
-    T["npm test / typecheck"]
-    Z["npm run release:zip"]
+    E["Edit TS / PHP on a feature branch"]
+    T["npm test · npm run verify"]
+    Z["test ZIP (temporary version, not committed)"]
   end
-  subgraph GitHub["GitHub"]
-    PR[PR / push]
-    CI[CI workflow]
+  subgraph Test["Real LoxBerry"]
+    I["install test ZIP, check by hand"]
   end
-  subgraph Branches["Branches"]
-    M[main]
-    B[beta]
+  subgraph GitHub["GitHub (Holzmusik fork)"]
+    F["branch fork (fast-forward)"]
+    R["gh release: pre-release + ZIP"]
+    C["release.cfg on fork → new version"]
   end
-  E --> T --> Z --> PR --> CI
-  CI --> M
-  CI --> B
-  M --> SR["semantic-release → stable + CHANGELOG"]
-  B --> BR["semantic-release → pre-release ZIP"]
+  U["LoxBerry auto-update"]
+  E --> T --> Z --> I
+  I -- "ok" --> F --> R --> C --> U
+  I -- "fix" --> E
 ```
 
-**Details:** [docs/DEVELOPER.md](./docs/DEVELOPER.md) (live `loxberry-client` deploy, destructive E2E env vars, Actions secrets, semantic-release, wiki screenshots).
+**Details:** [docs/DEVELOPER.md](./docs/DEVELOPER.md) (live `loxberry-client` deploy, destructive E2E env vars, wiki screenshots). The semantic-release workflows of the original project only run on `main` / `beta`, which the fork does not use.
 
 ## Building & development
 
