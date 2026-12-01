@@ -474,6 +474,10 @@ if (!$use_loxberry_frame) {
                 <div class="label"><?= htmlspecialchars(AbfallioI18N::t('STATUS', 'LABEL_NEXT_FETCH')) ?></div>
                 <div class="value" id="status-next">-</div>
             </div>
+            <div class="status-card" id="sc-calendar">
+                <div class="label"><?= htmlspecialchars(AbfallioI18N::t('STATUS', 'LABEL_CALENDAR_END')) ?></div>
+                <div class="value" id="status-calendar">-</div>
+            </div>
             <div class="status-card" id="sc-count">
                 <div class="label"><?= htmlspecialchars(AbfallioI18N::t('STATUS', 'LABEL_CATEGORIES')) ?></div>
                 <div class="value" id="status-count">-</div>
@@ -2739,6 +2743,21 @@ function loadStatus() {
         }
         document.getElementById('status-fetch').textContent = data.last_fetch || '-';
         document.getElementById('status-next').textContent = data.next_fetch_due || '-';
+        // Early warning: known dates run out soon (next period not published / ICS link to renew).
+        var calEl = document.getElementById('status-calendar');
+        var calCard = document.getElementById('sc-calendar');
+        var cal = data.calendar;
+        if (!cal) {
+            calEl.textContent = '-';
+            calCard.className = 'status-card';
+        } else if (!cal.end) {
+            calEl.textContent = tt('STATUS', 'CALENDAR_NONE');
+            calCard.className = 'status-card warning';
+        } else {
+            calEl.textContent = tt('STATUS', 'CALENDAR_END_VALUE').replace('%s', cal.end).replace('%d', String(cal.days_left))
+                + (cal.expiring ? '\n' + tt('STATUS', 'CALENDAR_EXPIRING_HINT') : '');
+            calCard.className = cal.expiring ? 'status-card warning' : 'status-card';
+        }
         document.getElementById('status-count').textContent = data.termine_count || '0';
 
         var mqttEl = document.getElementById('status-mqtt');

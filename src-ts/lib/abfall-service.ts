@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { calendarHorizon, isoToDatum } from "./calendar-horizon.js";
 import { log } from "./logger.js";
 import { isNoCollectionDatesError } from "./errors.js";
 import { publishWasteData, safeTopicSegment } from "./mqtt-publisher.js";
@@ -813,7 +814,15 @@ export function getStatus(): ApiStatus {
     service_map: { source: sm.source, count: sm.count },
     service_key_configured: configuredServiceKey(cfg) !== "",
     provider,
+    calendar: statusCalendar(cached),
   };
+}
+
+/** How far the cached dates reach (same values as the MQTT calendar_* topics). */
+function statusCalendar(cached: Partial<WasteData>): ApiStatus["calendar"] {
+  if (!cached.termine && !cached.upcoming) return undefined;
+  const h = calendarHorizon(cachedUpcoming(cached));
+  return { end: isoToDatum(h.end), days_left: h.daysLeft, expiring: h.expiring };
 }
 
 export function getLog(lines = 100): string {

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { calendarHorizon, isoToDatum } from "./calendar-horizon.js";
 import { log } from "./logger.js";
 import type { MqttConfig, MqttPublishStatus, WasteData } from "./types.js";
 
@@ -222,9 +223,21 @@ export function categorySlugs(data: WasteData): string[] {
   return [...new Set(Object.keys(data.termine).map((n) => safeTopicSegment(n)))];
 }
 
+/** Upcoming dates of a data set; caches from before `upcoming` existed only know the next day per category. */
+function upcomingOf(data: WasteData): Record<string, string[]> {
+  if (data.upcoming && typeof data.upcoming === "object") return data.upcoming;
+  const out: Record<string, string[]> = {};
+  for (const [name, e] of Object.entries(data.termine ?? {})) {
+    const p = splitDatum(e.datum);
+    if (p) out[name] = [`${p[0]}-${String(p[1] + 1).padStart(2, "0")}-${String(p[2]).padStart(2, "0")}`];
+  }
+  return out;
+}
+
 export function buildPublishMessages(
   prefix: string,
   data: WasteData,
+  now: Date = new Date(),
 ): { topic: string; payload: string }[] {
   const safePrefix = prefix.replace(/\/+$/g, "");
   const messages: { topic: string; payload: string }[] = [];
@@ -251,6 +264,14 @@ export function buildPublishMessages(
   push("tomorrow", tomorrow.length > 0 ? tomorrow.join(", ") : NONE_PAYLOAD);
   push("tomorrow_any", tomorrow.length > 0 ? "1" : "0");
   push("next_days", entries.length > 0 ? String(Math.min(...entries.map(([, e]) => e.tage))) : "-1");
+
+  // Early warning: how far the known dates reach (next period not published yet / ICS link to renew).
+  const horizon = calendarHorizon(upcomingOf(data), now);
+  const endDatum = isoToDatum(horizon.end);
+  push("calendar_end", endDatum || NONE_PAYLOAD);
+  push("calendar_end_lox", String((endDatum && datumToLoxone(endDatum)) || 0));
+  push("calendar_days_left", String(horizon.daysLeft));
+  push("calendar_expiring", horizon.expiring ? "1" : "0");
 
   for (const [name, entry] of entries) {
     const base = `categories/${safeTopicSegment(name)}`;

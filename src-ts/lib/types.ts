@@ -219,6 +219,14 @@ export interface ApiStatus {
   service_key_configured?: boolean;
   /** Active upstream (`abfallio` default). */
   provider?: ProviderId;
+  /** How far the known dates reach (early warning; same as MQTT calendar_*). Missing without cache. */
+  calendar?: {
+    /** DD.MM.YYYY, "" when no upcoming date is known. */
+    end: string;
+    /** -1 when no upcoming date is known. */
+    days_left: number;
+    expiring: boolean;
+  };
 }
 
 export interface SearchItem {

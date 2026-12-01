@@ -251,10 +251,16 @@ Toggle publish-after-fetch; auto-detect LoxBerry broker or set host/port/user. T
 <prefix>/tomorrow              categories collected tomorrow, comma-separated ("-" = none)
 <prefix>/tomorrow_any          1 / 0
 <prefix>/next_days             smallest days value over all categories (-1 = none)
+<prefix>/calendar_end          last known collection day DD.MM.YYYY ("-" = none)
+<prefix>/calendar_end_lox      same in Loxone time (0 = none)
+<prefix>/calendar_days_left    days until calendar_end (-1 = none)
+<prefix>/calendar_expiring     1 when fewer than 21 days of dates are known, else 0
 <prefix>/categories/<slug>/days|date|weekday|weekday_num|category
 <prefix>/categories/<slug>/date_unix   local midnight of the date, Unix seconds
 <prefix>/categories/<slug>/date_lox    same in Loxone time (seconds since 2009-01-01, local)
 ```
+
+`calendar_*` is an early warning, not an error: in December it often reads 1 until the operator publishes the next year (the plugin then fetches it automatically). With an own calendar link that has no `{YEAR}` placeholder it can mean the link needs renewing.
 
 "-" is used instead of an empty payload because an empty retained message deletes the topic. Topics of categories that disappear (expired, filtered out) are removed from the broker.
 
@@ -264,7 +270,7 @@ Default prefix `abfallio`. Umlauts in category names fold to ASCII (`Grünabfall
 
 Virtual HTTP Input:
 
-- `http://<loxberry-ip>/plugins/abfallio/loxone.php` — all categories
+- `http://<loxberry-ip>/plugins/abfallio/loxone.php` — all categories, plus `Calendar_End`, `Calendar_DaysLeft`, `Calendar_Expiring` (same as the MQTT `calendar_*` topics)
 - `…/loxone.php?cat=<category>` — one category
 - `…/loxone.php?format=list` — category list
 

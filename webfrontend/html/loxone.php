@@ -124,3 +124,29 @@ foreach ($termine as $name => $info) {
     $wdn = isset($info['wochentag_num']) ? (int) $info['wochentag_num'] : 0;
     echo $key . "_WeekdayNum: " . $wdn . "\n";
 }
+
+// --- Early warning: how far the known dates reach (same values as the MQTT calendar_* topics) ---
+$today = date('Y-m-d');
+$calendar_end = '';
+$upcoming = (isset($data['upcoming']) && is_array($data['upcoming'])) ? $data['upcoming'] : [];
+if ($upcoming === []) {
+    // caches from before `upcoming` existed only know the next date per category
+    foreach ($termine as $info) {
+        if (preg_match('/^(\d{2})\.(\d{2})\.(\d{4})$/', (string) ($info['datum'] ?? ''), $m)) {
+            $upcoming['_'][] = "$m[3]-$m[2]-$m[1]";
+        }
+    }
+}
+foreach ($upcoming as $days) {
+    foreach ((array) $days as $d) {
+        if (is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && $d >= $today && $d > $calendar_end) {
+            $calendar_end = $d;
+        }
+    }
+}
+$calendar_days_left = $calendar_end === ''
+    ? -1
+    : (int) round((strtotime($calendar_end . ' 00:00:00 UTC') - strtotime($today . ' 00:00:00 UTC')) / 86400);
+echo "Calendar_End: " . ($calendar_end === '' ? '-' : date('d.m.Y', strtotime($calendar_end))) . "\n";
+echo "Calendar_DaysLeft: " . $calendar_days_left . "\n";
+echo "Calendar_Expiring: " . ($calendar_days_left < 21 ? 1 : 0) . "\n";
