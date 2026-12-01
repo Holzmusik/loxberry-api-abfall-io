@@ -7,7 +7,7 @@ const __dirname = path.dirname(__filename);
 const root = path.resolve(__dirname, "..");
 
 export const REQUIRED_HEADINGS = [
-  "====== Abfall IO / Abfallabholung ======",
+  "====== Abfallabholung (Fork, neun Datenquellen) ======",
   "===== Überblick =====",
   "===== Unterstützte Entsorger =====",
   "===== Screenshots (deutsche Oberfläche) =====",
