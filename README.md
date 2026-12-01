@@ -17,28 +17,34 @@
 [![Playwright](https://img.shields.io/badge/Playwright-e2e-45ba4b?logo=playwright&logoColor=white)](./test-e2e/)
 [![LoxBerry](https://img.shields.io/badge/LoxBerry-3.x-2d2d2d)](https://wiki.loxberry.de/)
 
-> **Fork notice:** this is a fork of [spid3r/loxberry-api-abfall-io](https://github.com/spid3r/loxberry-api-abfall-io)
-> that adds four data sources (hausmuell.info, Müllabfuhr Deutschland, AWIDO, Abfuhr-Wecker). Releases of the fork:
+> **Fork notice:** this fork of [spid3r/loxberry-api-abfall-io](https://github.com/spid3r/loxberry-api-abfall-io)
+> goes its own way: nine data sources behind one provider contract, a clickable region map with place search, a generic
+> calendar-link source and an early warning when the known dates run out. Releases:
 > [Holzmusik/loxberry-api-abfall-io/releases](https://github.com/Holzmusik/loxberry-api-abfall-io/releases); the
-> plugin's auto-update follows `release.cfg` on branch `fork`. Install links further below point to the original project.
+> plugin's auto-update follows `release.cfg` on branch `fork`.
 
 LoxBerry 3 plugin that retrieves waste-collection schedules straight from your waste operator's public calendar
-and exposes them as JSON, flat-text (Loxone) and MQTT topics. Five upstreams are supported:
+and exposes them as JSON, flat-text (Loxone) and MQTT topics. The **Location** tab shows a map of Germany with every
+district a data source covers — click your district (or search your town) and take over the operator.
 
-| Data source | Coverage | Address selection |
+| Data source | Coverage (December 2026) | Address selection |
 |---|---|---|
-| [api.abfall.io](#apiabfallio) (AbfallPlus) | many municipalities across Germany (region list from the Home Assistant community) | region / service key → (Gemeinde) → (Ortsteil) → street → (house number); legacy and v3 API |
+| [api.abfall.io](#apiabfallio) (AbfallPlus) | 41 regions in Germany plus Holding Graz (e.g. Westerwald, Traunstein, Rhein-Neckar, Kitzingen, Ostallgäu, Rottweil, Berlin recyclables) | region → (Gemeinde) → (Ortsteil) → street → (house number); legacy and v3 API |
 | [hausmuell.info](#hausmuellinfo-portals) (ATURIS) | 6 portals: Schmalkalden-Meiningen, Suhl, Eichsfeld, Wartburgkreis, Börde, Wesel | portal → Ort → (Ortsteil) → (Straße) → (Hausnummer) |
 | [Müllabfuhr Deutschland](#müllabfuhr-deutschland) | 7 districts: Hildburghausen, Weimarer Land, Sömmerda, Wittenberg, Burgenlandkreis, Dessau-Roßlau, Saalekreis (list read live) | district → Ort → (Ortsteil) → (Straße) |
-| [AWIDO](#awido) (cubefour) | 49 districts/towns — Bavaria 33 (e.g. Haßberge, Schweinfurt, Coburg, Kronach, Kulmbach, Rosenheim), Hesse 6 (e.g. Fulda, Gießen), Thuringia 3 (Gotha, Saale-Orla, Altenburger Land), Baden-Württemberg 3, Rhineland-Palatinate 3, Lower Saxony 1 | operator → Ort → Straße/Bereich → (Hausnummer) |
+| [AWIDO](#awido) (cubefour) | 49 districts/towns, mostly Bavaria (e.g. Haßberge, Schweinfurt, Coburg, Rosenheim), also Hesse, Thuringia, Baden-Württemberg | operator → Ort → Straße/Bereich → (Hausnummer) |
 | [Abfuhr-Wecker](#abfuhr-wecker-offizium) (offizium) | Landkreis Rhön-Grabfeld | district → Gemeinde → Ortsteil |
+| [Jumomind / MyMüll](#jumomind--mymüll) | 22 operators, e.g. Altötting, Barnim, Celle, Harz, Höxter, Uckermark, Wolfenbüttel; via MyMüll towns in Paderborn, Leer, Friesland, Darmstadt, Flensburg … | operator → place → (street) → (house number) |
+| [AbfallNavi](#abfallnavi-regio-it) (regio iT) | 27 operators, e.g. Nürnberg, Aachen, Solingen, districts Pinneberg, Heinsberg, Viersen, Unna, Lippe, Warendorf, Gütersloh | operator → (place) → street → (house number) |
+| [Lobbe App](#lobbe-app) | Sauerland, Märkischer Kreis, Höxter/Paderborn, Waldeck-Frankenberg | federal state → place → street |
+| [Calendar link (ICS)](#calendar-link-ics) | any operator that offers a calendar subscription | one link (`https` or `webcal`, `{YEAR}` for yearly links) |
 
 Steps in parentheses only appear where the operator needs them. All sources run through the same parser, category
-filter, cache, Loxone and MQTT output.
+filter, cache, Loxone and MQTT output. The map currently colours **156 of 401 districts**.
 
 **Disclaimer (read this):** This project is **not** official and **not** endorsed by the operators of any of these
 services (api.abfall.io / AbfallPlus, hausmuell.info / ATURIS, portal.muellabfuhr-deutschland.de, AWIDO / cubefour,
-Abfuhr-Wecker / offizium) or by the waste operators, and **there is no support obligation** from them or from the
+Abfuhr-Wecker / offizium, Jumomind / MyMüll, AbfallNavi / regio iT, Lobbe App) or by the waste operators, and **there is no support obligation** from them or from the
 maintainers. It is a **community best-effort** tool using **publicly accessible** interfaces, with a **minimum
 6-hour** interval between scheduled fetches to avoid placing unnecessary load on upstream servers. The services may
 **change or stop at any time**; your operator's own information always prevails. Full text:
@@ -49,7 +55,7 @@ maintainers. It is a **community best-effort** tool using **publicly accessible*
 - [Features](#features)
 - [Screenshots (admin UI)](#screenshots-admin-ui)
 - [Data sources](#data-sources)
-  - [api.abfall.io](#apiabfallio) · [hausmuell.info](#hausmuellinfo-portals) · [Müllabfuhr Deutschland](#müllabfuhr-deutschland) · [AWIDO](#awido) · [Abfuhr-Wecker](#abfuhr-wecker-offizium)
+  - [api.abfall.io](#apiabfallio) · [hausmuell.info](#hausmuellinfo-portals) · [Müllabfuhr Deutschland](#müllabfuhr-deutschland) · [AWIDO](#awido) · [Abfuhr-Wecker](#abfuhr-wecker-offizium) · [Jumomind / MyMüll](#jumomind--mymüll) · [AbfallNavi](#abfallnavi-regio-it) · [Lobbe App](#lobbe-app) · [Calendar link (ICS)](#calendar-link-ics)
 - [Which data source do I need?](#which-data-source-do-i-need)
 - [Public help page](#public-help-page-and-languages)
 - [Installation](#installation)
@@ -64,12 +70,18 @@ maintainers. It is a **community best-effort** tool using **publicly accessible*
 ## Features
 
 - **Admin UI in German and English** — language from **Language** dropdown, `?lang=de` / `?lang=en`, cookie, plugin config, LoxBerry system language, `Accept-Language`; default **German**. **Status** tab includes a short “how to use” block. Page is **embedded in the LoxBerry shell** like other plugins.
-- **Five data sources** (see table above), chosen on the **Location** tab; address selection is a click-through list
-  with a filter field for every step. Existing configurations stay on api.abfall.io.
+- **Nine data sources** (see table above) behind one [provider contract](./docs/provider-contract.md); every source is
+  operated the same way on the **Location** tab: click-through lists with a filter field for every step.
+- **Region map** with all districts (official BKG boundaries): green = covered, light green = only some municipalities,
+  orange outline = your saved address. **Place search** for districts, towns and villages (~48,000 names); a searched
+  town is preselected in the address steps after **take over**.
+- **Early warning** when the known dates run out (`calendar_end`, `calendar_days_left`, `calendar_expiring` via MQTT and
+  `loxone.php`, card *Termine bekannt bis* on the Status tab) — e.g. the operator has not published the next year yet.
 - **Next year included:** every source also fetches the following year's dates once the operator has published them,
   so there is no gap at the turn of the year.
 - **Robust names:** prefixes like "verschobene Abholung:" are folded into the base category, mixed UTF-8/Latin-1
-  feeds are repaired, and switching operator clears the (operator-specific) category filter.
+  feeds are repaired, and switching operator clears the (operator-specific) category filter. Weekday names follow the
+  plugin language, else the LoxBerry system language.
 - **Cron** (hourly at minute 17): `fetch.cjs` respects a **minimum interval** (default **6 h**, up to 168 h) plus **fuzz** (default ±30 min) so many boxes do not hit the API at the same instant.
 - **JSON** via admin/ajax; optional **JSON snapshot** from `plugins/.../index.php?format=json`; Loxone **flat text** from `webfrontend/html/loxone.php`.
 - **Icons:** `icons/icon_*.png` (labelled) → `/system/images/icons/abfallio/`; admin header uses `webfrontend/htmlauth/icon_64.png` (glyph from `icon_source_without_text.svg`). `ICON=icon_64.png` in `plugin.cfg`.
@@ -89,44 +101,36 @@ before capture. They are captured **automatically** with Playwright against a re
 
 ## Which data source do I need?
 
-Open your waste operator's "Abfuhrkalender" page in a browser and look at where the calendar comes from:
+Use the **map** on the **Location** tab: click your district or search your town. Green districts list their operators
+with **Take over** - the data source and operator are set automatically, then you only pick your address. Light green
+means only some municipalities are covered (they are listed).
 
-- the address contains **`.hausmuell.info`** → *hausmuell.info*
-- the address is **`portal.muellabfuhr-deutschland.de/…`** → *Müllabfuhr Deutschland*
-- your district is in the [AWIDO list](#awido) — the calendar is often embedded in the district's own website
-  (e.g. awhas.de), the operator's site or app mentions **AWIDO** / `awido.cubefour.de` → *AWIDO*
-- Landkreis Rhön-Grabfeld → *Abfuhr-Wecker*
-- otherwise try *api.abfall.io* (region autocomplete; or the 32-character service key from the operator's ICS export)
-
-If none of them fits, your operator uses another system that this plugin does not cover (yet).
+District grey? Then none of the platforms is connected there yet. Many operators still offer a calendar subscription
+on their website ("Abonnieren", "iCal", "ICS", "In Kalender übernehmen"): use **Enter calendar link** on the grey
+district (see [Calendar link](#calendar-link-ics)). Only the platforms above are supported - single operators with
+their own calendar system are not rebuilt one by one.
 
 ## Data sources
 
-All sources need **no account**. The data source is chosen at the top of the **Location** tab.
+All sources need **no account**. Normally the map sets the data source; by hand it is chosen below the map on the **Location** tab.
 
 ### api.abfall.io
 
-Public [`api.abfall.io`](https://api.abfall.io/). Schedules are fetched as **ICS** in the background and normalised — no manual ICS files. **No personal account** on api.abfall.io. Each provider has a **32-character hex service key** (same as on municipal “Abfuhrtermine” pages). **Location** tab: pick region or expert key → **Save region & settings**; then **Select address**. Until a key is saved, address selection and fetch are disabled. Finding the key: browser **Network** tab on ICS export, or community docs (e.g. Home Assistant [abfall.io source](https://github.com/mampfes/hacs_waste_collection_schedule/blob/master/doc/source/abfall_io.md)).
+Public [`api.abfall.io`](https://api.abfall.io/). Schedules are fetched as **ICS** in the background and normalised.
+**No personal account.** Each operator has a **32-character hex service key**; you normally never see it - the first
+address step is the searchable region list (or take the region over from the map). A key that is not in the list can be
+entered under *developer settings* in the abfall.io section.
 
-**Address selection (since 1.6):** after saving the region, **Select address** walks the operator's own levels —
-Gemeinde → (Ortsteil/Bezirk) → Straße → Hausnummer. Two API generations are detected automatically:
+**Address steps** follow the operator's own levels - Gemeinde → (Ortsteil/Bezirk) → Straße → Hausnummer. Two API
+generations are detected automatically: the **legacy form API** (every step is submitted so the export gets the right
+server-side state) and **abfall.io v3 (GraphQL)**. Configurations saved with the original street search keep working.
 
-- **legacy form API** — many operators start with the municipality (e.g. Landkreis Landshut, AWB Westerwaldkreis);
-  every step is submitted so the export gets the right server-side state. Previously the plugin offered the
-  municipalities as "streets" and returned wrong dates (upstream issues #24, #25).
-- **abfall.io v3 (GraphQL)** — operators that migrated answer 401 on the legacy API or return JSON on init (e.g.
-  Bautzen, Essen, Duisburg, Göttingen; upstream issues #11, #22). Some operators moved to v3 **with a new key**;
-  the region list now merges Home Assistant's v3 list, and an old key that is rejected by both APIs produces a hint
-  to look up the current key (browser network tab on the operator's calendar page, request `api.abfall.io?key=…`).
-
-Configurations saved with the original street search keep working unchanged.
-
-**Supported regions:** the **Location** tab lists them in the collapsible *“Which regions work?”* block (names from the bundled autocomplete data).
-
-- **Source:** community lists from Home Assistant [`waste_collection_schedule`](https://github.com/mampfes/hacs_waste_collection_schedule) — *AbfallIO* (legacy) and *AbfallIOGraphQL* (v3) `SERVICE_MAP`, merged; plugin can **refresh online**. Status November 2026: 53 entries — 24 on the legacy API (597 municipalities), 11 usable on v3 (378 places), 2 v3 operators that only allow requests from their own website (KELL, Böblingen), 16 keys rejected by abfall.io (operator migrated, new key unknown).
-- **Bundled:** `data/abfallio-service-map.json` (in the ZIP).
-- **Override:** `<LBHOMEDIR>/data/plugins/<FOLDER>/abfallio-service-map.json` if present.
-- **Town missing?** Try expert **service key**, or check the [other data sources](#which-data-source-do-i-need).
+**Regions:** community lists from Home Assistant [`waste_collection_schedule`](https://github.com/mampfes/hacs_waste_collection_schedule)
+(*AbfallIO* and *AbfallIOGraphQL* `SERVICE_MAP`, merged; bundled as `data/abfallio-service-map.json`, refreshable online,
+override `<LBHOMEDIR>/data/plugins/<FOLDER>/abfallio-service-map.json`). In December 2026 seven operators had moved to a
+new key, found on their calendar pages and replaced (Rhein-Neckar/AVR, Berlin/ALBA, Kitzingen, Ostallgäu, Sigmaringen,
+Traunstein, Rottweil). Keys that do not work - rejected by abfall.io, or only accepted from the operator's own website
+(KELL, Böblingen, Bayreuth) - are listed in `data/abfallio-unavailable.json` and hidden, also after an online refresh.
 
 ### hausmuell.info portals
 
@@ -185,8 +189,38 @@ opening hours (listed as special types) are skipped. Districts: `OFFIZIUM_INSTAN
 [`src-ts/lib/offizium-service.ts`](./src-ts/lib/offizium-service.ts); only Rhön-Grabfeld is known so far (verified
 November 2026), adding another one is a single entry (host + module_division_uuid).
 
-Switching to another portal or district clears the category filter, because category names differ between operators
-("Restabfall" vs. "Restmüll" …) and a stale filter would hide every category.
+### Jumomind / MyMüll
+
+Public app API of the Jumomind platform, one subdomain per operator (`<service>.jumomind.com/mmapp/api.php`); the
+*MyMüll* app bundles many municipalities in one service. Place → street (where the place has streets) → house number
+(only when a street spans several collection areas). All published upcoming dates come in one request. 22 operators
+(after the Home Assistant [`jumomind_de` source](https://github.com/mampfes/hacs_waste_collection_schedule/blob/master/doc/source/jumomind_de.md)),
+each checked live in December 2026; only these subdomains are queried.
+
+### AbfallNavi (regio iT)
+
+REST API of regio iT's AbfallNavi app (`<service>-abfallapp.regioit.de/abfall-app-<service>/rest`, some operators only
+on the shared host). Place → street → house number; levels with a single entry (e.g. cities with one "Ort") are skipped.
+27 operators (after the Home Assistant [`abfallnavi_de` source](https://github.com/mampfes/hacs_waste_collection_schedule/blob/master/doc/source/abfallnavi_de.md)),
+checked live in December 2026; Kreis Warendorf and Kreis Gütersloh share one service, as do Städteregion Aachen and
+Kreis Düren.
+
+### Lobbe App
+
+The lobbe.app website (Hessen, North Rhine-Westphalia): federal state → place → street. The site writes an ICS file
+per request and returns its link (only links on `https://lobbe.app` are followed); to keep the load low the next year
+is only requested in November and December.
+
+### Calendar link (ICS)
+
+For operators that offer a calendar subscription: paste the link (`https://…` or `webcal://…`). It is checked once on
+entry (a real calendar with upcoming dates). If the year is part of the link (`…-2026.ics`), replace it with `{YEAR}`:
+the plugin then fetches the current and the next year and keeps working across new year. Links to the local network,
+with credentials, or over plain `http` are refused; the address shown in the status is the district from the map or the
+server name, never the link itself.
+
+Switching to another portal, district or source clears the category filter, because category names differ between
+operators ("Restabfall" vs. "Restmüll" …) and a stale filter would hide every category.
 
 ## Public help page and languages
 
@@ -196,13 +230,13 @@ Opening `plugins/<folder>/index.php` shows a **short help** page (`?view=html`).
 
 ### On a LoxBerry appliance
 
-1. Download the latest plugin ZIP from [GitHub Releases](https://github.com/spid3r/loxberry-api-abfall-io/releases).
+1. Download the latest plugin ZIP from [GitHub Releases of the fork](https://github.com/Holzmusik/loxberry-api-abfall-io/releases).
 2. **System → Plugins** → install.
-3. Open plugin → **Location**: choose the [data source](#which-data-source-do-i-need), then operator/region and your address → save. The plugin switches to **Status** and fetches right away.
+3. Open plugin → **Location**: click your district on the map (or search your town) → **Take over** → pick your address → **Save address**. The plugin switches to **Status** and fetches right away.
 
-**Beginner path:** (1) Location: data source → operator → address → save. (2) Status: dates appear (or **Fetch now**). (3) Optional: **Settings** (interval ≥6 h, category filter, MQTT, Loxone/JSON). Problems → **Log** tab. See [DISCLAIMER.md](./DISCLAIMER.md).
+**Beginner path:** (1) Location: map → take over → address → save. (2) Status: dates appear (or **Fetch now**). (3) Optional: **Settings** (interval ≥6 h, category filter, MQTT, Loxone/JSON). Problems → **Log** tab. See [DISCLAIMER.md](./DISCLAIMER.md).
 
-**Install from URL:** use the **release asset** ZIP link (`…/releases/download/vVERSION/loxberry-plugin-abfallio-VERSION.zip`), not “Source code”. **Pre-releases** (beta builds) live on the same [GitHub Releases](https://github.com/spid3r/loxberry-api-abfall-io/releases) page under **Pre-releases** — e.g. `1.5.0-beta.1` previews the upcoming `1.5.0` stable line. More detail: [docs/DEVELOPER.md](./docs/DEVELOPER.md).
+**Install from URL:** use the **release asset** ZIP link (`…/releases/download/vVERSION/loxberry-plugin-abfallio-VERSION.zip`), not “Source code”. Fork releases are marked as pre-releases on the [releases page](https://github.com/Holzmusik/loxberry-api-abfall-io/releases). More detail: [docs/DEVELOPER.md](./docs/DEVELOPER.md).
 
 **Install errors (extract / “Unknown Plugin”):** [docs/troubleshooting-plugin-install.md](./docs/troubleshooting-plugin-install.md).
 
@@ -212,18 +246,16 @@ Clone, `npm install`, `npm run typecheck`, `npm test`, `npm run build`. Full gat
 
 ## Configuration
 
-### 1) Location (data source, operator, address)
+### 1) Location (map, data source, address)
 
-In the *Standort* / *Location* tab, first choose the **data source** (radio buttons at the top), then:
+- **Map:** click your district (or search a district, town or village) → **Take over** on the operator → the address
+  steps start at that operator; a searched town is preselected. Grey districts offer **Enter calendar link**.
+- **Data source by hand:** the line *Datenquelle: … manuell ändern* below the map unfolds the radio buttons for all nine
+  sources.
+- **Address steps:** click through the lists (each has a filter field) → **Save address**. With an address already
+  saved, the tab shows it with **Change** (starts again at the saved operator) and **Delete saved address**.
 
-- **api.abfall.io:** choose **waste region** (autocomplete) or expert **service key** → **Save region & settings** →
-  **Select address** → click through municipality / district / street / house number (as the operator requires) →
-  **Save location**
-- **hausmuell.info / Müllabfuhr Deutschland / AWIDO / Abfuhr-Wecker:** choose the portal, district or operator from the
-  list, then click through the address steps (each list has a filter field) → **Save address**. With an address
-  already saved, the tab shows it and only starts a new selection on **Start selection over** or another operator.
-
-Saving a new address on another portal/district clears the category filter (category names differ per operator).
+Saving a new address on another operator or source clears the category filter (category names differ per operator).
 
 ### 2) Fetch interval & fuzz factor
 

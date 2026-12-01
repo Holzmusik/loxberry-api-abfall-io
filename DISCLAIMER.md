@@ -6,7 +6,7 @@
 
 ## Deutsch
 
-Dieses Repository enthält ein **LoxBerry-Plugin** zur Anzeige von Abholterminen. Es handelt sich um ein **unabhängiges** Community-Projekt: **keine** offizielle Anwendung der Betreiber der genutzten Abfallkalender-Dienste — **api.abfall.io / AbfallPlus**, **hausmuell.info / ATURIS**, **portal.muellabfuhr-deutschland.de**, **AWIDO / cubefour**, **Abfuhr-Wecker / offizium** — oder verbundener Unternehmen bzw. der jeweiligen Entsorger. Diese nehmen **weder** Stellung zu diesem Projekt **noch** prüfen, vertreiben, befürworten oder unterstützen es.
+Dieses Repository enthält ein **LoxBerry-Plugin** zur Anzeige von Abholterminen. Es handelt sich um ein **unabhängiges** Community-Projekt: **keine** offizielle Anwendung der Betreiber der genutzten Abfallkalender-Dienste — **api.abfall.io / AbfallPlus**, **hausmuell.info / ATURIS**, **portal.muellabfuhr-deutschland.de**, **AWIDO / cubefour**, **Abfuhr-Wecker / offizium**, **Jumomind / MyMüll**, **AbfallNavi / regio iT**, **Lobbe App** — oder verbundener Unternehmen bzw. der jeweiligen Entsorger. Diese nehmen **weder** Stellung zu diesem Projekt **noch** prüfen, vertreiben, befürworten oder unterstützen es.
  
 ### Kein Support
 
@@ -43,7 +43,7 @@ Die Kreisgrenzen der Regionskarte stammen aus „Verwaltungsgebiete 1:2 500 000�
 
 ## English
 
-This repository provides a **LoxBerry plugin** for waste-collection schedules. It is an **independent** community project, **not** an official app from the operators of the waste-calendar services it uses — **api.abfall.io / AbfallPlus**, **hausmuell.info / ATURIS**, **portal.muellabfuhr-deutschland.de**, **AWIDO / cubefour**, **Abfuhr-Wecker / offizium** — or related companies, or the waste operators themselves. Those parties do **not** review, distribute, endorse, or support this project.
+This repository provides a **LoxBerry plugin** for waste-collection schedules. It is an **independent** community project, **not** an official app from the operators of the waste-calendar services it uses — **api.abfall.io / AbfallPlus**, **hausmuell.info / ATURIS**, **portal.muellabfuhr-deutschland.de**, **AWIDO / cubefour**, **Abfuhr-Wecker / offizium**, **Jumomind / MyMüll**, **AbfallNavi / regio iT**, **Lobbe App** — or related companies, or the waste operators themselves. Those parties do **not** review, distribute, endorse, or support this project.
 
 ### No support
 
