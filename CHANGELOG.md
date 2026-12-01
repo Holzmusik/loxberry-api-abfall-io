@@ -1,3 +1,8 @@
+# [1.7.0-fork.4](https://github.com/Holzmusik/loxberry-api-abfall-io/releases/tag/v1.7.0-fork.4) (2026-12-01)
+
+* neuer Anzeigename „Mülltermine“ in der Plugin-Liste und im Plugin (Ordner, Adressen und MQTT-Präfix bleiben abfallio)
+* Betreuer des Forks ist neben dem ursprünglichen Autor genannt (plugin.cfg, README, Wiki)
+
 # [1.7.0-fork.3](https://github.com/Holzmusik/loxberry-api-abfall-io/releases/tag/v1.7.0-fork.3) (2026-12-01)
 
 * neue Datenquellen: Jumomind / MyMüll (22 Entsorger), AbfallNavi / regio iT (27), Lobbe App, eigener Kalender-Link (ICS/iCal) mit {YEAR} für den Jahreswechsel
