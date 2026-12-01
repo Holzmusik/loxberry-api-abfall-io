@@ -13,7 +13,7 @@ dist/
 dist-node/
 bin/dist-node/
 node_modules/
-coverage/
+/coverage/
 .nyc_output/
 
 # --- python legacy leftovers ---

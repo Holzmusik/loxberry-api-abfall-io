@@ -1,0 +1,62 @@
+{
+ "provider": "hausmuell",
+ "operators": [
+  {
+   "key": "azv",
+   "title": "Abfallwirtschaftszweckverband Wartburgkreis (AZV)",
+   "areas": [
+    {
+     "ags": "16063"
+    }
+   ]
+  },
+  {
+   "key": "boerde",
+   "title": "Landkreis Börde AöR (KsB)",
+   "areas": [
+    {
+     "ags": "15083"
+    }
+   ]
+  },
+  {
+   "key": "ew",
+   "title": "Eichsfeldwerke GmbH",
+   "areas": [
+    {
+     "ags": "16061"
+    }
+   ]
+  },
+  {
+   "key": "ebkds",
+   "title": "Eigenbetrieb Kommunalwirtschaftliche Dienstleistungen Suhl (EBKDS)",
+   "areas": [
+    {
+     "ags": "16054"
+    }
+   ]
+  },
+  {
+   "key": "schmalkalden-meiningen",
+   "title": "Kreiswerke Schmalkalden-Meiningen GmbH",
+   "areas": [
+    {
+     "ags": "16066"
+    }
+   ]
+  },
+  {
+   "key": "wesel",
+   "title": "ASG Wesel",
+   "areas": [
+    {
+     "ags": "05170",
+     "part": [
+      "Wesel"
+     ]
+    }
+   ]
+  }
+ ]
+}

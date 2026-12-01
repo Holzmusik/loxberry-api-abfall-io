@@ -1,0 +1,478 @@
+{
+ "provider": "awido",
+ "operators": [
+  {
+   "key": "awv-nordschwaben",
+   "title": "Abfall-Wirtschafts-Verband Nordschwaben",
+   "areas": [
+    {
+     "ags": "09779"
+    },
+    {
+     "ags": "09773"
+    }
+   ]
+  },
+  {
+   "key": "awb-altenburg",
+   "title": "Abfallwirtschaft Altenburger Land",
+   "areas": [
+    {
+     "ags": "16077"
+    }
+   ]
+  },
+  {
+   "key": "awv-isar-inn",
+   "title": "Abfallwirtschaft Isar-Inn",
+   "areas": [
+    {
+     "ags": "09277"
+    },
+    {
+     "ags": "09279"
+    }
+   ]
+  },
+  {
+   "key": "awld",
+   "title": "Abfallwirtschaft Lahn-Dill-Kreises",
+   "areas": [
+    {
+     "ags": "06532"
+    }
+   ]
+  },
+  {
+   "key": "awhas",
+   "title": "Abfallwirtschaft Landkreis Haßberge",
+   "areas": [
+    {
+     "ags": "09674"
+    }
+   ]
+  },
+  {
+   "key": "rmk",
+   "title": "Abfallwirtschaft Rems-Murr (AWRM)",
+   "areas": [
+    {
+     "ags": "08119"
+    }
+   ]
+  },
+  {
+   "key": "azv-hef-rof",
+   "title": "Abfallwirtschafts-Zweckverband des Landkreises Hersfeld-Rotenburg",
+   "areas": [
+    {
+     "ags": "06632"
+    }
+   ]
+  },
+  {
+   "key": "awb-ak",
+   "title": "Abfallwirtschaftsbetrieb Landkreis Altenkirchen",
+   "areas": [
+    {
+     "ags": "07132"
+    }
+   ]
+  },
+  {
+   "key": "awb-duerkheim",
+   "title": "AWB Landkreis Bad Dürkheim",
+   "areas": [
+    {
+     "ags": "07332"
+    }
+   ]
+  },
+  {
+   "key": "ffb",
+   "title": "AWB Landkreis Fürstenfeldbruck",
+   "areas": [
+    {
+     "ags": "09179"
+    }
+   ]
+  },
+  {
+   "key": "ebu",
+   "title": "EBU Ulm",
+   "areas": [
+    {
+     "ags": "08421"
+    }
+   ]
+  },
+  {
+   "key": "unterhaching",
+   "title": "Gemeinde Unterhaching",
+   "areas": [
+    {
+     "ags": "09184",
+     "part": [
+      "Unterhaching"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ansbach",
+   "title": "Landkreis Ansbach",
+   "areas": [
+    {
+     "ags": "09571"
+    }
+   ]
+  },
+  {
+   "key": "lra-ab",
+   "title": "Landkreis Aschaffenburg",
+   "areas": [
+    {
+     "ags": "09671"
+    }
+   ]
+  },
+  {
+   "key": "bgl",
+   "title": "Landkreis Berchtesgadener Land",
+   "areas": [
+    {
+     "ags": "09172"
+    }
+   ]
+  },
+  {
+   "key": "coburg",
+   "title": "Landkreis Coburg",
+   "areas": [
+    {
+     "ags": "09473"
+    }
+   ]
+  },
+  {
+   "key": "ebe",
+   "title": "Landkreis Ebersberg",
+   "areas": [
+    {
+     "ags": "09175"
+    }
+   ]
+  },
+  {
+   "key": "erding",
+   "title": "Landkreis Erding",
+   "areas": [
+    {
+     "ags": "09177"
+    }
+   ]
+  },
+  {
+   "key": "fulda",
+   "title": "Landkreis Fulda",
+   "areas": [
+    {
+     "ags": "06631"
+    }
+   ]
+  },
+  {
+   "key": "lkgi",
+   "title": "Landkreis Gießen",
+   "areas": [
+    {
+     "ags": "06531"
+    }
+   ]
+  },
+  {
+   "key": "gifhorn",
+   "title": "Landkreis Gifhorn",
+   "areas": [
+    {
+     "ags": "03151"
+    }
+   ]
+  },
+  {
+   "key": "gotha",
+   "title": "Landkreis Gotha",
+   "areas": [
+    {
+     "ags": "16067"
+    }
+   ]
+  },
+  {
+   "key": "kaw-guenzburg",
+   "title": "Landkreis Günzburg",
+   "areas": [
+    {
+     "ags": "09774"
+    }
+   ]
+  },
+  {
+   "key": "kelheim",
+   "title": "Landkreis Kelheim",
+   "areas": [
+    {
+     "ags": "09273"
+    }
+   ]
+  },
+  {
+   "key": "kronach",
+   "title": "Landkreis Kronach",
+   "areas": [
+    {
+     "ags": "09476"
+    }
+   ]
+  },
+  {
+   "key": "kulmbach",
+   "title": "Landkreis Kulmbach",
+   "areas": [
+    {
+     "ags": "09477"
+    }
+   ]
+  },
+  {
+   "key": "lichtenfels",
+   "title": "Landkreis Lichtenfels",
+   "areas": [
+    {
+     "ags": "09478"
+    }
+   ]
+  },
+  {
+   "key": "lra-mue",
+   "title": "Landkreis Mühldorf a. Inn",
+   "areas": [
+    {
+     "ags": "09183"
+    }
+   ]
+  },
+  {
+   "key": "rosenheim",
+   "title": "Landkreis Rosenheim",
+   "areas": [
+    {
+     "ags": "09187"
+    }
+   ]
+  },
+  {
+   "key": "roth",
+   "title": "Landkreis Roth",
+   "areas": [
+    {
+     "ags": "09576"
+    }
+   ]
+  },
+  {
+   "key": "lra-schweinfurt",
+   "title": "Landkreis Schweinfurt",
+   "areas": [
+    {
+     "ags": "09678"
+    }
+   ]
+  },
+  {
+   "key": "eww-suew",
+   "title": "Landkreis Südliche Weinstraße",
+   "areas": [
+    {
+     "ags": "07337"
+    }
+   ]
+  },
+  {
+   "key": "kreis-tir",
+   "title": "Landkreis Tirschenreuth",
+   "areas": [
+    {
+     "ags": "09377"
+    }
+   ]
+  },
+  {
+   "key": "tuebingen",
+   "title": "Landkreis Tübingen",
+   "areas": [
+    {
+     "ags": "08416"
+    }
+   ]
+  },
+  {
+   "key": "landkreisbetriebe",
+   "title": "Landkreisbetriebe Neuburg-Schrobenhausen",
+   "areas": [
+    {
+     "ags": "09185"
+    }
+   ]
+  },
+  {
+   "key": "aic-fdb",
+   "title": "Landratsamt Aichach-Friedberg",
+   "areas": [
+    {
+     "ags": "09771"
+    }
+   ]
+  },
+  {
+   "key": "lra-dah",
+   "title": "Landratsamt Dachau",
+   "areas": [
+    {
+     "ags": "09174"
+    }
+   ]
+  },
+  {
+   "key": "lra-regensburg",
+   "title": "Landratsamt Regensburg",
+   "areas": [
+    {
+     "ags": "09375"
+    }
+   ]
+  },
+  {
+   "key": "neustadt",
+   "title": "Neustadt a.d. Waldnaab",
+   "areas": [
+    {
+     "ags": "09374"
+    }
+   ]
+  },
+  {
+   "key": "pullach",
+   "title": "Pullach im Isartal",
+   "areas": [
+    {
+     "ags": "09184",
+     "part": [
+      "Pullach i. Isartal"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "fulda-stadt",
+   "title": "Stadt Fulda",
+   "areas": [
+    {
+     "ags": "06631",
+     "part": [
+      "Fulda"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "kaufbeuren",
+   "title": "Stadt Kaufbeuren",
+   "areas": [
+    {
+     "ags": "09762"
+    }
+   ]
+  },
+  {
+   "key": "koenigstein",
+   "title": "Stadt Königstein im Taunus",
+   "areas": [
+    {
+     "ags": "06434",
+     "part": [
+      "Königstein im Taunus"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "memmingen",
+   "title": "Stadt Memmingen",
+   "areas": [
+    {
+     "ags": "09764"
+    }
+   ]
+  },
+  {
+   "key": "regensburg",
+   "title": "Stadt Regensburg",
+   "areas": [
+    {
+     "ags": "09362"
+    }
+   ]
+  },
+  {
+   "key": "unterschleissheim",
+   "title": "Stadt Unterschleißheim",
+   "areas": [
+    {
+     "ags": "09184",
+     "part": [
+      "Unterschleißheim"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "wgv",
+   "title": "WGV Recycling GmbH",
+   "areas": [
+    {
+     "ags": "09173"
+    }
+   ]
+  },
+  {
+   "key": "zaso",
+   "title": "Zweckverband Abfallwirtschaft Saale-Orla",
+   "areas": [
+    {
+     "ags": "16073"
+    },
+    {
+     "ags": "16075"
+    }
+   ]
+  },
+  {
+   "key": "zv-muc-so",
+   "title": "Zweckverband München-Südost",
+   "areas": [
+    {
+     "ags": "09184",
+     "part": [
+      "Aying",
+      "Brunnthal",
+      "Hohenbrunn",
+      "Höhenkirchen-Siegertsbrunn",
+      "Neubiberg",
+      "Putzbrunn"
+     ]
+    }
+   ]
+  }
+ ]
+}

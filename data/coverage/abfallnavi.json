@@ -1,0 +1,307 @@
+{
+ "provider": "abfallnavi",
+ "operators": [
+  {
+   "key": "zew2",
+   "title": "Städteregion Aachen und Kreis Düren (ZEW / AWA)",
+   "areas": [
+    {
+     "ags": "05334"
+    },
+    {
+     "ags": "05358"
+    }
+   ]
+  },
+  {
+   "key": "bav",
+   "title": "Bergischer Abfallwirtschaftsverband (BAV)",
+   "areas": [
+    {
+     "ags": "05374",
+     "part": [
+      "Engelskirchen",
+      "Hückeswagen",
+      "Lindlar",
+      "Morsbach",
+      "Nümbrecht",
+      "Radevormwald",
+      "Reichshof"
+     ]
+    },
+    {
+     "ags": "05378",
+     "part": [
+      "Burscheid",
+      "Kürten",
+      "Leichlingen",
+      "Odenthal",
+      "Overath",
+      "Wermelskirchen"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "coe",
+   "title": "Kreis Coesfeld",
+   "areas": [
+    {
+     "ags": "05558"
+    }
+   ]
+  },
+  {
+   "key": "wml2",
+   "title": "Westmünsterland (EGW)",
+   "areas": [
+    {
+     "ags": "05554"
+    }
+   ]
+  },
+  {
+   "key": "krwaf",
+   "title": "Kreise Warendorf und Gütersloh (AWG / GEG)",
+   "areas": [
+    {
+     "ags": "05570"
+    },
+    {
+     "ags": "05754"
+    }
+   ]
+  },
+  {
+   "key": "krhs",
+   "title": "Kreis Heinsberg",
+   "areas": [
+    {
+     "ags": "05370"
+    }
+   ]
+  },
+  {
+   "key": "pi",
+   "title": "Kreis Pinneberg",
+   "areas": [
+    {
+     "ags": "01056"
+    }
+   ]
+  },
+  {
+   "key": "unna",
+   "title": "Kreis Unna (GWA)",
+   "areas": [
+    {
+     "ags": "05978"
+    }
+   ]
+  },
+  {
+   "key": "viersen",
+   "title": "Kreis Viersen",
+   "areas": [
+    {
+     "ags": "05166"
+    }
+   ]
+  },
+  {
+   "key": "awvlippe",
+   "title": "Abfallwirtschaftsverband Lippe",
+   "areas": [
+    {
+     "ags": "05766"
+    }
+   ]
+  },
+  {
+   "key": "aachen",
+   "title": "Stadt Aachen",
+   "areas": [
+    {
+     "ags": "05334",
+     "part": [
+      "Aachen"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "aw-bgl2",
+   "title": "Bergisch Gladbach",
+   "areas": [
+    {
+     "ags": "05378",
+     "part": [
+      "Bergisch Gladbach"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "din",
+   "title": "Dinslaken",
+   "areas": [
+    {
+     "ags": "05170",
+     "part": [
+      "Dinslaken"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "dorsten",
+   "title": "Stadt Dorsten",
+   "areas": [
+    {
+     "ags": "05562",
+     "part": [
+      "Dorsten"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "hlv",
+   "title": "Halver",
+   "areas": [
+    {
+     "ags": "05962",
+     "part": [
+      "Halver"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "kronberg",
+   "title": "Kronberg im Taunus",
+   "areas": [
+    {
+     "ags": "06434",
+     "part": [
+      "Kronberg im Taunus"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "nds",
+   "title": "Stadt Norderstedt",
+   "areas": [
+    {
+     "ags": "01060",
+     "part": [
+      "Norderstedt"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "stl",
+   "title": "Lüdenscheid (STL)",
+   "areas": [
+    {
+     "ags": "05962",
+     "part": [
+      "Lüdenscheid"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "cux",
+   "title": "Stadt Cuxhaven",
+   "areas": [
+    {
+     "ags": "03352",
+     "part": [
+      "Cuxhaven"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "kranenburg",
+   "title": "Gemeinde Kranenburg",
+   "areas": [
+    {
+     "ags": "05154",
+     "part": [
+      "Kranenburg"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "portawestfalica",
+   "title": "Stadt Porta Westfalica",
+   "areas": [
+    {
+     "ags": "05770",
+     "part": [
+      "Porta Westfalica"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "nuernberg",
+   "title": "Stadt Nürnberg",
+   "areas": [
+    {
+     "ags": "09564"
+    }
+   ]
+  },
+  {
+   "key": "cottbus",
+   "title": "Stadt Cottbus",
+   "areas": [
+    {
+     "ags": "12052"
+    }
+   ]
+  },
+  {
+   "key": "muelheim",
+   "title": "Mülheim an der Ruhr (MHEG)",
+   "areas": [
+    {
+     "ags": "05117"
+    }
+   ]
+  },
+  {
+   "key": "solingen",
+   "title": "Stadt Solingen",
+   "areas": [
+    {
+     "ags": "05122"
+    }
+   ]
+  },
+  {
+   "key": "oberhausen",
+   "title": "Oberhausen (WBO)",
+   "areas": [
+    {
+     "ags": "05119"
+    }
+   ]
+  },
+  {
+   "key": "frankenthal",
+   "title": "Stadt Frankenthal (Pfalz)",
+   "areas": [
+    {
+     "ags": "07311"
+    }
+   ]
+  }
+ ]
+}

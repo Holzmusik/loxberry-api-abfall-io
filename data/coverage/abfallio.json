@@ -1,0 +1,511 @@
+{
+ "provider": "abfallio",
+ "operators": [
+  {
+   "key": "e21758b9c711463552fb9c70ac7d4273",
+   "title": "EGST Steinfurt",
+   "areas": [
+    {
+     "ags": "05566"
+    }
+   ]
+  },
+  {
+   "key": "bd0c2d0177a0849a905cded5cb734a6f",
+   "title": "Stadt Landshut",
+   "areas": [
+    {
+     "ags": "09261"
+    }
+   ]
+  },
+  {
+   "key": "6efba91e69a5b454ac0ae3497978fe1d",
+   "title": "Ludwigshafen am Rhein",
+   "areas": [
+    {
+     "ags": "07314"
+    }
+   ]
+  },
+  {
+   "key": "e5543a3e190cb8d91c645660ad60965f",
+   "title": "MüllALARM / Schönmackers",
+   "areas": [
+    {
+     "ags": "05114",
+     "part": [
+      "Krefeld"
+     ]
+    },
+    {
+     "ags": "05154",
+     "part": [
+      "Bedburg-Hau",
+      "Emmerich am Rhein",
+      "Geldern",
+      "Goch",
+      "Issum",
+      "Kalkar",
+      "Kerken",
+      "Kevelaer",
+      "Rees",
+      "Rheurdt",
+      "Straelen",
+      "Uedem",
+      "Weeze"
+     ]
+    },
+    {
+     "ags": "05162",
+     "part": [
+      "Dormagen",
+      "Grevenbroich",
+      "Jüchen",
+      "Kaarst",
+      "Korschenbroich",
+      "Meerbusch",
+      "Rommerskirchen"
+     ]
+    },
+    {
+     "ags": "05166",
+     "part": [
+      "Brüggen",
+      "Kempen",
+      "Viersen"
+     ]
+    },
+    {
+     "ags": "05170",
+     "part": [
+      "Alpen",
+      "Hünxe",
+      "Neukirchen-Vluyn",
+      "Schermbeck",
+      "Sonsbeck",
+      "Voerde",
+      "Xanten"
+     ]
+    },
+    {
+     "ags": "05334",
+     "part": [
+      "Alsdorf",
+      "Herzogenrath",
+      "Monschau",
+      "Simmerath"
+     ]
+    },
+    {
+     "ags": "05358",
+     "part": [
+      "Aldenhoven",
+      "Merzenich"
+     ]
+    },
+    {
+     "ags": "05362",
+     "part": [
+      "Kerpen"
+     ]
+    },
+    {
+     "ags": "05366",
+     "part": [
+      "Bad Münstereifel",
+      "Blankenheim",
+      "Dahlem",
+      "Euskirchen",
+      "Hellenthal",
+      "Kall",
+      "Mechernich",
+      "Nettersheim",
+      "Schleiden",
+      "Weilerswist",
+      "Zülpich"
+     ]
+    },
+    {
+     "ags": "05370",
+     "part": [
+      "Erkelenz",
+      "Gangelt",
+      "Geilenkirchen",
+      "Heinsberg",
+      "Hückelhoven",
+      "Selfkant",
+      "Wegberg",
+      "Übach-Palenberg"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "3ca331fb42d25e25f95014693ebcf855",
+   "title": "Abfallbewirtschaftung Ostalbkreis",
+   "areas": [
+    {
+     "ags": "08136"
+    }
+   ]
+  },
+  {
+   "key": "27708a019a2e35de7eb4bbe7c851609f",
+   "title": "Landkreis Oldenburg",
+   "areas": [
+    {
+     "ags": "03458"
+    }
+   ]
+  },
+  {
+   "key": "645adb3c27370a61f7eabbb2039de4f1",
+   "title": "Landkreis Rotenburg (Wümme)",
+   "areas": [
+    {
+     "ags": "03357"
+    }
+   ]
+  },
+  {
+   "key": "c22b850ea4eff207a273e46847e417c5",
+   "title": "Landratsamt Unterallgäu",
+   "areas": [
+    {
+     "ags": "09778"
+    }
+   ]
+  },
+  {
+   "key": "248deacbb49b06e868d29cb53c8ef034",
+   "title": "AWB Westerwaldkreis",
+   "areas": [
+    {
+     "ags": "07143"
+    }
+   ]
+  },
+  {
+   "key": "31fb9c7d783a030bf9e4e1994c7d2a91",
+   "title": "Landkreis Weißenburg-Gunzenhausen",
+   "areas": [
+    {
+     "ags": "09577"
+    }
+   ]
+  },
+  {
+   "key": "8303df78b822c30ff2c2f98e405f86e6",
+   "title": "Abfallzweckverband Rhein-Mosel-Eifel (Landkreis Mayen-Koblenz)",
+   "areas": [
+    {
+     "ags": "07137"
+    }
+   ]
+  },
+  {
+   "key": "49fe8a63a056adbfc43f051f61dd4a44",
+   "title": "Landkreis Cuxhaven",
+   "areas": [
+    {
+     "ags": "03352"
+    }
+   ]
+  },
+  {
+   "key": "0813ea99f520c462373386564a99a51e",
+   "title": "AWG Abfallwirtschaft Landkreis Calw",
+   "areas": [
+    {
+     "ags": "08235"
+    }
+   ]
+  },
+  {
+   "key": "1e9592418582666e2a5d1c62b2683435",
+   "title": "Amt Bad Wilsnack/Weisen (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Amt Bad Wilsnack/Weisen"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "af91b65d2753a219309072837d8ea4e1",
+   "title": "Gemeinde Groß Pankow (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Gemeinde Groß Pankow"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "3cefa45ab357d231891bb497253c630f",
+   "title": "Gemeinde Gumtow (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Gemeinde Gumtow"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "798f59a75627f5d7686dab0c7226c877",
+   "title": "Gemeinde Karstädt (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Gemeinde Karstädt"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "bb937857acd951dfc8de5be8b8a49f6d",
+   "title": "Amt Lenzen-Elbtalaue (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Amt Lenzen-Elbtalaue"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "4638881e7bebe6869e2e86de5f8aa09e",
+   "title": "Amt Meyenburg (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Amt Meyenburg"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "9fb3e2e5498e825250105ee272102a7b",
+   "title": "Stadt Perleberg (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Stadt Perleberg"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "a0461612534502273c518e28d4f6f1e4",
+   "title": "Gemeinde Plattenburg (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Gemeinde Plattenburg"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "d92f59ef4066ae6d299478996d1d8430",
+   "title": "Stadt Pritzwalk (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Stadt Pritzwalk"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "4f06df48f154246415e57ce12b26abe5",
+   "title": "Amt Putlitz/Berge (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Amt Putlitz/Berge"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "b870ecfa6e1f882680758d374ba3fa2d",
+   "title": "Stadt Wittenberge (Landkreis Prignitz)",
+   "areas": [
+    {
+     "ags": "12070",
+     "part": [
+      "Stadt Wittenberge"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "04b7561b94f2cbaa171cd85bb6aa56de",
+   "title": "Landkreis Landshut",
+   "areas": [
+    {
+     "ags": "09274"
+    }
+   ]
+  },
+  {
+   "key": "efb75cbd1f08fae1d4e47ae72a85c655",
+   "title": "Landkreis Märkisch-Oderland",
+   "areas": [
+    {
+     "ags": "12064"
+    }
+   ]
+  },
+  {
+   "key": "15f69fab91c4cae50d9dbb5bcfd383f0",
+   "title": "Landkreis Reutlingen",
+   "areas": [
+    {
+     "ags": "08415"
+    }
+   ]
+  },
+  {
+   "key": "51be67f3758f1fb57b420efe065c0663",
+   "title": "Entsorgungsbetriebe Essen",
+   "areas": [
+    {
+     "ags": "05113"
+    }
+   ]
+  },
+  {
+   "key": "80acad6c77fe9342ebafad29a8c58bf6",
+   "title": "Wirtschaftsbetriebe Duisburg (WBD)",
+   "areas": [
+    {
+     "ags": "05112"
+    }
+   ]
+  },
+  {
+   "key": "4b5702d771c82b611c386ebbc7629026",
+   "title": "Landkreis Göttingen",
+   "areas": [
+    {
+     "ags": "03159"
+    }
+   ]
+  },
+  {
+   "key": "2085afd95285e645e15ee9623d0c5172",
+   "title": "ASG Nordsachsen",
+   "areas": [
+    {
+     "ags": "14730"
+    }
+   ]
+  },
+  {
+   "key": "30628292bdd8b43db86a48f7e0d85f85",
+   "title": "Amt für Abfallwirtschaft Schwarzwald-Baar-Kreis",
+   "areas": [
+    {
+     "ags": "08326"
+    }
+   ]
+  },
+  {
+   "key": "8b016df0116d1d5094fa339bebea0c65",
+   "title": "ASO Abfall-Service Osterholz",
+   "areas": [
+    {
+     "ags": "03356"
+    }
+   ]
+  },
+  {
+   "key": "de4957b006c53e47f8b9c21bc2c768f0",
+   "title": "Abfallwirtschaft Landkreis Neuwied",
+   "areas": [
+    {
+     "ags": "07138"
+    }
+   ]
+  },
+  {
+   "key": "d844c959fa3b5e77aaefe2fd14686546",
+   "title": "AVR Kommunal, Rhein-Neckar-Kreis",
+   "areas": [
+    {
+     "ags": "08226"
+    }
+   ]
+  },
+  {
+   "key": "1f1371466654fbe4e69725dc9f0bb223",
+   "title": "ALBA Berlin (nur Wertstofftonne)",
+   "areas": [
+    {
+     "ags": "11000"
+    }
+   ]
+  },
+  {
+   "key": "1d5df3c2a6f64f5636f2c471649a0e6c",
+   "title": "Abfallwirtschaft Landkreis Kitzingen",
+   "areas": [
+    {
+     "ags": "09675"
+    }
+   ]
+  },
+  {
+   "key": "254ef8a2f4aa7cd1bff7f372d5dcfc53",
+   "title": "Landkreis Ostallgäu",
+   "areas": [
+    {
+     "ags": "09777"
+    }
+   ]
+  },
+  {
+   "key": "58b436d539db805a4fadd93bb87b2693",
+   "title": "Landkreis Sigmaringen",
+   "areas": [
+    {
+     "ags": "08437"
+    }
+   ]
+  },
+  {
+   "key": "4f015b3440c907b8ed7d46fc0f09c02a",
+   "title": "Landratsamt Traunstein",
+   "areas": [
+    {
+     "ags": "09189"
+    }
+   ]
+  },
+  {
+   "key": "30f9958cb64ca47a83f40e0a738ddea0",
+   "title": "Landkreis Rottweil",
+   "areas": [
+    {
+     "ags": "08325"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "provider": "muellabfuhr",
+ "operators": [
+  {
+   "key": "7",
+   "title": "Landkreis Hildburghausen",
+   "areas": [
+    {
+     "ags": "16069"
+    }
+   ]
+  },
+  {
+   "key": "31",
+   "title": "Landkreis Wittenberg",
+   "areas": [
+    {
+     "ags": "15091"
+    }
+   ]
+  },
+  {
+   "key": "40",
+   "title": "Burgenlandkreis",
+   "areas": [
+    {
+     "ags": "15084"
+    }
+   ]
+  },
+  {
+   "key": "39",
+   "title": "Dessau-Roßlau",
+   "areas": [
+    {
+     "ags": "15001"
+    }
+   ]
+  },
+  {
+   "key": "194",
+   "title": "Weimarer Land",
+   "areas": [
+    {
+     "ags": "16071"
+    }
+   ]
+  },
+  {
+   "key": "12",
+   "title": "Landkreis Sömmerda",
+   "areas": [
+    {
+     "ags": "16068"
+    }
+   ]
+  },
+  {
+   "key": "35",
+   "title": "Saalekreis",
+   "areas": [
+    {
+     "ags": "15088"
+    }
+   ]
+  }
+ ]
+}

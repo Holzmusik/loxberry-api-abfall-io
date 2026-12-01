@@ -1,0 +1,14 @@
+{
+ "provider": "offizium",
+ "operators": [
+  {
+   "key": "rhoen-grabfeld",
+   "title": "Landkreis Rhön-Grabfeld",
+   "areas": [
+    {
+     "ags": "09673"
+    }
+   ]
+  }
+ ]
+}
