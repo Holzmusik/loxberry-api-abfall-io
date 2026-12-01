@@ -17,7 +17,12 @@ describe("legacy config bridge (old config fields)", () => {
     fetch_interval_hours: 12,
   };
 
-  for (const p of listProviders()) {
+  it("exactly the five providers from before the contract have a legacy bridge", () => {
+    const withBridge = listProviders().filter((p) => p.legacy).map((p) => p.info.id).sort();
+    expect(withBridge).to.deep.equal(["abfallio", "awido", "hausmuell", "muellabfuhr", "offizium"]);
+  });
+
+  for (const p of listProviders().filter((x) => x.legacy)) {
     const fx = (CONTRACT_FIXTURES[p.info.id] ?? [])[0];
     it(`${p.info.id}: write → read keeps the address, and today's core understands the written config`, async () => {
       expect(p.legacy, `${p.info.id} has no legacy bridge`).to.exist;
@@ -69,8 +74,8 @@ describe("legacy config bridge (old config fields)", () => {
     expect(isLocationComplete(again)).to.equal(true);
   });
 
-  it("every provider id is a ProviderId the old core knows", () => {
-    for (const p of listProviders()) {
+  it("every provider with a legacy bridge has a ProviderId the old core knows", () => {
+    for (const p of listProviders().filter((x) => x.legacy)) {
       expect(activeProvider({ provider: p.info.id as ProviderId })).to.equal(p.info.id);
     }
   });

@@ -22,8 +22,14 @@ if (!providerId || !name || !title) {
 }
 const hint: LocationHint = {};
 const choices: string[] = [];
+const formValues: Record<string, string> = {};
 for (let i = 3; i < args.length; i++) {
   if (args[i] === "--operator") hint.operator = args[++i];
+  else if (args[i] === "--form") {
+    const [k, ...v] = args[++i].split("=");
+    formValues[k] = v.join("=");
+  } else if (args[i] === "--ags") hint.ags = args[++i];
+  else if (args[i] === "--ort") hint.ort = args[++i];
   else if (args[i] === "--place") {
     const [n, m] = args[++i].split("|");
     hint.place = m ? { name: n, municipality: m } : { name: n };
@@ -48,9 +54,14 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
 const p = getProvider(providerId);
 const now = new Date();
 const picked: { name: string }[] = [];
-let step: Step = await p.start(hint.operator || hint.place ? hint : undefined);
+const sctx = { now };
+let step: Step = await p.start(hint.operator || hint.place || hint.ags ? hint : undefined, sctx);
 let ci = 0;
-while (step.kind === "choose") {
+while (step.kind === "choose" || step.kind === "form") {
+  if (step.kind === "form") {
+    step = await p.next(step.state, { level: step.level, values: formValues }, hint.operator || hint.place || hint.ags ? hint : undefined, sctx);
+    continue;
+  }
   const c = choices[ci++];
   if (c === undefined) throw new Error(`no choice given for level "${step.level}" (${step.options.length} options, e.g. ${step.options.slice(0, 5).map((o) => o.name).join(", ")})`);
   const opt = c.startsWith("#") ? step.options[Number(c.slice(1))] : step.options.find((o) => o.name === c);
@@ -58,7 +69,7 @@ while (step.kind === "choose") {
   picked.push({ name: opt.name });
   console.log(`${step.level}: ${opt.name}`);
   const pick: PickInput = { level: step.level, option: opt };
-  step = await p.next(step.state, pick, hint.operator || hint.place ? hint : undefined);
+  step = await p.next(step.state, pick, hint.operator || hint.place || hint.ags ? hint : undefined, sctx);
 }
 if (step.kind !== "done") throw new Error(`cascade ended with ${JSON.stringify(step).slice(0, 300)}`);
 const res = await p.fetch(p.sanitize(step.state), { now, log: console });
@@ -105,7 +116,8 @@ const out = {
   provider: providerId,
   title,
   now: now.toISOString(),
-  ...(hint.operator || hint.place ? { hint } : {}),
+  ...(hint.operator || hint.place || hint.ags ? { hint } : {}),
+  ...(Object.keys(formValues).length ? { form: formValues } : {}),
   choices: picked,
   minEvents: Math.max(1, Math.floor(events / 2)),
   routes,

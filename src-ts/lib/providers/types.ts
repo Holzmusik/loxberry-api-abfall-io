@@ -170,13 +170,18 @@ export interface LegacyConfigBridge<C = Record<string, unknown>> {
   write(cfg: C, state: ProviderState): C;
 }
 
+/** Context for the address steps (tests pass the recording time). */
+export interface StepContext {
+  now: Date;
+}
+
 export interface Provider {
   readonly info: ProviderInfo;
 
   /** First step; with hint.operator (and hint.place) the provider may skip ahead. */
-  start(hint?: LocationHint): Promise<Step>;
+  start(hint?: LocationHint, ctx?: StepContext): Promise<Step>;
   /** One step further. No side effects: everything it needs is in state + pick. */
-  next(state: ProviderState, pick?: PickInput, hint?: LocationHint): Promise<Step>;
+  next(state: ProviderState, pick?: PickInput, hint?: LocationHint, ctx?: StepContext): Promise<Step>;
   /** Validate untrusted input (UI/CLI/config). Throws ProviderError("INVALID_STATE"). */
   sanitize(input: unknown): ProviderState;
   isComplete(state: ProviderState): boolean;

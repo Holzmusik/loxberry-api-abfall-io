@@ -69,7 +69,8 @@ export function withFixtures<T>(routes: FixtureRoute[], run: (calls: string[]) =
 /** Walk start() → next() … → "done" with the fixture's choices. Returns the final step and all steps. */
 export async function walkCascade(p: Provider, fx: ContractFixture): Promise<{ last: Step; steps: Step[] }> {
   const steps: Step[] = [];
-  let step = await p.start(fx.hint);
+  const sctx = { now: fx.now ?? new Date() };
+  let step = await p.start(fx.hint, sctx);
   steps.push(step);
   let ci = 0;
   for (let guard = 0; guard < 12 && (step.kind === "choose" || step.kind === "form"); guard++) {
@@ -83,7 +84,7 @@ export async function walkCascade(p: Provider, fx: ContractFixture): Promise<{ l
     } else {
       pick = { level: step.level, values: fx.form ?? {} };
     }
-    step = await p.next(step.state, pick, fx.hint);
+    step = await p.next(step.state, pick, fx.hint, sctx);
     steps.push(step);
   }
   return { last: step, steps };
