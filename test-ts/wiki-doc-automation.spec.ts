@@ -15,7 +15,7 @@ describe("wiki automation", () => {
     });
 
     const text = fs.readFileSync(generatedPath, "utf-8");
-    expect(text).to.contain("====== Abfallabholung (Fork, neun Datenquellen) ======");
+    expect(text).to.contain("====== Mülltermine ======");
     expect(text).to.contain("===== Unterstützte Entsorger =====");
     expect(text).to.contain("Service-ID");
     expect(text).to.not.match(/\{\{[A-Z0-9_]+\}\}/);

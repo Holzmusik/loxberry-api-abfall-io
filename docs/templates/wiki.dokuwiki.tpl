@@ -1,4 +1,4 @@
-﻿====== Abfallabholung (Fork, neun Datenquellen) ======
+﻿====== Mülltermine ======
 
 ++++ Version History |
 {{VERSION_HISTORY}}

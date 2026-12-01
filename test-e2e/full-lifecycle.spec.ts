@@ -531,7 +531,7 @@ test.describe("@e2e abfallio full plugin lifecycle (destructive)", () => {
       );
       expect(html.status()).toBe(200);
       const t = await html.text();
-      expect(t).toMatch(/Abfallabholung|api\.abfall\.io/);
+      expect(t).toMatch(/Mülltermine|api\.abfall\.io/);
     });
 
     await test.step("de admin: Standort tab label", async () => {

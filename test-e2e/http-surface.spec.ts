@@ -80,7 +80,7 @@ test.describe("@e2e public & admin HTTP surface (read-only, no install)", () => 
       );
       return;
     }
-    expect(t).toMatch(/<!DOCTYPE|Abfallabholung/i);
+    expect(t).toMatch(/<!DOCTYPE|Mülltermine/i);
   });
 
   test("index.php: JSON with Accept: application/json", async ({ request }) => {
