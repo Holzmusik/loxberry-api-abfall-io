@@ -350,6 +350,7 @@ $waste_plugin_css .= <<<'WASTE_CSS'
         #abfallio-root .abfallio-provider-box > summary strong { color: #1b5e20 !important; }
         #abfallio-root .abfallio-provider-change { margin-left: 0.5rem; color: #1565c0 !important; font-size: 0.88em; text-decoration: underline; }
         #abfallio-root .abfallio-provider-box[open] .abfallio-provider-change { display: none; }
+        #abfallio-root .abfallio-calendar-hint { font-size: 0.8rem; line-height: 1.4; font-weight: normal; color: #666 !important; margin-top: 0.5rem; }
         #abfallio-root .abfallio-map-attr { margin-top: 0.5rem; font-size: 0.72em; color: #888 !important; }
 WASTE_CSS;
 
@@ -1437,7 +1438,17 @@ var hmLevel = null;
 var hmItems = [];
 var hmPortalsLoaded = false;
 
+/** LoxBerry (jQuery Mobile) draws radios itself: redraw all after a change made by script (map, generic radios). */
+function abfallioRefreshProviderRadios() {
+    if (window.jQuery && window.jQuery.fn && window.jQuery.fn.checkboxradio) {
+        try { window.jQuery('input[name="abfallio-provider"]').checkboxradio('refresh'); } catch (e) { /* not enhanced */ }
+    }
+}
+
 function abfallioSetProvider(value) {
+    var radio = document.querySelector('input[name="abfallio-provider"][value="' + value + '"]');
+    if (radio && !radio.checked) radio.checked = true;
+    abfallioRefreshProviderRadios();
     ['abfallio', 'hausmuell', 'muellabfuhr', 'awido', 'offizium'].concat(abfallioGeneric.ids).forEach(function(p) {
         var el = document.getElementById('abfallio-provider-' + p);
         if (el) el.style.display = p === value ? '' : 'none';
@@ -2570,13 +2581,16 @@ function abfallioGenericInit() {
                     inp.value = info.id;
                     inp.checked = info.id === active;
                     inp.style.cssText = 'width:auto; margin-top:0.3em;';
-                    inp.setAttribute('data-role', 'none');
                     inp.addEventListener('change', function() { abfallioSetProvider(info.id); });
                     var sp = document.createElement('span');
                     sp.textContent = abfallioGenericTitle(info);
                     lab.appendChild(inp);
                     lab.appendChild(sp);
                     radios.insertBefore(lab, help);
+                    // Same look as the server-rendered radios (LoxBerry's jQuery Mobile enhances only at page load).
+                    if (window.jQuery && window.jQuery.fn && window.jQuery.fn.checkboxradio) {
+                        try { window.jQuery(inp).checkboxradio(); } catch (e) { /* standalone page without jQM */ }
+                    }
                 }
                 var sec = document.createElement('div');
                 sec.id = 'abfallio-provider-' + info.id;
@@ -3028,13 +3042,19 @@ function loadStatus() {
             return;
         }
 
-        document.getElementById('status-cookie').textContent = data.api_mode || tt('STATUS', 'DATA_SOURCE_VALUE');
+        // Contract providers (e.g. calendar link) report their internal English title: show the translated source name.
+        var legacyIds = ['abfallio', 'hausmuell', 'muellabfuhr', 'awido', 'offizium'];
+        var genericSource = data.provider && legacyIds.indexOf(data.provider) === -1
+            ? tt('MAP', 'SRC_' + String(data.provider).toUpperCase(), data.api_mode || '')
+            : '';
+        document.getElementById('status-cookie').textContent = genericSource || data.api_mode || tt('STATUS', 'DATA_SOURCE_VALUE');
         document.getElementById('sc-cookie').className = 'status-card';
         var locEl = document.getElementById('status-location');
         var locCard = document.getElementById('sc-location');
         if (typeof data.has_region === 'boolean' && typeof data.has_street === 'boolean') {
+            var regionTitle = genericSource && data.region_title === data.api_mode ? genericSource : data.region_title;
             var lineR = data.has_region
-                ? tt('STATUS', 'SETUP_REGION_OK').split('%s').join(data.region_title || '—')
+                ? tt('STATUS', 'SETUP_REGION_OK').split('%s').join(regionTitle || '—')
                 : tt('STATUS', 'SETUP_REGION_MISSING');
             var lineS = data.has_street
                 ? tt('STATUS', 'SETUP_STREET_OK').split('%s').join((data.location || '—').trim() || '—')
@@ -3062,8 +3082,13 @@ function loadStatus() {
             calEl.textContent = tt('STATUS', 'CALENDAR_NONE');
             calCard.className = 'status-card warning';
         } else {
-            calEl.textContent = tt('STATUS', 'CALENDAR_END_VALUE').replace('%s', cal.end).replace('%d', String(cal.days_left))
-                + (cal.expiring ? '\n' + tt('STATUS', 'CALENDAR_EXPIRING_HINT') : '');
+            calEl.textContent = tt('STATUS', 'CALENDAR_END_VALUE').replace('%s', cal.end).replace('%d', String(cal.days_left));
+            if (cal.expiring) {
+                var calHint = document.createElement('div');
+                calHint.className = 'abfallio-calendar-hint';
+                calHint.textContent = tt('STATUS', 'CALENDAR_EXPIRING_HINT');
+                calEl.appendChild(calHint);
+            }
             calCard.className = cal.expiring ? 'status-card warning' : 'status-card';
         }
         document.getElementById('status-count').textContent = data.termine_count || '0';
