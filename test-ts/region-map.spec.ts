@@ -4,6 +4,7 @@ import path from "node:path";
 import { AWIDO_CUSTOMERS } from "../src-ts/lib/awido-service.js";
 import { HAUSMUELL_PROVIDERS } from "../src-ts/lib/hausmuell-service.js";
 import { OFFIZIUM_INSTANCES } from "../src-ts/lib/offizium-service.js";
+import { JUMOMIND_SERVICES } from "../src-ts/lib/providers/jumomind.js";
 import { clearServiceMapCacheForTests, loadServiceMap, loadUnavailableServiceKeys, searchServiceRegions } from "../src-ts/lib/service-map.js";
 
 const root = path.resolve(__dirname, "..");
@@ -54,6 +55,7 @@ describe("region map (Location tab)", () => {
       hausmuell: new Set(HAUSMUELL_PROVIDERS.map((p) => p.subdomain)),
       awido: new Set(AWIDO_CUSTOMERS.map((c) => c.customer)),
       offizium: new Set(OFFIZIUM_INSTANCES.map((i) => i.id)),
+      jumomind: new Set(JUMOMIND_SERVICES.map((j) => j.service)),
     };
     for (const op of cov.operators) {
       if (op.provider === "muellabfuhr") {

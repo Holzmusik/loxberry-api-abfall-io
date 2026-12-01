@@ -1835,8 +1835,12 @@ function abfallioMapChoose(op) {
     };
     if (abfallioGeneric.infos[op.provider]) {
         // Contract provider (e.g. calendar link): open its steps with the district as hint.
+        abfallioMapHint = null; // only the classic cascades read it; contract providers get LocationHint.place
         saved.then(function() {
-            abfallioGenericOpen(op.provider, { ags: op.ags || M.sel || '', ort: op.title, operator: op.key || undefined });
+            var gh = { ags: op.ags || M.sel || '', ort: op.title, operator: op.key || undefined };
+            // place searched on the map → the provider may preselect it (contract: LocationHint.place)
+            if (M.place && M.sel === M.place.ags) gh.place = M.place.g ? { name: M.place.n, municipality: M.place.g } : { name: M.place.n };
+            abfallioGenericOpen(op.provider, gh);
             done();
         });
         return;

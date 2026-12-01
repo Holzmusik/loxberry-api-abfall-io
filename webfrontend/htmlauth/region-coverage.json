@@ -1212,6 +1212,469 @@
      "ags": "08325"
     }
    ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "aoe",
+   "title": "Landkreis Altötting",
+   "areas": [
+    {
+     "ags": "09171"
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "lka",
+   "title": "Landkreis Aurich (MKW)",
+   "areas": [
+    {
+     "ags": "03452"
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "bdg",
+   "title": "Landkreis Barnim (Kreiswerke)",
+   "areas": [
+    {
+     "ags": "12060"
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "zac",
+   "title": "Landkreis Celle (ZAC)",
+   "areas": [
+    {
+     "ags": "03351"
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "zaw",
+   "title": "Landkreis Darmstadt-Dieburg (ZAW)",
+   "areas": [
+    {
+     "ags": "06432"
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "ben",
+   "title": "Landkreis Grafschaft Bentheim",
+   "areas": [
+    {
+     "ags": "03456"
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "enwi",
+   "title": "Landkreis Harz (enwi)",
+   "areas": [
+    {
+     "ags": "15085"
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "hox",
+   "title": "Kreis Höxter",
+   "areas": [
+    {
+     "ags": "05762"
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "ingol",
+   "title": "Ingolstadt (INKB)",
+   "areas": [
+    {
+     "ags": "09161"
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "mkk",
+   "title": "Main-Kinzig-Kreis",
+   "areas": [
+    {
+     "ags": "06435"
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "esn",
+   "title": "Neustadt an der Weinstraße",
+   "areas": [
+    {
+     "ags": "07316"
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "rhe",
+   "title": "Rhein-Hunsrück-Kreis",
+   "areas": [
+    {
+     "ags": "07140"
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "udg",
+   "title": "Landkreis Uckermark (UDG)",
+   "areas": [
+    {
+     "ags": "12073"
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "wol",
+   "title": "Landkreis Wolfenbüttel (ALW)",
+   "areas": [
+    {
+     "ags": "03158"
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "hom",
+   "title": "Bad Homburg v. d. Höhe",
+   "areas": [
+    {
+     "ags": "06434",
+     "part": [
+      "Bad Homburg v.d.Höhe"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "hat",
+   "title": "Hattersheim am Main",
+   "areas": [
+    {
+     "ags": "06436",
+     "part": [
+      "Hattersheim am Main"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "kbl",
+   "title": "Langen (Hessen)",
+   "areas": [
+    {
+     "ags": "06438",
+     "part": [
+      "Langen (Hessen)"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "lue",
+   "title": "Lübbecke",
+   "areas": [
+    {
+     "ags": "05770",
+     "part": [
+      "Lübbecke"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "sbm",
+   "title": "Minden",
+   "areas": [
+    {
+     "ags": "05770",
+     "part": [
+      "Minden"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "ksr",
+   "title": "Recklinghausen (KSR)",
+   "areas": [
+    {
+     "ags": "05562",
+     "part": [
+      "Recklinghausen"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "ros",
+   "title": "Rosbach vor der Höhe",
+   "areas": [
+    {
+     "ags": "06440",
+     "part": [
+      "Rosbach v.d.Höhe"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "jumomind",
+   "key": "mymuell",
+   "title": "MyMüll-App",
+   "areas": [
+    {
+     "ags": "01001"
+    },
+    {
+     "ags": "01004"
+    },
+    {
+     "ags": "03102"
+    },
+    {
+     "ags": "03405"
+    },
+    {
+     "ags": "03455",
+     "part": [
+      "Jever",
+      "Sande",
+      "Schortens",
+      "Varel",
+      "Wangerland",
+      "Wangerooge",
+      "Zetel"
+     ]
+    },
+    {
+     "ags": "03457",
+     "part": [
+      "Borkum",
+      "Bunde",
+      "Hesel",
+      "Jemgum",
+      "Jümme",
+      "Leer",
+      "Moormerland",
+      "Ostrhauderfehn",
+      "Rhauderfehn",
+      "Uplengen",
+      "Weener",
+      "Westoverledingen"
+     ]
+    },
+    {
+     "ags": "03462",
+     "part": [
+      "Dunum",
+      "Esens",
+      "Eversmeer",
+      "Friedeburg",
+      "Holtgast",
+      "Moorweg",
+      "Neuharlingersiel",
+      "Neuschoo",
+      "Ochtersum",
+      "Schweindorf",
+      "Stedesdorf",
+      "Utarp",
+      "Werdum",
+      "Westerholt",
+      "Wittmund"
+     ]
+    },
+    {
+     "ags": "05158",
+     "part": [
+      "Erkrath",
+      "Haan",
+      "Heiligenhaus",
+      "Hilden",
+      "Mettmann",
+      "Ratingen",
+      "Wülfrath"
+     ]
+    },
+    {
+     "ags": "05170",
+     "part": [
+      "Kamp-Lintfort",
+      "Rheinberg"
+     ]
+    },
+    {
+     "ags": "05370",
+     "part": [
+      "Wegberg"
+     ]
+    },
+    {
+     "ags": "05762",
+     "part": [
+      "Beverungen"
+     ]
+    },
+    {
+     "ags": "05774",
+     "part": [
+      "Altenbeken",
+      "Bad Lippspringe",
+      "Borchen",
+      "Büren",
+      "Delbrück",
+      "Hövelhof",
+      "Paderborn",
+      "Salzkotten"
+     ]
+    },
+    {
+     "ags": "06411"
+    },
+    {
+     "ags": "06434",
+     "part": [
+      "Grävenwiesbach",
+      "Schmitten im Taunus",
+      "Usingen"
+     ]
+    },
+    {
+     "ags": "06435",
+     "part": [
+      "Gelnhausen",
+      "Großkrotzenburg",
+      "Schöneck"
+     ]
+    },
+    {
+     "ags": "06438",
+     "part": [
+      "Hainburg",
+      "Mühlheim am Main",
+      "Seligenstadt"
+     ]
+    },
+    {
+     "ags": "06635",
+     "part": [
+      "Bad Arolsen",
+      "Volkmarsen"
+     ]
+    },
+    {
+     "ags": "08421",
+     "part": [
+      "Ulm"
+     ]
+    },
+    {
+     "ags": "08425",
+     "part": [
+      "Blaustein"
+     ]
+    },
+    {
+     "ags": "09176",
+     "part": [
+      "Adelschlag",
+      "Altmannstein",
+      "Beilngries",
+      "Böhmfeld",
+      "Dollnstein",
+      "Egweil",
+      "Eichstätt",
+      "Eitensheim",
+      "Gaimersheim",
+      "Großmehring",
+      "Hepberg",
+      "Hitzhofen",
+      "Kinding",
+      "Kipfenberg",
+      "Kösching",
+      "Lenting",
+      "Mindelstetten",
+      "Mörnsheim",
+      "Nassenfels",
+      "Oberdolling",
+      "Pförring",
+      "Pollenfeld",
+      "Schernfeld",
+      "Titting",
+      "Walting",
+      "Wellheim",
+      "Wettstetten"
+     ]
+    },
+    {
+     "ags": "09661"
+    },
+    {
+     "ags": "09671",
+     "part": [
+      "Alzenau",
+      "Bessenbach",
+      "Blankenbach",
+      "Dammbach",
+      "Geiselbach",
+      "Glattbach",
+      "Goldbach",
+      "Großostheim",
+      "Heigenbrücken",
+      "Heimbuchenthal",
+      "Heinrichsthal",
+      "Hösbach",
+      "Johannesberg",
+      "Kleinkahl",
+      "Kleinostheim",
+      "Laufach",
+      "Mainaschaff",
+      "Mespelbrunn",
+      "Mömbris",
+      "Rothenbuch",
+      "Sailauf",
+      "Schöllkrippen",
+      "Sommerkahl",
+      "Stockstadt am Main",
+      "Waldaschaff",
+      "Weibersbrunn",
+      "Westerngrund",
+      "Wiesen"
+     ]
+    },
+    {
+     "ags": "09775",
+     "part": [
+      "Weißenhorn"
+     ]
+    }
+   ]
   }
  ]
 }
