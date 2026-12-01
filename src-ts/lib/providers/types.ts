@@ -38,6 +38,11 @@ export interface StepOption {
   name: string;
   /** Secondary line, e.g. the portal domain. */
   hint?: string;
+  /**
+   * Extra values the provider needs back when this option is picked (e.g. an area id the
+   * upstream delivers with the list entry). Opaque to the core and the UI: passed back unchanged.
+   */
+  data?: Record<string, string | number | boolean>;
 }
 
 export interface FormField {

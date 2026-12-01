@@ -41,6 +41,8 @@ start(hint?) ──► Step "choose"/"form" ──► next(state, pick) ──�
 - `hint.place` (Ort aus der Kartensuche, bei Ortsteilen mit `municipality`) darf zur Vorauswahl genutzt werden,
   wenn genau ein Eintrag passt. Sonst die Liste normal zeigen.
 - Jeder Schritt enthält den aktuellen `state`. Die Oberfläche speichert erst bei `done`.
+- Eine Option kann `data` mitbringen (z. B. eine Gebiets-ID, die der Upstream mit dem Listeneintrag liefert).
+  Kern und Oberfläche geben sie beim Auswählen unverändert zurück.
 - `kind: "error"` gibt es nur in der Adressauswahl. Beim Abruf wirft der Provider `ProviderError`.
 
 ## Zustand (`ProviderState`)

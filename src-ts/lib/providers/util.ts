@@ -28,6 +28,7 @@ export function toProviderError(err: unknown): ProviderError {
   const msg = err instanceof Error ? err.message : String(err);
   if (err instanceof SyntaxError) return new ProviderError("UPSTREAM_CHANGED", msg);
   if (/rejects this service key|status 401|status 403/i.test(msg)) return new ProviderError("KEY_REJECTED", msg);
+  if (/not found any more|re-select the address|does not resolve/i.test(msg)) return new ProviderError("NOT_FOUND", msg);
   // Network errors, timeouts and unexpected HTTP status: retried by the core with backoff (as before).
   return new ProviderError("NETWORK", msg);
 }
