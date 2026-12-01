@@ -254,6 +254,49 @@ switch ($action) {
         json_response(['success' => true]);
         break;
 
+    /* ---- Provider contract (generic; see docs/provider-contract.md) ---- */
+
+    case 'provider_info':
+        $output = run_api($node, $api_script, ['provider_info']);
+        echo $output ?: json_encode([]);
+        break;
+
+    case 'provider_step':
+        // req = { provider, state?, pick?, hint? } (JSON); validated again in the CLI.
+        $req = (string) ($_POST['req'] ?? '');
+        if ($req === '' || json_decode($req) === null) {
+            json_response(['kind' => 'error', 'code' => 'INVALID_STATE', 'message' => 'Missing or invalid request', 'retryable' => false, 'state' => new stdClass()]);
+        }
+        $output = run_api($node, $api_script, ['provider_step', abfallio_arg_b64_utf8($req)]);
+        echo $output ?: json_encode(['kind' => 'error', 'code' => 'NETWORK', 'message' => 'No response from provider_step', 'retryable' => true, 'state' => new stdClass()]);
+        break;
+
+    case 'provider_save':
+        $req = (string) ($_POST['req'] ?? '');
+        if ($req === '' || json_decode($req) === null) {
+            json_response(['success' => false, 'error' => 'Missing or invalid request']);
+        }
+        abfallio_ensure_plugin_config_dir($plugin_config);
+        $output = run_api($node, $api_script, ['provider_save', abfallio_arg_b64_utf8($req)]);
+        echo $output ?: json_encode(['success' => false, 'error' => 'No response from provider_save']);
+        break;
+
+    case 'provider_reset':
+        // Forget the saved state of a contract provider (providers.<id>); legacy providers have their own resets.
+        $id = (string) ($_POST['provider'] ?? '');
+        if (!preg_match('/^[a-z][a-z0-9_-]{1,31}$/', $id)) {
+            json_response(['success' => false, 'error' => 'Invalid provider']);
+        }
+        $config_file = $plugin_config . '/abfall.json';
+        abfallio_ensure_plugin_config_dir($plugin_config);
+        $config = file_exists($config_file) ? (json_decode(file_get_contents($config_file), true) ?: []) : [];
+        if (isset($config['providers']) && is_array($config['providers'])) {
+            unset($config['providers'][$id]);
+        }
+        file_put_contents($config_file, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        json_response(['success' => true]);
+        break;
+
     /* ---- AWIDO (cubefour) upstream ---- */
 
     case 'aw_customers':

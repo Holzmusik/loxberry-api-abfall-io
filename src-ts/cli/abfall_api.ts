@@ -44,6 +44,9 @@ import {
 import { refreshServiceMapToUserFile } from "../lib/service-map-refresh.js";
 import type { ProviderId } from "../lib/types.js";
 import { decodeShellQueryArg } from "../lib/shell-query-arg.js";
+import { findProvider } from "../lib/providers/registry.js";
+import { isProviderError } from "../lib/providers/types.js";
+import { configWithSavedState, parseStepRequest, providerInfos, runStep } from "../lib/providers/wire.js";
 import { searchServiceRegions } from "../lib/service-map.js";
 
 function printJson(data: unknown): void {
@@ -278,7 +281,7 @@ async function main(): Promise<void> {
 
   if (command === "set_provider") {
     const provider = args[0];
-    if (!["abfallio", "hausmuell", "muellabfuhr", "awido", "offizium"].includes(provider ?? "")) {
+    if (!provider || !findProvider(provider)) {
       printJson({ success: false, error: "Unknown provider" });
       process.exit(1);
     }
@@ -337,6 +340,39 @@ async function main(): Promise<void> {
     const existing = loadConfig();
     saveConfig({ ...existing, ...cfg });
     printJson({ success: true });
+    return;
+  }
+
+  if (command === "provider_info") {
+    printJson(providerInfos());
+    return;
+  }
+
+  if (command === "provider_step") {
+    // provider_step b64:{ provider, state?, pick?, hint? } → Step (contract), no state saved.
+    const raw = decodeShellQueryArg(args[0] ?? "");
+    try {
+      printJson(await runStep(parseStepRequest(raw ? JSON.parse(raw) : {})));
+    } catch (err) {
+      printJson({ kind: "error", code: isProviderError(err) ? err.code : "INVALID_STATE", message: String((err as Error).message ?? err), retryable: false, state: {} });
+      process.exit(1);
+    }
+    return;
+  }
+
+  if (command === "provider_save") {
+    // provider_save b64:{ provider, state } → saves a complete address and makes it the active source.
+    const raw = decodeShellQueryArg(args[0] ?? "");
+    try {
+      const req = raw ? (JSON.parse(raw) as { provider?: unknown; state?: unknown }) : {};
+      const p = typeof req.provider === "string" ? findProvider(req.provider) : undefined;
+      if (!p) throw new Error("Unknown data source.");
+      saveConfig(configWithSavedState(loadConfig(), p, req.state));
+      printJson({ success: true });
+    } catch (err) {
+      printJson({ success: false, error: String((err as Error).message ?? err) });
+      process.exit(1);
+    }
     return;
   }
 

@@ -35,6 +35,14 @@ $config = file_exists($config_file) ? (json_decode(file_get_contents($config_fil
 $location = $config['location'] ?? [];
 /* Upstream: api.abfall.io (default, also for configs from before the switch existed) or hausmuell.info */
 $provider = in_array(($config['provider'] ?? ''), ['hausmuell', 'muellabfuhr', 'awido', 'offizium'], true) ? $config['provider'] : 'abfallio';
+/* Contract providers without their own UI part (e.g. "ics"): config.providers.<id>, rendered generically by JS. */
+$providerIsGeneric = false;
+if (is_string($config['provider'] ?? null) && preg_match('/^[a-z][a-z0-9_-]{1,31}$/', $config['provider'])
+    && !in_array($config['provider'], ['abfallio', 'hausmuell', 'muellabfuhr', 'awido', 'offizium'], true)) {
+    $provider = $config['provider'];
+    $providerIsGeneric = true;
+}
+$genericStates = is_array($config['providers'] ?? null) ? $config['providers'] : [];
 $ofConfig = is_array($config['offizium'] ?? null) ? $config['offizium'] : [];
 $ofInstance = (string) ($ofConfig['instance'] ?? '');
 $ofCity = trim((string) (($ofConfig['city'] ?? [])['name'] ?? ''));
@@ -511,6 +519,10 @@ if (!$use_loxberry_frame) {
             'awido' => $awLocationLabel !== '',
             'offizium' => $ofLocationLabel !== '',
         ][$provider] ?? false;
+        // Contract providers (e.g. ics) have no operator key; they remember the district they were chosen for.
+        $genericState = $providerIsGeneric && is_array($genericStates[$provider] ?? null) ? $genericStates[$provider] : [];
+        $mapCurrentAgs = ($providerIsGeneric && !empty($genericState['url']) && preg_match('/^\d{5}$/', (string) ($genericState['ags'] ?? '')))
+            ? (string) $genericState['ags'] : '';
         $mapCurrentKey = !$mapHasAddress ? '' : ([
             'abfallio' => $serviceKey,
             'hausmuell' => (string) ($hmConfig['subdomain'] ?? ''),
@@ -520,7 +532,7 @@ if (!$use_loxberry_frame) {
         ][$provider] ?? '');
         ?>
         <details class="abfallio-map-box" id="abfallio-map-box" data-testid="abfallio-map-box" open
-                 data-provider="<?= htmlspecialchars((string) $provider) ?>" data-key="<?= htmlspecialchars($mapCurrentKey) ?>">
+                 data-provider="<?= htmlspecialchars((string) $provider) ?>" data-key="<?= htmlspecialchars($mapCurrentKey) ?>" data-ags="<?= htmlspecialchars($mapCurrentAgs) ?>">
             <summary><?= htmlspecialchars(AbfallioI18N::t('MAP', 'SECTION')) ?></summary>
             <p class="abfallio-map-intro"><?= htmlspecialchars(AbfallioI18N::t('MAP', 'INTRO')) ?></p>
             <div class="abfallio-map-layout">
@@ -751,6 +763,10 @@ if (!$use_loxberry_frame) {
                 <?= htmlspecialchars(AbfallioI18N::t('OFFIZIUM', 'INFO_TEXT')) ?>
             </div>
         </div>
+
+        <!-- Contract providers without an own UI part (e.g. calendar link): radios + sections built by abfallioGenericInit() -->
+        <div id="abfallio-generic-sections" data-active="<?= $providerIsGeneric ? htmlspecialchars($provider) : '' ?>"
+             data-states="<?= htmlspecialchars(json_encode((object) $genericStates, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>"></div>
 
         <!-- api.abfall.io: Entsorgungsregion zuerst, dann Straße -->
         <div id="abfallio-provider-abfallio" data-testid="abfallio-provider-abfallio" style="<?= $provider === 'abfallio' ? '' : 'display:none;' ?>">
@@ -1422,7 +1438,7 @@ var hmItems = [];
 var hmPortalsLoaded = false;
 
 function abfallioSetProvider(value) {
-    ['abfallio', 'hausmuell', 'muellabfuhr', 'awido', 'offizium'].forEach(function(p) {
+    ['abfallio', 'hausmuell', 'muellabfuhr', 'awido', 'offizium'].concat(abfallioGeneric.ids).forEach(function(p) {
         var el = document.getElementById('abfallio-provider-' + p);
         if (el) el.style.display = p === value ? '' : 'none';
     });
@@ -1440,6 +1456,7 @@ function abfallioSetProvider(value) {
     if (value === 'muellabfuhr') mfInit();
     if (value === 'awido') awInit();
     if (value === 'offizium') ofInit();
+    if (abfallioGeneric.infos[value]) abfallioGenericOpen(value);
     var cur = document.getElementById('abfallio-provider-current');
     if (cur) cur.textContent = tt('MAP', 'SRC_' + String(value).toUpperCase(), value);
     return saved;
@@ -1506,6 +1523,9 @@ function abfallioMapBuild(geo, cov) {
 function abfallioMapMarkCurrent() {
     var M = abfallioMap, box = document.getElementById('abfallio-map-box');
     var prov = box.getAttribute('data-provider') || '', key = (box.getAttribute('data-key') || '').toLowerCase();
+    // contract providers without operator key (calendar link) remember the district instead
+    var curAgs = box.getAttribute('data-ags') || '';
+    if (curAgs && M.paths[curAgs]) M.paths[curAgs].classList.add('cur');
     if (!key) return;
     M.ops.forEach(function(op) {
         if (op.provider !== prov || String(op.key).toLowerCase() !== key) return;
@@ -1649,6 +1669,20 @@ function abfallioMapSelect(ags, zoom, place) {
         none.className = 'abfallio-map-muted';
         none.textContent = tt('MAP', 'NO_SOURCE');
         info.appendChild(none);
+        // Many operators offer a calendar subscription: offer the generic calendar-link source.
+        var icsRow = document.createElement('div');
+        icsRow.className = 'abfallio-map-op';
+        var icsTxt = document.createElement('div');
+        icsTxt.className = 's';
+        icsTxt.textContent = tt('MAP', 'ICS_HINT');
+        var icsBtn = document.createElement('button');
+        icsBtn.type = 'button';
+        icsBtn.className = 'btn btn-secondary';
+        icsBtn.textContent = tt('MAP', 'BTN_ICS');
+        icsBtn.addEventListener('click', function() { abfallioMapChoose({ provider: 'ics', key: '', title: k.name, ags: ags }); });
+        icsRow.appendChild(icsTxt);
+        icsRow.appendChild(icsBtn);
+        info.appendChild(icsRow);
         return;
     }
     entries.forEach(function(e) {
@@ -1782,11 +1816,20 @@ function abfallioMapChoose(op) {
     var switched = !radio.checked;
     radio.checked = true;
     var saved = switched ? abfallioSetProvider(op.provider) : Promise.resolve(true);
-    var section = document.getElementById('abfallio-provider-' + op.provider);
     var done = function() {
-        showAlert('tab-location', tt('MAP', 'MSG_TAKEN').replace('%s', op.title), 'success');
+        var generic = !!abfallioGeneric.infos[op.provider];
+        showAlert('tab-location', tt('MAP', generic ? 'MSG_TAKEN_GENERIC' : 'MSG_TAKEN').replace('%s', op.title), 'success');
+        var section = document.getElementById('abfallio-provider-' + op.provider);
         if (section && section.scrollIntoView) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
+    if (abfallioGeneric.infos[op.provider]) {
+        // Contract provider (e.g. calendar link): open its steps with the district as hint.
+        saved.then(function() {
+            abfallioGenericOpen(op.provider, { ags: op.ags || M.sel || '', ort: op.title, operator: op.key || undefined });
+            done();
+        });
+        return;
+    }
     if (op.provider === 'abfallio') {
         // Sequential: set_provider and the region save both write the config file.
         saved.then(function() {
@@ -2497,12 +2540,277 @@ function ofReset() {
         .catch(function() { showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); });
 }
 
+/* ---- Contract providers without an own UI part (e.g. calendar link): one generic renderer ----
+ * Radios and sections are built from provider_info; every step comes from provider_step
+ * (kinds: choose, form, done, error - see docs/provider-contract.md). A new provider needs no UI code. */
+var abfallioGeneric = { infos: {}, ids: [], cur: null, seq: 0 };
+
+function abfallioGenericTitle(info) {
+    return tt('GENERIC', 'PROVIDER_' + String(info.id).toUpperCase(), info.title);
+}
+
+function abfallioGenericInit() {
+    var box = document.getElementById('abfallio-generic-sections');
+    if (!box) return;
+    abfallioGetJson({ action: 'provider_info' })
+        .then(function(list) {
+            if (!Array.isArray(list)) return;
+            var active = box.getAttribute('data-active') || '';
+            var radios = document.querySelector('.abfallio-provider-switch');
+            var help = radios ? radios.querySelector('small') : null;
+            list.filter(function(i) { return i && !i.legacy && /^[a-z][a-z0-9_-]{1,31}$/.test(i.id); }).forEach(function(info) {
+                abfallioGeneric.infos[info.id] = info;
+                abfallioGeneric.ids.push(info.id);
+                if (radios) {
+                    var lab = document.createElement('label');
+                    lab.style.cssText = 'display:flex; gap:0.5rem; align-items:flex-start; font-weight:normal; margin:0.2rem 0;';
+                    var inp = document.createElement('input');
+                    inp.type = 'radio';
+                    inp.name = 'abfallio-provider';
+                    inp.value = info.id;
+                    inp.checked = info.id === active;
+                    inp.style.cssText = 'width:auto; margin-top:0.3em;';
+                    inp.setAttribute('data-role', 'none');
+                    inp.addEventListener('change', function() { abfallioSetProvider(info.id); });
+                    var sp = document.createElement('span');
+                    sp.textContent = abfallioGenericTitle(info);
+                    lab.appendChild(inp);
+                    lab.appendChild(sp);
+                    radios.insertBefore(lab, help);
+                }
+                var sec = document.createElement('div');
+                sec.id = 'abfallio-provider-' + info.id;
+                sec.className = 'abfallio-generic';
+                sec.style.display = info.id === active ? '' : 'none';
+                var h = document.createElement('h3');
+                h.className = 'section-title';
+                h.style.cssText = 'margin-top:0; padding-top:0; border-top:none;';
+                h.textContent = abfallioGenericTitle(info);
+                var notes = document.createElement('p');
+                notes.className = 'abfallio-map-muted';
+                notes.style.marginBottom = '0.75rem';
+                notes.textContent = tt('GENERIC', 'NOTES_' + String(info.id).toUpperCase(), info.notes || '');
+                var step = document.createElement('div');
+                step.className = 'abfallio-generic-step';
+                var msg = document.createElement('div');
+                msg.className = 'abfallio-generic-msg';
+                msg.style.cssText = 'display:none; margin:0.5rem 0 0.75rem;';
+                var reset = document.createElement('button');
+                reset.type = 'button';
+                reset.className = 'btn btn-secondary';
+                reset.style.marginTop = '0.75rem';
+                reset.textContent = tt('GENERIC', 'BTN_RESET');
+                reset.addEventListener('click', function() { abfallioGenericReset(info.id); });
+                sec.appendChild(h);
+                sec.appendChild(notes);
+                sec.appendChild(step);
+                sec.appendChild(msg);
+                sec.appendChild(reset);
+                box.appendChild(sec);
+            });
+            if (active && abfallioGeneric.infos[active]) abfallioGenericOpen(active);
+        })
+        .catch(function() { /* generic providers unavailable: the classic sources still work */ });
+}
+
+function abfallioGenericSection(id) {
+    return document.getElementById('abfallio-provider-' + id);
+}
+
+function abfallioGenericMsg(id, text, color) {
+    var sec = abfallioGenericSection(id);
+    var el = sec ? sec.querySelector('.abfallio-generic-msg') : null;
+    if (!el) return;
+    if (!text) { el.style.display = 'none'; el.textContent = ''; return; }
+    el.style.display = 'block';
+    el.style.color = color || '#999';
+    el.textContent = text;
+}
+
+function abfallioGenericSavedState(id) {
+    try {
+        var all = JSON.parse(document.getElementById('abfallio-generic-sections').getAttribute('data-states') || '{}');
+        return all && all[id] ? all[id] : null;
+    } catch (e) { return null; }
+}
+
+/** Start (or reopen) the steps of a contract provider; hint comes from the map ({ ags, ort, operator }). */
+function abfallioGenericOpen(id, hint) {
+    var saved = abfallioGenericSavedState(id);
+    abfallioGeneric.cur = { id: id, hint: hint || null };
+    var req = { provider: id };
+    if (hint) req.hint = hint;
+    else if (saved) req.state = saved;
+    abfallioGenericRequest(req);
+}
+
+function abfallioGenericRequest(req) {
+    var my = ++abfallioGeneric.seq;
+    abfallioGenericMsg(req.provider, tt('HAUSMUELL', 'MSG_LOADING'));
+    abfallioPostForm({ action: 'provider_step', req: JSON.stringify(req) })
+        .then(function(step) {
+            if (my !== abfallioGeneric.seq) return; // a newer request superseded this one
+            abfallioGenericMsg(req.provider, '');
+            abfallioGenericRender(req.provider, step || { kind: 'error', code: 'NETWORK', message: '', state: req.state || {} });
+        })
+        .catch(function() {
+            if (my === abfallioGeneric.seq) abfallioGenericMsg(req.provider, tt('STATUS', 'MSG_CONNECTION_ERROR'), '#c62828');
+        });
+}
+
+function abfallioGenericNext(id, state, pick) {
+    var req = { provider: id, state: state || {} };
+    if (pick) req.pick = pick;
+    if (abfallioGeneric.cur && abfallioGeneric.cur.id === id && abfallioGeneric.cur.hint) req.hint = abfallioGeneric.cur.hint;
+    abfallioGenericRequest(req);
+}
+
+function abfallioGenericRender(id, step) {
+    var sec = abfallioGenericSection(id);
+    if (!sec) return;
+    var box = sec.querySelector('.abfallio-generic-step');
+    box.innerHTML = '';
+    var label = function(level, fallback) { return tt('GENERIC', 'LEVEL_' + String(level).toUpperCase(), fallback || level); };
+
+    if (step.kind === 'choose') {
+        var group = document.createElement('div');
+        group.className = 'form-group';
+        var lab = document.createElement('label');
+        lab.textContent = label(step.level, step.label);
+        var filter = document.createElement('input');
+        filter.type = 'text';
+        filter.setAttribute('data-role', 'none');
+        filter.placeholder = tt('HAUSMUELL', 'PLACEHOLDER_FILTER');
+        var list = document.createElement('div');
+        list.className = 'search-results';
+        list.style.cssText = 'display:block; max-height:320px; overflow-y:auto;';
+        var draw = function() {
+            var q = hmFold(filter.value.trim());
+            list.innerHTML = '';
+            (step.options || []).filter(function(o) { return q === '' || hmFold(o.name).indexOf(q) !== -1; }).forEach(function(o) {
+                var d = document.createElement('div');
+                d.className = 'search-result';
+                d.textContent = o.name + (o.hint ? ' (' + o.hint + ')' : '');
+                d.onclick = function() { abfallioGenericNext(id, step.state, { level: step.level, option: o }); };
+                list.appendChild(d);
+            });
+        };
+        filter.addEventListener('input', draw);
+        group.appendChild(lab);
+        if (step.searchable) group.appendChild(filter);
+        group.appendChild(list);
+        box.appendChild(group);
+        draw();
+        return;
+    }
+
+    if (step.kind === 'form') {
+        var inputs = {};
+        (step.fields || []).forEach(function(f) {
+            var g = document.createElement('div');
+            g.className = 'form-group';
+            var l = document.createElement('label');
+            l.textContent = label('FIELD_' + f.name, f.label);
+            var i = document.createElement('input');
+            i.type = 'text';
+            i.setAttribute('data-role', 'none');
+            i.autocomplete = 'off';
+            i.spellcheck = false;
+            i.placeholder = f.placeholder || '';
+            i.value = f.value || '';
+            i.style.fontFamily = f.type === 'url' ? 'ui-monospace, monospace' : '';
+            inputs[f.name] = i;
+            g.appendChild(l);
+            g.appendChild(i);
+            box.appendChild(g);
+        });
+        var go = document.createElement('button');
+        go.type = 'button';
+        go.className = 'btn btn-primary';
+        go.textContent = tt('GENERIC', 'BTN_CHECK');
+        go.addEventListener('click', function() {
+            var values = {};
+            Object.keys(inputs).forEach(function(k) { values[k] = inputs[k].value.trim(); });
+            abfallioGenericNext(id, step.state, { level: step.level, values: values });
+        });
+        box.appendChild(go);
+        return;
+    }
+
+    if (step.kind === 'done') {
+        var ok = document.createElement('div');
+        ok.className = 'selected-location';
+        ok.textContent = tt('GENERIC', 'DONE').replace('%s', step.summary || '');
+        var save = document.createElement('button');
+        save.type = 'button';
+        save.className = 'btn btn-primary';
+        save.textContent = tt('GENERIC', 'BTN_SAVE');
+        save.addEventListener('click', function() { abfallioGenericSave(id, step.state, save); });
+        var back = document.createElement('button');
+        back.type = 'button';
+        back.className = 'btn btn-secondary';
+        back.style.marginLeft = '0.5rem';
+        back.textContent = tt('GENERIC', 'BTN_CHANGE');
+        back.addEventListener('click', function() { abfallioGenericNext(id, step.state); });
+        box.appendChild(ok);
+        box.appendChild(save);
+        box.appendChild(back);
+        return;
+    }
+
+    // error
+    var err = document.createElement('div');
+    err.className = 'alert alert-error';
+    var text = tt('GENERIC', 'ERR_' + String(step.code || 'NETWORK'), step.message || '');
+    var url = step.state && typeof step.state.url === 'string' ? step.state.url : '';
+    if (step.code === 'NO_DATES' && url.indexOf('{YEAR}') === -1) text += ' ' + tt('GENERIC', 'HINT_YEAR');
+    err.textContent = text;
+    var retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn btn-secondary';
+    retry.textContent = tt('GENERIC', 'BTN_RETRY');
+    retry.addEventListener('click', function() { abfallioGenericNext(id, step.state); });
+    box.appendChild(err);
+    box.appendChild(retry);
+}
+
+function abfallioGenericSave(id, state, btn) {
+    var done = abfallioButtonBusy(btn);
+    abfallioPostForm({ action: 'provider_save', req: JSON.stringify({ provider: id, state: state }) })
+        .then(function(resp) {
+            done(!!(resp && resp.success));
+            if (resp && resp.success) {
+                showAlert('tab-location', tt('LOCATION', 'MSG_SAVED'), 'success');
+                setTimeout(function() {
+                    var u = new URL(window.location.href);
+                    u.searchParams.set('tab', 'status');
+                    u.searchParams.set('dofetch', '1');
+                    window.location.href = u.toString();
+                }, 800);
+            } else {
+                showAlert('tab-location', 'Error: ' + ((resp && resp.error) || 'Unknown'), 'error');
+            }
+        })
+        .catch(function() { done(false); showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); });
+}
+
+function abfallioGenericReset(id) {
+    if (!confirm(tt('GENERIC', 'CONFIRM_RESET'))) return;
+    abfallioPostForm({ action: 'provider_reset', provider: id })
+        .then(function(resp) {
+            if (resp && resp.success) window.location.reload();
+            else showAlert('tab-location', 'Error: ' + ((resp && resp.error) || 'Unknown'), 'error');
+        })
+        .catch(function() { showAlert('tab-location', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); });
+}
+
 (function providerAutoInit() {
     var pc = document.querySelector('.plugin-container');
     var at = (pc && pc.getAttribute('data-active-tab')) || 'status';
     var r = document.querySelector('input[name="abfallio-provider"]:checked');
     if (at !== 'location') return;
     abfallioMapInit();
+    abfallioGenericInit();
     if (!r) return;
     if (r.value === 'hausmuell') hmInit();
     if (r.value === 'muellabfuhr') mfInit();

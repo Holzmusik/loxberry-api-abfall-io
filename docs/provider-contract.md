@@ -128,7 +128,9 @@ npx tsx scripts/record-contract-fixture.mts <provider> <name> "<Titel>" [--opera
 
 0. Vertrag, Registry, Contract-Test (erledigt).
 1. Dünne Adapter um die fünf bestehenden Provider, ohne deren Innenleben umzuschreiben (erledigt).
-2. Generischer ICS-Provider auf einem **zusätzlichen** generischen Oberflächenpfad.
+2. Generischer ICS-Provider auf einem **zusätzlichen** generischen Oberflächenpfad (erledigt: `providers/ics.ts`,
+   Kernpfad für Provider ohne Altbrücke, CLI `provider_info|provider_step|provider_save`, ajax `provider_*`,
+   allgemeiner Renderer in `index.php`, Karte: graue Kreise → „Kalender-Link eintragen“).
 3. Jumomind (inkl. MyMüll) auf demselben Pfad.
 4. Die fünf alten Oberflächenteile nach und nach auf den generischen Pfad umziehen.
 5. Abdeckung aus `coverage()` erzeugen.
