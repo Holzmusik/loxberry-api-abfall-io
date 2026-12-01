@@ -1,5 +1,5 @@
 {
- "_comment": "Which data source covers which district (Kreis, AGS from BKG VG2500). 'part' = only these municipalities. Generated 2026-11-30 from the live place lists, hand-checked; edit by hand when sources change.",
+ "_comment": "GENERATED from data/coverage/<provider>.json by scripts/region-map/build-coverage.mjs - do not edit. Which operator covers which district (AGS, BKG VG2500); 'part' = only these municipalities. Derived from the providers' live place lists matched against the official municipality register, hand-checked.",
  "operators": [
   {
    "provider": "abfallio",
@@ -475,6 +475,405 @@
    "areas": [
     {
      "ags": "07138"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "d844c959fa3b5e77aaefe2fd14686546",
+   "title": "AVR Kommunal, Rhein-Neckar-Kreis",
+   "areas": [
+    {
+     "ags": "08226"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "1f1371466654fbe4e69725dc9f0bb223",
+   "title": "ALBA Berlin (nur Wertstofftonne)",
+   "areas": [
+    {
+     "ags": "11000"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "1d5df3c2a6f64f5636f2c471649a0e6c",
+   "title": "Abfallwirtschaft Landkreis Kitzingen",
+   "areas": [
+    {
+     "ags": "09675"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "254ef8a2f4aa7cd1bff7f372d5dcfc53",
+   "title": "Landkreis Ostallgäu",
+   "areas": [
+    {
+     "ags": "09777"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "58b436d539db805a4fadd93bb87b2693",
+   "title": "Landkreis Sigmaringen",
+   "areas": [
+    {
+     "ags": "08437"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "4f015b3440c907b8ed7d46fc0f09c02a",
+   "title": "Landratsamt Traunstein",
+   "areas": [
+    {
+     "ags": "09189"
+    }
+   ]
+  },
+  {
+   "provider": "abfallio",
+   "key": "30f9958cb64ca47a83f40e0a738ddea0",
+   "title": "Landkreis Rottweil",
+   "areas": [
+    {
+     "ags": "08325"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "zew2",
+   "title": "Städteregion Aachen und Kreis Düren (ZEW / AWA)",
+   "areas": [
+    {
+     "ags": "05334"
+    },
+    {
+     "ags": "05358"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "bav",
+   "title": "Bergischer Abfallwirtschaftsverband (BAV)",
+   "areas": [
+    {
+     "ags": "05374",
+     "part": [
+      "Engelskirchen",
+      "Hückeswagen",
+      "Lindlar",
+      "Morsbach",
+      "Nümbrecht",
+      "Radevormwald",
+      "Reichshof"
+     ]
+    },
+    {
+     "ags": "05378",
+     "part": [
+      "Burscheid",
+      "Kürten",
+      "Leichlingen",
+      "Odenthal",
+      "Overath",
+      "Wermelskirchen"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "coe",
+   "title": "Kreis Coesfeld",
+   "areas": [
+    {
+     "ags": "05558"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "wml2",
+   "title": "Westmünsterland (EGW)",
+   "areas": [
+    {
+     "ags": "05554"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "krwaf",
+   "title": "Kreise Warendorf und Gütersloh (AWG / GEG)",
+   "areas": [
+    {
+     "ags": "05570"
+    },
+    {
+     "ags": "05754"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "krhs",
+   "title": "Kreis Heinsberg",
+   "areas": [
+    {
+     "ags": "05370"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "pi",
+   "title": "Kreis Pinneberg",
+   "areas": [
+    {
+     "ags": "01056"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "unna",
+   "title": "Kreis Unna (GWA)",
+   "areas": [
+    {
+     "ags": "05978"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "viersen",
+   "title": "Kreis Viersen",
+   "areas": [
+    {
+     "ags": "05166"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "awvlippe",
+   "title": "Abfallwirtschaftsverband Lippe",
+   "areas": [
+    {
+     "ags": "05766"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "aachen",
+   "title": "Stadt Aachen",
+   "areas": [
+    {
+     "ags": "05334",
+     "part": [
+      "Aachen"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "aw-bgl2",
+   "title": "Bergisch Gladbach",
+   "areas": [
+    {
+     "ags": "05378",
+     "part": [
+      "Bergisch Gladbach"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "din",
+   "title": "Dinslaken",
+   "areas": [
+    {
+     "ags": "05170",
+     "part": [
+      "Dinslaken"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "dorsten",
+   "title": "Stadt Dorsten",
+   "areas": [
+    {
+     "ags": "05562",
+     "part": [
+      "Dorsten"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "hlv",
+   "title": "Halver",
+   "areas": [
+    {
+     "ags": "05962",
+     "part": [
+      "Halver"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "kronberg",
+   "title": "Kronberg im Taunus",
+   "areas": [
+    {
+     "ags": "06434",
+     "part": [
+      "Kronberg im Taunus"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "nds",
+   "title": "Stadt Norderstedt",
+   "areas": [
+    {
+     "ags": "01060",
+     "part": [
+      "Norderstedt"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "stl",
+   "title": "Lüdenscheid (STL)",
+   "areas": [
+    {
+     "ags": "05962",
+     "part": [
+      "Lüdenscheid"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "cux",
+   "title": "Stadt Cuxhaven",
+   "areas": [
+    {
+     "ags": "03352",
+     "part": [
+      "Cuxhaven"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "kranenburg",
+   "title": "Gemeinde Kranenburg",
+   "areas": [
+    {
+     "ags": "05154",
+     "part": [
+      "Kranenburg"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "portawestfalica",
+   "title": "Stadt Porta Westfalica",
+   "areas": [
+    {
+     "ags": "05770",
+     "part": [
+      "Porta Westfalica"
+     ]
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "nuernberg",
+   "title": "Stadt Nürnberg",
+   "areas": [
+    {
+     "ags": "09564"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "cottbus",
+   "title": "Stadt Cottbus",
+   "areas": [
+    {
+     "ags": "12052"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "muelheim",
+   "title": "Mülheim an der Ruhr (MHEG)",
+   "areas": [
+    {
+     "ags": "05117"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "solingen",
+   "title": "Stadt Solingen",
+   "areas": [
+    {
+     "ags": "05122"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "oberhausen",
+   "title": "Oberhausen (WBO)",
+   "areas": [
+    {
+     "ags": "05119"
+    }
+   ]
+  },
+  {
+   "provider": "abfallnavi",
+   "key": "frankenthal",
+   "title": "Stadt Frankenthal (Pfalz)",
+   "areas": [
+    {
+     "ags": "07311"
     }
    ]
   },
@@ -1064,156 +1463,6 @@
    ]
   },
   {
-   "provider": "muellabfuhr",
-   "key": "7",
-   "title": "Landkreis Hildburghausen",
-   "areas": [
-    {
-     "ags": "16069"
-    }
-   ]
-  },
-  {
-   "provider": "muellabfuhr",
-   "key": "31",
-   "title": "Landkreis Wittenberg",
-   "areas": [
-    {
-     "ags": "15091"
-    }
-   ]
-  },
-  {
-   "provider": "muellabfuhr",
-   "key": "40",
-   "title": "Burgenlandkreis",
-   "areas": [
-    {
-     "ags": "15084"
-    }
-   ]
-  },
-  {
-   "provider": "muellabfuhr",
-   "key": "39",
-   "title": "Dessau-Roßlau",
-   "areas": [
-    {
-     "ags": "15001"
-    }
-   ]
-  },
-  {
-   "provider": "muellabfuhr",
-   "key": "194",
-   "title": "Weimarer Land",
-   "areas": [
-    {
-     "ags": "16071"
-    }
-   ]
-  },
-  {
-   "provider": "muellabfuhr",
-   "key": "12",
-   "title": "Landkreis Sömmerda",
-   "areas": [
-    {
-     "ags": "16068"
-    }
-   ]
-  },
-  {
-   "provider": "muellabfuhr",
-   "key": "35",
-   "title": "Saalekreis",
-   "areas": [
-    {
-     "ags": "15088"
-    }
-   ]
-  },
-  {
-   "provider": "offizium",
-   "key": "rhoen-grabfeld",
-   "title": "Landkreis Rhön-Grabfeld",
-   "areas": [
-    {
-     "ags": "09673"
-    }
-   ]
-  },
-  {
-   "provider": "abfallio",
-   "key": "d844c959fa3b5e77aaefe2fd14686546",
-   "title": "AVR Kommunal, Rhein-Neckar-Kreis",
-   "areas": [
-    {
-     "ags": "08226"
-    }
-   ]
-  },
-  {
-   "provider": "abfallio",
-   "key": "1f1371466654fbe4e69725dc9f0bb223",
-   "title": "ALBA Berlin (nur Wertstofftonne)",
-   "areas": [
-    {
-     "ags": "11000"
-    }
-   ]
-  },
-  {
-   "provider": "abfallio",
-   "key": "1d5df3c2a6f64f5636f2c471649a0e6c",
-   "title": "Abfallwirtschaft Landkreis Kitzingen",
-   "areas": [
-    {
-     "ags": "09675"
-    }
-   ]
-  },
-  {
-   "provider": "abfallio",
-   "key": "254ef8a2f4aa7cd1bff7f372d5dcfc53",
-   "title": "Landkreis Ostallgäu",
-   "areas": [
-    {
-     "ags": "09777"
-    }
-   ]
-  },
-  {
-   "provider": "abfallio",
-   "key": "58b436d539db805a4fadd93bb87b2693",
-   "title": "Landkreis Sigmaringen",
-   "areas": [
-    {
-     "ags": "08437"
-    }
-   ]
-  },
-  {
-   "provider": "abfallio",
-   "key": "4f015b3440c907b8ed7d46fc0f09c02a",
-   "title": "Landratsamt Traunstein",
-   "areas": [
-    {
-     "ags": "09189"
-    }
-   ]
-  },
-  {
-   "provider": "abfallio",
-   "key": "30f9958cb64ca47a83f40e0a738ddea0",
-   "title": "Landkreis Rottweil",
-   "areas": [
-    {
-     "ags": "08325"
-    }
-   ]
-  },
-  {
    "provider": "jumomind",
    "key": "aoe",
    "title": "Landkreis Altötting",
@@ -1677,335 +1926,6 @@
    ]
   },
   {
-   "provider": "abfallnavi",
-   "key": "zew2",
-   "title": "Städteregion Aachen und Kreis Düren (ZEW / AWA)",
-   "areas": [
-    {
-     "ags": "05334"
-    },
-    {
-     "ags": "05358"
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "bav",
-   "title": "Bergischer Abfallwirtschaftsverband (BAV)",
-   "areas": [
-    {
-     "ags": "05374",
-     "part": [
-      "Engelskirchen",
-      "Hückeswagen",
-      "Lindlar",
-      "Morsbach",
-      "Nümbrecht",
-      "Radevormwald",
-      "Reichshof"
-     ]
-    },
-    {
-     "ags": "05378",
-     "part": [
-      "Burscheid",
-      "Kürten",
-      "Leichlingen",
-      "Odenthal",
-      "Overath",
-      "Wermelskirchen"
-     ]
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "coe",
-   "title": "Kreis Coesfeld",
-   "areas": [
-    {
-     "ags": "05558"
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "wml2",
-   "title": "Westmünsterland (EGW)",
-   "areas": [
-    {
-     "ags": "05554"
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "krwaf",
-   "title": "Kreise Warendorf und Gütersloh (AWG / GEG)",
-   "areas": [
-    {
-     "ags": "05570"
-    },
-    {
-     "ags": "05754"
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "krhs",
-   "title": "Kreis Heinsberg",
-   "areas": [
-    {
-     "ags": "05370"
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "pi",
-   "title": "Kreis Pinneberg",
-   "areas": [
-    {
-     "ags": "01056"
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "unna",
-   "title": "Kreis Unna (GWA)",
-   "areas": [
-    {
-     "ags": "05978"
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "viersen",
-   "title": "Kreis Viersen",
-   "areas": [
-    {
-     "ags": "05166"
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "awvlippe",
-   "title": "Abfallwirtschaftsverband Lippe",
-   "areas": [
-    {
-     "ags": "05766"
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "aachen",
-   "title": "Stadt Aachen",
-   "areas": [
-    {
-     "ags": "05334",
-     "part": [
-      "Aachen"
-     ]
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "aw-bgl2",
-   "title": "Bergisch Gladbach",
-   "areas": [
-    {
-     "ags": "05378",
-     "part": [
-      "Bergisch Gladbach"
-     ]
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "din",
-   "title": "Dinslaken",
-   "areas": [
-    {
-     "ags": "05170",
-     "part": [
-      "Dinslaken"
-     ]
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "dorsten",
-   "title": "Stadt Dorsten",
-   "areas": [
-    {
-     "ags": "05562",
-     "part": [
-      "Dorsten"
-     ]
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "hlv",
-   "title": "Halver",
-   "areas": [
-    {
-     "ags": "05962",
-     "part": [
-      "Halver"
-     ]
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "kronberg",
-   "title": "Kronberg im Taunus",
-   "areas": [
-    {
-     "ags": "06434",
-     "part": [
-      "Kronberg im Taunus"
-     ]
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "nds",
-   "title": "Stadt Norderstedt",
-   "areas": [
-    {
-     "ags": "01060",
-     "part": [
-      "Norderstedt"
-     ]
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "stl",
-   "title": "Lüdenscheid (STL)",
-   "areas": [
-    {
-     "ags": "05962",
-     "part": [
-      "Lüdenscheid"
-     ]
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "cux",
-   "title": "Stadt Cuxhaven",
-   "areas": [
-    {
-     "ags": "03352",
-     "part": [
-      "Cuxhaven"
-     ]
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "kranenburg",
-   "title": "Gemeinde Kranenburg",
-   "areas": [
-    {
-     "ags": "05154",
-     "part": [
-      "Kranenburg"
-     ]
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "portawestfalica",
-   "title": "Stadt Porta Westfalica",
-   "areas": [
-    {
-     "ags": "05770",
-     "part": [
-      "Porta Westfalica"
-     ]
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "nuernberg",
-   "title": "Stadt Nürnberg",
-   "areas": [
-    {
-     "ags": "09564"
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "cottbus",
-   "title": "Stadt Cottbus",
-   "areas": [
-    {
-     "ags": "12052"
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "muelheim",
-   "title": "Mülheim an der Ruhr (MHEG)",
-   "areas": [
-    {
-     "ags": "05117"
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "solingen",
-   "title": "Stadt Solingen",
-   "areas": [
-    {
-     "ags": "05122"
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "oberhausen",
-   "title": "Oberhausen (WBO)",
-   "areas": [
-    {
-     "ags": "05119"
-    }
-   ]
-  },
-  {
-   "provider": "abfallnavi",
-   "key": "frankenthal",
-   "title": "Stadt Frankenthal (Pfalz)",
-   "areas": [
-    {
-     "ags": "07311"
-    }
-   ]
-  },
-  {
    "provider": "lobbe",
    "key": "1",
    "title": "Lobbe (Hessen)",
@@ -2084,6 +2004,86 @@
       "Rüthen",
       "Warstein"
      ]
+    }
+   ]
+  },
+  {
+   "provider": "muellabfuhr",
+   "key": "7",
+   "title": "Landkreis Hildburghausen",
+   "areas": [
+    {
+     "ags": "16069"
+    }
+   ]
+  },
+  {
+   "provider": "muellabfuhr",
+   "key": "31",
+   "title": "Landkreis Wittenberg",
+   "areas": [
+    {
+     "ags": "15091"
+    }
+   ]
+  },
+  {
+   "provider": "muellabfuhr",
+   "key": "40",
+   "title": "Burgenlandkreis",
+   "areas": [
+    {
+     "ags": "15084"
+    }
+   ]
+  },
+  {
+   "provider": "muellabfuhr",
+   "key": "39",
+   "title": "Dessau-Roßlau",
+   "areas": [
+    {
+     "ags": "15001"
+    }
+   ]
+  },
+  {
+   "provider": "muellabfuhr",
+   "key": "194",
+   "title": "Weimarer Land",
+   "areas": [
+    {
+     "ags": "16071"
+    }
+   ]
+  },
+  {
+   "provider": "muellabfuhr",
+   "key": "12",
+   "title": "Landkreis Sömmerda",
+   "areas": [
+    {
+     "ags": "16068"
+    }
+   ]
+  },
+  {
+   "provider": "muellabfuhr",
+   "key": "35",
+   "title": "Saalekreis",
+   "areas": [
+    {
+     "ags": "15088"
+    }
+   ]
+  },
+  {
+   "provider": "offizium",
+   "key": "rhoen-grabfeld",
+   "title": "Landkreis Rhön-Grabfeld",
+   "areas": [
+    {
+     "ags": "09673"
     }
    ]
   }

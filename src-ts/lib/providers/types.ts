@@ -151,14 +151,6 @@ export interface LocationHint {
   ags?: string;
 }
 
-/** One operator of a provider and the districts it covers (for the region map). */
-export interface CoverageOperator {
-  /** Same value as LocationHint.operator. */
-  key: string;
-  title: string;
-  areas: { ags: string; part?: string[] }[];
-}
-
 /**
  * Bridge to the config layout used before the contract existed. Only the five original providers
  * have one; it keeps configs readable AND keeps writing the old fields, so an older plugin version
@@ -191,8 +183,6 @@ export interface Provider {
   /** Download the calendar for a complete state. Throws ProviderError (NO_DATES, NETWORK, …). */
   fetch(state: ProviderState, ctx: FetchContext): Promise<FetchResult>;
 
-  /** Operators with their districts, for the region map (optional). */
-  coverage?(): CoverageOperator[];
   /**
    * Operator of a (saved) state, as used for LocationHint.operator and the region map
    * (e.g. AWIDO customer, abfall.io key). Undefined for providers without operators (calendar link).

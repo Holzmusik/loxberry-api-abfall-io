@@ -9,6 +9,7 @@
     "prepare": "husky",
     "build": "node ./scripts/build-bundle.mjs && node ./scripts/mirror-bin-dist.mjs",
     "build:icons": "node ./scripts/resize-plugin-icons.mjs",
+    "build:coverage": "node ./scripts/region-map/build-coverage.mjs",
     "build:tsc": "npm run typecheck",
     "clean": "node -e \"import('node:fs').then(m=>{m.rmSync('dist-node',{recursive:true,force:true});m.rmSync('bin/dist-node',{recursive:true,force:true});})\"",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test-e2e/tsconfig.json --noEmit",

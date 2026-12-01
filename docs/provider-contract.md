@@ -85,8 +85,16 @@ fetch(state, { now, log, signal?, http? }) → { ics, state?, meta? }
 
 ## Karte
 
-`coverage()` liefert die Betreiber eines Providers mit ihren Kreisen (AGS, bei Teilabdeckung mit `part`).
-Bis das umgestellt ist, steht die Abdeckung in `webfrontend/htmlauth/region-coverage.json`.
+Welche Betreiber welche Kreise abdecken, steht pro Provider in `data/coverage/<id>.json`:
+
+```json
+{ "provider": "<id>", "operators": [{ "key": "<wie LocationHint.operator>", "title": "…",
+  "areas": [{ "ags": "<Kreisschlüssel>", "part": ["nur diese Gemeinden"] }] }] }
+```
+
+`npm run build:coverage` fügt die Dateien zu `webfrontend/htmlauth/region-coverage.json` zusammen (die Karte lädt nur
+diese). Ein Test schlägt fehl, wenn die zusammengefügte Datei nicht aktuell ist. `key` muss ein Betreiber sein, den der
+Provider über `hint.operator` annimmt, und `operatorKey()` muss ihn für eine gespeicherte Adresse zurückgeben.
 
 ## Neuer Provider: Checkliste
 
@@ -94,7 +102,7 @@ Bis das umgestellt ist, steht die Abdeckung in `webfrontend/htmlauth/region-cove
 2. Eintrag in `PROVIDERS` in `providers/registry.ts`.
 3. Aufgezeichnete Antworten in `test-ts/providers/fixtures/` (nur öffentliche Beispieladressen),
    eingetragen in `CONTRACT_FIXTURES`. Der Contract-Test läuft dann automatisch und schlägt fehl, wenn sie fehlen.
-4. Abdeckung über `coverage()` oder Eintrag in `region-coverage.json`.
+4. Abdeckung in `data/coverage/<id>.json`, dann `npm run build:coverage`.
 5. Zeile in der Providertabelle der README.
 
 Kern, Oberfläche und CLI müssen dafür nicht geändert werden (ab Phase 2; bis dahin laufen die fünf
@@ -134,4 +142,4 @@ npx tsx scripts/record-contract-fixture.mts <provider> <name> "<Titel>" [--opera
 3. Jumomind (inkl. MyMüll), AbfallNavi und Lobbe auf demselben Pfad (erledigt).
 4. Die fünf alten Oberflächenteile auf den generischen Pfad umziehen (erledigt: alle Datenquellen laufen über einen
    Renderer; `provider_current` liefert die gespeicherte Adresse, `operatorKey()` den Betreiber für „Ändern“ und Karte).
-5. Abdeckung aus `coverage()` erzeugen.
+5. Abdeckung pro Provider in `data/coverage/<id>.json`, zusammengeführt per `npm run build:coverage` (erledigt).

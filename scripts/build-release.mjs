@@ -73,6 +73,8 @@ const excludes = [
   /^test\.csv$/,
   /^tmp-.*\.html$/,
   /^data\/(credentials\.json|abfall_data\.json|abfall\.log)$/,
+  /* per-provider coverage sources; the plugin ships the merged webfrontend/htmlauth/region-coverage.json */
+  /^data\/coverage\//,
   /\.pyc$/,
   /^\.agent-tools\//,
 ];

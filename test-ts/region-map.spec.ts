@@ -20,6 +20,11 @@ describe("region map (Location tab)", () => {
   const serviceMap = read("data/abfallio-service-map.json") as { service_id: string }[];
   const agsSet = new Set(geo.kreise.map((k) => k.ags));
 
+  it("region-coverage.json is up to date with data/coverage/<provider>.json (npm run build:coverage)", async () => {
+    const { buildCoverage } = (await import("../scripts/region-map/build-coverage.mjs")) as { buildCoverage: () => unknown };
+    expect(JSON.parse(JSON.stringify(buildCoverage()))).to.deep.equal(cov);
+  });
+
   it("has every German district with path data", () => {
     expect(geo.kreise.length).to.be.at.least(395);
     expect(agsSet.size).to.equal(geo.kreise.length);
