@@ -131,7 +131,7 @@ async function main(): Promise<void> {
       const { path: stored, info } = importCaFile(src, resolvePaths().configDir);
       const cfg = loadConfig();
       saveConfig({ ...cfg, mqtt: { ...(cfg.mqtt ?? {}), tls_ca_file: stored } });
-      printJson({ success: true, path: stored, info, suggested_servername: suggestServername(host, info.names) });
+      printJson({ success: true, path: stored, info, suggested_servername: info.is_ca ? "" : suggestServername(host, info.names) });
     } catch (err) {
       const code = err instanceof Error ? err.message : String(err);
       printJson({ success: false, code: code === "too_large" ? "too_large" : "not_a_certificate" });

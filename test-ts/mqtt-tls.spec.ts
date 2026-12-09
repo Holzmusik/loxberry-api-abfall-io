@@ -162,6 +162,36 @@ describe("MQTT connection test: error kinds from real TLS handshakes", function 
     expect(r.kind).to.equal("refused");
   });
 
+  it("LoxBerry setup: CA uploaded, broker certificate signed by it, connection via IP", async () => {
+    // Server presents a leaf for "loxberry2" signed by "LoxBerry MQTT CA"; the user uploaded only the CA.
+    const leafServer = tls.createServer(
+      { key: fs.readFileSync(path.join(fixtures, "tls-leaf.key")), cert: fs.readFileSync(path.join(fixtures, "tls-leaf.crt")) },
+      (s) => s.end(),
+    );
+    leafServer.on("tlsClientError", () => undefined);
+    await new Promise<void>((r) => leafServer.listen(0, "127.0.0.1", () => r()));
+    const port = (leafServer.address() as net.AddressInfo).port;
+    try {
+      const d = path.join(fixtures, "config");
+      fs.mkdirSync(d, { recursive: true });
+      const { path: ca, info } = importCaFile(path.join(fixtures, "tls-ca.crt"), d);
+      expect(info.is_ca).to.equal(true);
+      expect(info.subject).to.equal("LoxBerry MQTT CA");
+      // CA names are never offered as certificate name
+      expect(suggestServername("127.0.0.1", [info.subject])).to.equal("");
+
+      const base = { host: "127.0.0.1", port, tls: true, tls_ca_file: ca, use_loxberry_broker: false };
+      const first = await testMqttConnection(base, lbhome, defaultConnect);
+      expect(first.kind).to.equal("tls_name");
+      expect(first.suggested_servername).to.equal("loxberry2"); // from the broker's own certificate
+
+      const second = await testMqttConnection({ ...base, tls_servername: first.suggested_servername }, lbhome, defaultConnect);
+      expect(second.kind).to.not.match(/^tls_/); // trusted via the CA, name matches
+    } finally {
+      leafServer.close();
+    }
+  });
+
   it("broker rejects the login → auth", () => {
     expect(classifyConnectionError(Object.assign(new Error("Connection refused: Bad username or password"), { code: 4 }), false)).to.equal("auth");
     expect(classifyConnectionError(Object.assign(new Error("Connection refused: Not authorized"), { code: 5 }), true)).to.equal("auth");

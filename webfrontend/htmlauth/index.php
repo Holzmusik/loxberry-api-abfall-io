@@ -683,6 +683,7 @@ if (!$use_loxberry_frame) {
                 <input type="file" id="mqtt-ca-file" accept=".crt,.pem,.cer,.der,.ca-bundle" style="display:none;" onchange="abfallioCaUpload(this)">
                 <button type="button" class="btn" id="btn-mqtt-ca-upload" onclick="document.getElementById('mqtt-ca-file').click()"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'BTN_MQTT_CA_UPLOAD')) ?></button>
                 <button type="button" class="btn" id="btn-mqtt-ca-remove" onclick="abfallioCaRemove(this)"<?= $mqttTlsCa === '' ? ' style="display:none;"' : '' ?>><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'BTN_MQTT_CA_REMOVE')) ?></button>
+                <div id="mqtt-ca-msg" class="alert" style="display:none; margin-top:6px;"></div>
                 <small style="display:block;"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'HELP_MQTT_TLS_CA')) ?></small>
             </div>
             <div class="form-group">
@@ -708,6 +709,7 @@ if (!$use_loxberry_frame) {
 
         <button class="btn btn-primary" id="btn-save-settings" onclick="saveSettings(null, null, this)"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'BTN_SAVE')) ?></button>
         <button class="btn" id="btn-mqtt-test" onclick="abfallioMqttTest(this)"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'BTN_MQTT_TEST')) ?></button>
+        <div id="mqtt-test-result" class="alert" style="display:none; margin-top:8px;"></div>
 
         <h3 class="section-title"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'SECTION_LOXONE')) ?></h3>
 
@@ -1781,6 +1783,17 @@ function abfallioResetFilter(btn) {
 
 /* ---- MQTT TLS certificate: upload, summary, removal; connection test ---- */
 
+/** Message right below the button that caused it; stays until the next action (alerts at the top scroll out of view). */
+function abfallioInlineMsg(id, text, type) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (!text) { el.style.display = 'none'; el.textContent = ''; return; }
+    el.className = 'alert alert-' + type;
+    el.textContent = text;
+    el.style.display = '';
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
 function abfallioCaRender(path, info) {
     var box = document.getElementById('mqtt-ca-info');
     var rm = document.getElementById('btn-mqtt-ca-remove');
@@ -1796,7 +1809,8 @@ function abfallioCaRender(path, info) {
         return;
     }
     var lines = [
-        tt('SETTINGS', 'MQTT_CA_FOR').replace('%s', info.names && info.names.length ? info.names.join(', ') : info.subject),
+        info.is_ca ? tt('SETTINGS', 'MQTT_CA_AUTHORITY').replace('%s', info.subject)
+            : tt('SETTINGS', 'MQTT_CA_FOR').replace('%s', info.names && info.names.length ? info.names.join(', ') : info.subject),
         tt('SETTINGS', 'MQTT_CA_VALID').replace('%s', info.valid_to) +
             (info.expired ? ' – ' + tt('SETTINGS', 'MQTT_CA_EXPIRED') : ''),
         info.self_signed ? tt('SETTINGS', 'MQTT_CA_SELF_SIGNED') : tt('SETTINGS', 'MQTT_CA_ISSUED_BY').replace('%s', info.issuer)
@@ -1816,6 +1830,7 @@ function abfallioCaUpload(input) {
     if (!input.files || !input.files[0]) return;
     var btn = document.getElementById('btn-mqtt-ca-upload');
     var done = abfallioButtonBusy(btn);
+    abfallioInlineMsg('mqtt-ca-msg', '');
     var fd = new FormData();
     fd.append('action', 'mqtt_ca_upload');
     fd.append('host', document.getElementById('mqtt-host').value);
@@ -1828,7 +1843,7 @@ function abfallioCaUpload(input) {
                 done(false);
                 var key = resp && resp.code === 'too_large' ? 'MQTT_CA_ERR_TOO_LARGE'
                     : (resp && resp.code === 'not_a_certificate' ? 'MQTT_CA_ERR_NOT_CERT' : 'MQTT_CA_ERR_UPLOAD');
-                showAlert('tab-settings', tt('SETTINGS', key), 'error');
+                abfallioInlineMsg('mqtt-ca-msg', tt('SETTINGS', key), 'error');
                 return;
             }
             done(true);
@@ -1839,31 +1854,37 @@ function abfallioCaUpload(input) {
                 sn.value = resp.suggested_servername;
                 msg += ' ' + tt('SETTINGS', 'MQTT_CA_SERVERNAME_SET').replace('%s', resp.suggested_servername);
             }
-            showAlert('tab-settings', msg, 'success');
+            abfallioInlineMsg('mqtt-ca-msg', msg, 'success');
         })
         .catch(function() {
             input.value = '';
             done(false);
-            showAlert('tab-settings', tt('SETTINGS', 'MQTT_CA_ERR_UPLOAD'), 'error');
+            abfallioInlineMsg('mqtt-ca-msg', tt('SETTINGS', 'MQTT_CA_ERR_UPLOAD'), 'error');
         });
 }
 
 function abfallioCaRemove(btn) {
     if (!confirm(tt('SETTINGS', 'MQTT_CA_CONFIRM_REMOVE'))) return;
     abfallioPostForm({ action: 'mqtt_ca_remove' })
-        .then(function() { abfallioCaRender('', null); })
-        .catch(function() { showAlert('tab-settings', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); });
+        .then(function() { abfallioCaRender('', null); abfallioInlineMsg('mqtt-ca-msg', ''); })
+        .catch(function() { abfallioInlineMsg('mqtt-ca-msg', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error'); });
 }
 
 /** Save the form first (the test uses the saved settings), then connect once. */
-function abfallioMqttTest(btn) {
+function abfallioMqttTest(btn, retried) {
     var done = abfallioButtonBusy(btn);
+    abfallioInlineMsg('mqtt-test-result', tt('SETTINGS', 'MQTT_TEST_RUNNING'), 'info');
     saveSettings('tab-settings', function() {
         abfallioFetchWithTimeout({ action: 'mqtt_test' }, 30000)
             .then(function(r) {
                 if (r && r.ok) {
                     done(true);
-                    showAlert('tab-settings', tt('SETTINGS', 'MQTT_TEST_OK').replace('%s', r.broker), 'success');
+                    var okMsg = tt('SETTINGS', 'MQTT_TEST_OK').replace('%s', r.broker);
+                    var snOk = document.getElementById('mqtt-tls-servername');
+                    if (retried && snOk && snOk.value) {
+                        okMsg += ' ' + tt('SETTINGS', 'MQTT_TEST_SERVERNAME_AUTO').replace('%s', snOk.value);
+                    }
+                    abfallioInlineMsg('mqtt-test-result', okMsg, 'success');
                     return;
                 }
                 done(false);
@@ -1873,16 +1894,24 @@ function abfallioMqttTest(btn) {
                 var sn = document.getElementById('mqtt-tls-servername');
                 if (r && r.suggested_servername && sn) {
                     sn.value = r.suggested_servername;
+                    if (!retried) {
+                        // Certificate is issued for another name: enter it, save and test once more by itself.
+                        abfallioMqttTest(btn, true);
+                        return;
+                    }
                     msg += ' ' + tt('SETTINGS', 'MQTT_CA_SERVERNAME_SET').replace('%s', r.suggested_servername);
                 }
                 if (r && r.message) msg += ' (' + r.message + ')';
-                showAlert('tab-settings', msg, 'error');
+                abfallioInlineMsg('mqtt-test-result', msg, 'error');
             })
             .catch(function() {
                 done(false);
-                showAlert('tab-settings', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error');
+                abfallioInlineMsg('mqtt-test-result', tt('STATUS', 'MSG_CONNECTION_ERROR'), 'error');
             });
-    }, null, function() { done(false); });
+    }, null, function(err) {
+        done(false);
+        abfallioInlineMsg('mqtt-test-result', tt('SETTINGS', 'MQTT_TEST_SAVE_FAILED') + (err ? ' ' + err : ''), 'error');
+    });
 }
 
 document.addEventListener('DOMContentLoaded', abfallioCaLoad);
@@ -1939,7 +1968,7 @@ function saveSettings(alertTab, onSuccess, btn, onFail) {
                     err = tt('SETTINGS', 'MSG_SERVICE_KEY_INVALID');
                 }
                 showAlert(tab, 'Error: ' + err, 'error');
-                if (typeof onFail === 'function') onFail();
+                if (typeof onFail === 'function') onFail(err);
             }
         })
         .catch(function() {

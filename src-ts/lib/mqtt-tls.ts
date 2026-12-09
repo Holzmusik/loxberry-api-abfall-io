@@ -96,12 +96,25 @@ export function hostMatchesCertificate(host: string, names: string[]): boolean {
 }
 
 /**
- * Certificate name to verify against when the broker host does not appear in the certificate:
- * the first DNS name of the certificate. Empty when the host matches (nothing to set).
+ * Certificate name to verify against when the broker host does not appear in the (broker) certificate:
+ * its first DNS name. Empty when the host matches (nothing to set). Never use the names of a CA
+ * certificate here – they name the authority, not the broker.
  */
 export function suggestServername(host: string, names: string[]): string {
   if (!host || hostMatchesCertificate(host, names)) return "";
-  return names.find((n) => !net.isIP(n) && !n.startsWith("*.")) ?? "";
+  return names.find((n) => !net.isIP(n) && !n.startsWith("*.") && !/\s/.test(n)) ?? "";
+}
+
+/** Names of the certificate the broker presented, from a Node hostname-mismatch error. */
+export function presentedCertificateNames(err: unknown): string[] {
+  const e = err as { cert?: { subjectaltname?: string; subject?: { CN?: string } }; message?: string };
+  const san = e?.cert?.subjectaltname ?? /altnames:\s*(.+)$/i.exec(String(e?.message ?? ""))?.[1] ?? "";
+  const names = san
+    .split(/,\s*/)
+    .map((x) => x.replace(/^(DNS|IP Address):/i, "").trim())
+    .filter(Boolean);
+  if (names.length === 0 && e?.cert?.subject?.CN) names.push(e.cert.subject.CN);
+  return names;
 }
 
 /**
@@ -212,9 +225,9 @@ export async function testMqttConnection(
     const message = err instanceof Error ? err.message : String(err);
     log.warn(`MQTT connection test failed (${r.broker}): ${kind}: ${message}`);
     const result: ConnectionTestResult = { ok: false, broker: r.broker, tls: r.tls, kind, message: message.slice(0, 300) };
-    if (kind === "tls_name" && config.tls_ca_file) {
-      const info = caFileInfo(config.tls_ca_file);
-      const s = info ? suggestServername(r.host, info.names) : "";
+    if (kind === "tls_name") {
+      // The broker's own certificate (not the uploaded CA) tells which name to verify against.
+      const s = suggestServername(r.host, presentedCertificateNames(err));
       if (s) result.suggested_servername = s;
     }
     return result;
