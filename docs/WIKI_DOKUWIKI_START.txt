@@ -117,7 +117,7 @@ Bei Problemen zuerst den Tab **Log** auswerten (Fehlermeldungen des Plugins, Net
 
   * **Topic‑Präfix:** Standard ''abfallio'', sofern kein Konflikt mit anderen Topics entsteht.
 
-  * **Verschlüsselt verbinden (TLS):** wahlweise TLS (''mqtts://'', meist Port **8883**) oder Klartext (meist Port **1883**). Das Broker‑Zertifikat wird immer geprüft. Bei selbst signiertem Zertifikat die **CA‑Datei** (PEM, unter ''/opt/loxberry/config'', ''/opt/loxberry/data'', ''/etc/ssl'' oder ''/etc/mosquitto'') angeben; ist das Zertifikat auf einen anderen Namen ausgestellt als der Host (z. B. ''localhost'' gegenüber ''loxberry.local''), diesen Namen als **Zertifikatsname** eintragen.
+  * **Verschlüsselt verbinden (TLS):** wahlweise TLS (''mqtts://'', meist Port **8883**) oder Klartext (meist Port **1883**). Das Broker‑Zertifikat wird immer geprüft. Bei selbst signiertem Zertifikat über **„Zertifikat hochladen"** die Zertifikatsdatei des Brokers auswählen (z. B. vom LoxBerry heruntergeladen, auf dem der Broker läuft) – das Plugin prüft und speichert sie und zeigt an, für welche Namen und bis wann sie gilt. Ist das Zertifikat auf einen anderen Namen ausgestellt als der eingetragene Host (z. B. die IP‑Adresse), trägt das Plugin diesen Namen automatisch als **Zertifikatsname** ein. **„Speichern und Verbindung testen"** meldet Probleme im Klartext (Zertifikat nicht vertrauenswürdig, falscher Name, TLS/Klartext‑Port vertauscht, Anmeldung abgelehnt, Host nicht erreichbar).
 
   * Das gespeicherte MQTT‑Passwort wird in der Oberfläche nicht mehr angezeigt; leer lassen = unverändert. Die Zugangsdaten des LoxBerry‑Brokers werden nur an den LoxBerry‑Broker selbst übergeben, nie an einen anderen Host.
 

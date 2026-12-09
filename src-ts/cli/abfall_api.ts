@@ -10,6 +10,11 @@ import {
   searchHnr,
   searchStreet,
 } from "../lib/abfall-service.js";
+import fs from "node:fs";
+import path from "node:path";
+import { defaultConnect } from "../lib/mqtt-publisher.js";
+import { CA_FILE_NAME, caFileInfo, importCaFile, suggestServername, testMqttConnection } from "../lib/mqtt-tls.js";
+import { resolvePaths } from "../lib/paths.js";
 import { refreshServiceMapToUserFile } from "../lib/service-map-refresh.js";
 import type { ProviderId } from "../lib/types.js";
 import { decodeShellQueryArg } from "../lib/shell-query-arg.js";
@@ -113,6 +118,49 @@ async function main(): Promise<void> {
   if (command === "clear_log") {
     clearLog();
     printJson({ success: true });
+    return;
+  }
+
+  /* ---- MQTT over TLS: certificate upload / info / removal and a connection test (admin UI) ---- */
+
+  if (command === "mqtt_ca_import") {
+    // args: <uploaded temp file> [b64 host as typed in the form, for the certificate-name suggestion]
+    const src = args[0] ?? "";
+    const host = decodeShellQueryArg(args[1] ?? "");
+    try {
+      const { path: stored, info } = importCaFile(src, resolvePaths().configDir);
+      const cfg = loadConfig();
+      saveConfig({ ...cfg, mqtt: { ...(cfg.mqtt ?? {}), tls_ca_file: stored } });
+      printJson({ success: true, path: stored, info, suggested_servername: suggestServername(host, info.names) });
+    } catch (err) {
+      const code = err instanceof Error ? err.message : String(err);
+      printJson({ success: false, code: code === "too_large" ? "too_large" : "not_a_certificate" });
+    }
+    return;
+  }
+
+  if (command === "mqtt_ca_info") {
+    const file = (loadConfig().mqtt?.tls_ca_file ?? "").trim();
+    printJson({ path: file, info: file ? caFileInfo(file) : null });
+    return;
+  }
+
+  if (command === "mqtt_ca_remove") {
+    const cfg = loadConfig();
+    const file = (cfg.mqtt?.tls_ca_file ?? "").trim();
+    const own = path.join(resolvePaths().configDir, CA_FILE_NAME);
+    if (file && path.resolve(file) === path.resolve(own) && fs.existsSync(own)) {
+      fs.rmSync(own);
+    }
+    saveConfig({ ...cfg, mqtt: { ...(cfg.mqtt ?? {}), tls_ca_file: "" } });
+    printJson({ success: true });
+    return;
+  }
+
+  if (command === "mqtt_test") {
+    const cfg = loadConfig();
+    const lbhome = process.env.LBHOMEDIR ?? "/opt/loxberry";
+    printJson(await testMqttConnection(cfg.mqtt ?? {}, lbhome, defaultConnect));
     return;
   }
 

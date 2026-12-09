@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import os from "node:os";
+import { checkServerIdentity, type PeerCertificate } from "node:tls";
 import path from "node:path";
 import { calendarHorizon, isoToDatum } from "./calendar-horizon.js";
 import { log } from "./logger.js";
@@ -368,21 +369,29 @@ export function buildClearMessages(
   return out;
 }
 
-export async function publishWasteData(
-  options: MqttPublishOptions,
-): Promise<MqttPublishStatus> {
-  const { config, data } = options;
-  if (!config.enabled) {
-    return { ok: false, last: nowTs(), message: "MQTT disabled" };
-  }
+export interface ResolvedConnection {
+  host: string;
+  port: number;
+  user: string;
+  password: string;
+  tls: boolean;
+  /** `mqtt://host:port` or `mqtts://host:port` (for logs and status). */
+  broker: string;
+  /** Where the credentials came from (`manual` or the LoxBerry config file). */
+  source: string;
+}
 
+/**
+ * Host, port and credentials for a publish or a connection test. With "use LoxBerry broker" the
+ * credentials of the LoxBerry MQTT config are filled in, but only for that very broker.
+ */
+export function resolveBroker(config: MqttConfig, lbhome: string): ResolvedConnection {
   let host = (config.host ?? "").trim();
   let port = Number(config.port ?? 1883);
   let user = config.user ?? "";
   let password = config.password ?? "";
   let source = "manual";
   const tls = config.tls === true;
-  const lbhome = options.lbhomedir ?? process.env.LBHOMEDIR ?? "/opt/loxberry";
 
   if (config.use_loxberry_broker !== false) {
     const detected = loadLoxBerryBrokerCredentials(lbhome);
@@ -402,6 +411,29 @@ export async function publishWasteData(
   }
   if (!host) host = "127.0.0.1";
   if (!Number.isFinite(port) || port <= 0) port = tls ? 8883 : 1883;
+  return { host, port, user, password, tls, broker: `${tls ? "mqtts" : "mqtt"}://${host}:${port}`, source };
+}
+
+/** CA content and certificate name for a TLS connection (both undefined without TLS). */
+export function tlsOptions(config: MqttConfig, lbhome: string): { ca?: Buffer; servername?: string } {
+  if (config.tls !== true) return {};
+  const caFile = (config.tls_ca_file ?? "").trim();
+  return {
+    ca: caFile ? readCaFile(caFile, lbhome) : undefined,
+    servername: (config.tls_servername ?? "").trim() || undefined,
+  };
+}
+
+export async function publishWasteData(
+  options: MqttPublishOptions,
+): Promise<MqttPublishStatus> {
+  const { config, data } = options;
+  if (!config.enabled) {
+    return { ok: false, last: nowTs(), message: "MQTT disabled" };
+  }
+
+  const lbhome = options.lbhomedir ?? process.env.LBHOMEDIR ?? "/opt/loxberry";
+  const { host, port, user, password, tls, broker, source } = resolveBroker(config, lbhome);
 
   const prefix = config.topic_prefix?.trim() || DEFAULT_PREFIX;
   const retain = config.retain !== false;
@@ -413,12 +445,9 @@ export async function publishWasteData(
 
   const clientId = `abfallio_${Math.random().toString(16).slice(2, 10)}`;
   const connect = options.connect ?? defaultConnect;
-  const broker = `${tls ? "mqtts" : "mqtt"}://${host}:${port}`;
   let client: MqttClientLike | null = null;
   try {
-    const caFile = (config.tls_ca_file ?? "").trim();
-    const ca = tls && caFile ? readCaFile(caFile, lbhome) : undefined;
-    const servername = tls ? (config.tls_servername ?? "").trim() || undefined : undefined;
+    const { ca, servername } = tlsOptions(config, lbhome);
     client = await connect({ host, port, user, password, clientId, tls, ca, servername });
     for (const msg of messages) {
       await client.publish(msg.topic, msg.payload, {
@@ -460,7 +489,7 @@ export async function publishWasteData(
   }
 }
 
-async function defaultConnect(args: ConnectArgs): Promise<MqttClientLike> {
+export async function defaultConnect(args: ConnectArgs): Promise<MqttClientLike> {
   const mqttModule = (await import("mqtt")) as unknown as {
     connectAsync: (
       url: string,
@@ -473,28 +502,46 @@ async function defaultConnect(args: ConnectArgs): Promise<MqttClientLike> {
         rejectUnauthorized?: boolean;
         minVersion?: string;
         servername?: string;
+        checkServerIdentity?: (host: string, cert: PeerCertificate) => Error | undefined;
+        reconnectPeriod?: number;
       },
+      allowRetries?: boolean,
     ) => Promise<{
       publishAsync: (topic: string, payload: string, opts: { retain: boolean; qos: 0 | 1 | 2 }) => Promise<unknown>;
       endAsync: (force?: boolean) => Promise<void>;
     }>;
   };
   const url = `${args.tls ? "mqtts" : "mqtt"}://${args.host}:${args.port}`;
-  const native = await mqttModule.connectAsync(url, {
+  const native = await mqttModule.connectAsync(
+    url,
+    {
     username: args.user || undefined,
     password: args.password || undefined,
     clientId: args.clientId,
     connectTimeout: 8000,
+    // One attempt only: with retries, a broker that just closes the socket (e.g. plain text sent to the
+    // TLS port) would keep the cron run waiting forever. Failed publishes are retried hourly anyway.
+    reconnectPeriod: 0,
     ...(args.tls
       ? {
           // Always verify the broker certificate; a wrong CA or name fails the connection.
           rejectUnauthorized: true,
           minVersion: "TLSv1.2",
           ...(args.ca ? { ca: args.ca } : {}),
-          ...(args.servername ? { servername: args.servername } : {}),
+          // mqtt.js replaces `servername` with the host name, so the certificate name is enforced
+          // through the identity check itself (also covers SNI-less brokers).
+          ...(args.servername
+            ? {
+                servername: args.servername,
+                checkServerIdentity: (_host: string, cert: PeerCertificate) =>
+                  checkServerIdentity(args.servername as string, cert),
+              }
+            : {}),
         }
       : {}),
-  });
+    },
+    false,
+  );
   return {
     publish: async (topic, payload, opts) => {
       await native.publishAsync(topic, payload, opts);

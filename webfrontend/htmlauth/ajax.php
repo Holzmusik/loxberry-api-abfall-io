@@ -67,6 +67,7 @@ $action = $_POST['action'] ?? $_GET['action'] ?? '';
 const ABFALLIO_MUTATING_ACTIONS = [
     'refresh_service_map', 'provider_step', 'provider_save', 'provider_reset', 'set_provider',
     'register', 'fetch_now', 'cron_probe', 'clear_log', 'save_settings', 'save_credentials',
+    'mqtt_ca_upload', 'mqtt_ca_remove', 'mqtt_test',
 ];
 $abfallio_is_post = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 if (in_array($action, ABFALLIO_MUTATING_ACTIONS, true) && !$abfallio_is_post) {
@@ -412,6 +413,37 @@ switch ($action) {
 
         abfallio_write_config($config_file, $config);
         json_response(['success' => true]);
+        break;
+
+    /* ---- MQTT over TLS: certificate upload (no terminal needed), info, removal, connection test ---- */
+
+    case 'mqtt_ca_upload':
+        $f = $_FILES['ca'] ?? null;
+        if (!$f || !isset($f['error']) || $f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+            json_response(['success' => false, 'code' => 'upload_failed']);
+        }
+        if ((int) $f['size'] > 65536) {
+            json_response(['success' => false, 'code' => 'too_large']);
+        }
+        abfallio_ensure_plugin_config_dir($plugin_config);
+        $host = trim((string) ($_POST['host'] ?? ''));
+        $output = run_api($node, $api_script, ['mqtt_ca_import', $f['tmp_name'], abfallio_arg_b64_utf8(abfallio_valid_host($host) ? $host : '')]);
+        echo $output ?: json_encode(['success' => false, 'code' => 'upload_failed']);
+        break;
+
+    case 'mqtt_ca_info':
+        $output = run_api($node, $api_script, ['mqtt_ca_info']);
+        echo $output ?: json_encode(['path' => '', 'info' => null]);
+        break;
+
+    case 'mqtt_ca_remove':
+        $output = run_api($node, $api_script, ['mqtt_ca_remove']);
+        echo $output ?: json_encode(['success' => false]);
+        break;
+
+    case 'mqtt_test':
+        $output = run_api($node, $api_script, ['mqtt_test']);
+        echo $output ?: json_encode(['ok' => false, 'kind' => 'other', 'message' => 'No response from mqtt_test']);
         break;
 
     case 'save_credentials':

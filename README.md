@@ -269,7 +269,7 @@ Cron runs hourly at :17; `fetch.cjs` skips the upstream until interval + fuzz al
 
 Toggle publish-after-fetch; auto-detect LoxBerry broker or set host/port/user.
 
-- **TLS or plain text** is selectable: *Encrypted connection (TLS)* connects via `mqtts://` (usually port 8883) and always verifies the broker certificate. For a self-signed certificate, enter the CA file (PEM, below `/opt/loxberry/config`, `/opt/loxberry/data`, `/etc/ssl` or `/etc/mosquitto`); if the certificate is issued for another name than the host (e.g. `localhost` vs. `loxberry.local`), enter that name as *certificate name*.
+- **TLS or plain text** is selectable: *Encrypted connection (TLS)* connects via `mqtts://` (usually port 8883) and always verifies the broker certificate. For a self-signed certificate, click *Upload certificate* and choose the broker's certificate file (PEM or DER, e.g. downloaded from the LoxBerry the broker runs on); the plugin checks it, stores it and shows for which names it is valid and until when. If the certificate is issued for another name than the host (e.g. the broker IP), the plugin enters that name as *certificate name* automatically. *Save and test connection* reports problems in plain words (certificate not trusted, wrong name, TLS/plain-text port mix-up, login rejected, host unreachable).
 - The LoxBerry broker credentials are only used for the LoxBerry broker itself (empty host, its configured host, or an address of this machine), never for another host.
 - The stored MQTT password is not shown in the admin page any more; leave the field empty to keep it.
  Topics are published (retained, QoS 1) after each fetch, after a failed fetch, and whenever the hourly recompute changes a value:
