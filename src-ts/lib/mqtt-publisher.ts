@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { calendarHorizon, isoToDatum } from "./calendar-horizon.js";
 import { log } from "./logger.js";
@@ -148,6 +149,66 @@ export interface ConnectArgs {
   user: string;
   password: string;
   clientId: string;
+  /** TLS on: `mqtts://` with certificate verification. */
+  tls?: boolean;
+  /** CA certificate(s) (PEM) for the verification; undefined = system CA store. */
+  ca?: Buffer;
+  /** Certificate name to verify against (SNI); undefined = host. */
+  servername?: string;
+}
+
+const LOOPBACK = new Set(["localhost", "127.0.0.1", "::1", "ip6-localhost"]);
+
+/** True if `host` names this machine (loopback, own hostname or one of its interface addresses). */
+export function isLocalHost(host: string): boolean {
+  const h = host.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  if (!h) return false;
+  if (LOOPBACK.has(h) || h.startsWith("127.")) return true;
+  const name = os.hostname().toLowerCase();
+  if (h === name || h === `${name}.local` || h.split(".")[0] === name) return true;
+  for (const addrs of Object.values(os.networkInterfaces())) {
+    for (const a of addrs ?? []) {
+      if (a.address.toLowerCase() === h) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Whether a manually entered broker host is the LoxBerry broker whose credentials were detected.
+ * Credentials of the LoxBerry broker must never be sent to any other host (a forged settings save
+ * could otherwise point the plugin at a foreign broker and collect them).
+ */
+export function isSameBroker(host: string, detectedHost: string): boolean {
+  const a = host.trim().toLowerCase();
+  const b = detectedHost.trim().toLowerCase();
+  if (!a || a === b) return true;
+  return isLocalHost(a) && isLocalHost(b);
+}
+
+/** Directories a TLS CA file may be read from. */
+export function allowedCaDirs(lbhomedir: string): string[] {
+  const dirs = ["/etc/ssl/", "/etc/mosquitto/", "/usr/local/share/ca-certificates/"];
+  if (lbhomedir) {
+    dirs.push(path.join(lbhomedir, "config") + path.sep, path.join(lbhomedir, "data") + path.sep);
+  }
+  return dirs;
+}
+
+/** Read the configured CA file; throws a readable error when it is missing or outside the allowed directories. */
+export function readCaFile(file: string, lbhomedir: string): Buffer {
+  const abs = path.resolve(file);
+  let real = abs;
+  try {
+    real = fs.realpathSync(abs);
+  } catch {
+    throw new Error(`TLS CA file not found: ${file}`);
+  }
+  const dirs = allowedCaDirs(lbhomedir);
+  if (!dirs.some((d) => real.startsWith(d) || real.startsWith(path.resolve(d) + path.sep))) {
+    throw new Error(`TLS CA file must be below ${dirs.join(", ")}`);
+  }
+  return fs.readFileSync(real);
 }
 
 export interface MqttClientLike {
@@ -320,20 +381,27 @@ export async function publishWasteData(
   let user = config.user ?? "";
   let password = config.password ?? "";
   let source = "manual";
+  const tls = config.tls === true;
+  const lbhome = options.lbhomedir ?? process.env.LBHOMEDIR ?? "/opt/loxberry";
 
   if (config.use_loxberry_broker !== false) {
-    const lbhome = options.lbhomedir ?? process.env.LBHOMEDIR ?? "/opt/loxberry";
     const detected = loadLoxBerryBrokerCredentials(lbhome);
     if (detected) {
-      if (!host) host = detected.host;
-      if (!port || !Number.isFinite(port)) port = detected.port;
-      if (!user) user = detected.user;
-      if (!password) password = detected.password;
-      source = detected.source;
+      if (isSameBroker(host, detected.host)) {
+        if (!host) host = detected.host;
+        if (!port || !Number.isFinite(port)) port = detected.port;
+        if (!user) user = detected.user;
+        if (!password) password = detected.password;
+        source = detected.source;
+      } else {
+        log.warn(
+          `MQTT host '${host}' is not the LoxBerry broker ('${detected.host}'): LoxBerry broker credentials are not used for it`,
+        );
+      }
     }
   }
   if (!host) host = "127.0.0.1";
-  if (!Number.isFinite(port) || port <= 0) port = 1883;
+  if (!Number.isFinite(port) || port <= 0) port = tls ? 8883 : 1883;
 
   const prefix = config.topic_prefix?.trim() || DEFAULT_PREFIX;
   const retain = config.retain !== false;
@@ -345,10 +413,13 @@ export async function publishWasteData(
 
   const clientId = `abfallio_${Math.random().toString(16).slice(2, 10)}`;
   const connect = options.connect ?? defaultConnect;
-  const broker = `mqtt://${host}:${port}`;
+  const broker = `${tls ? "mqtts" : "mqtt"}://${host}:${port}`;
   let client: MqttClientLike | null = null;
   try {
-    client = await connect({ host, port, user, password, clientId });
+    const caFile = (config.tls_ca_file ?? "").trim();
+    const ca = tls && caFile ? readCaFile(caFile, lbhome) : undefined;
+    const servername = tls ? (config.tls_servername ?? "").trim() || undefined : undefined;
+    client = await connect({ host, port, user, password, clientId, tls, ca, servername });
     for (const msg of messages) {
       await client.publish(msg.topic, msg.payload, {
         retain,
@@ -393,18 +464,36 @@ async function defaultConnect(args: ConnectArgs): Promise<MqttClientLike> {
   const mqttModule = (await import("mqtt")) as unknown as {
     connectAsync: (
       url: string,
-      opts?: { username?: string; password?: string; clientId?: string; connectTimeout?: number },
+      opts?: {
+        username?: string;
+        password?: string;
+        clientId?: string;
+        connectTimeout?: number;
+        ca?: Buffer;
+        rejectUnauthorized?: boolean;
+        minVersion?: string;
+        servername?: string;
+      },
     ) => Promise<{
       publishAsync: (topic: string, payload: string, opts: { retain: boolean; qos: 0 | 1 | 2 }) => Promise<unknown>;
       endAsync: (force?: boolean) => Promise<void>;
     }>;
   };
-  const url = `mqtt://${args.host}:${args.port}`;
+  const url = `${args.tls ? "mqtts" : "mqtt"}://${args.host}:${args.port}`;
   const native = await mqttModule.connectAsync(url, {
     username: args.user || undefined,
     password: args.password || undefined,
     clientId: args.clientId,
     connectTimeout: 8000,
+    ...(args.tls
+      ? {
+          // Always verify the broker certificate; a wrong CA or name fails the connection.
+          rejectUnauthorized: true,
+          minVersion: "TLSv1.2",
+          ...(args.ca ? { ca: args.ca } : {}),
+          ...(args.servername ? { servername: args.servername } : {}),
+        }
+      : {}),
   });
   return {
     publish: async (topic, payload, opts) => {

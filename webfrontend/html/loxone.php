@@ -20,29 +20,21 @@ $lbhomedir = getenv('LBHOMEDIR') ?: (is_dir('/opt/loxberry') ? '/opt/loxberry' :
 $lbpdata = getenv('LBPDATA');
 $lbpplugindir = getenv('LBPPLUGINDIR') ?: basename(__DIR__);
 
-header('Access-Control-Allow-Origin: *');
+// No Access-Control-Allow-Origin: the Miniserver and other non-browser clients do not need it, and
+// without it foreign web pages opened in a browser in the home network cannot read the data.
 header('Cache-Control: public, max-age=300');
 
 if ($debug) {
     header('Content-Type: text/plain; charset=utf-8');
+    // Public endpoint: lookup result only, no server paths or environment values.
     echo "=== Waste Collection - loxone.php Debug ===\n\n";
-    echo "__DIR__:        " . __DIR__ . "\n";
-    echo "LBHOMEDIR:      " . ($lbhomedir ?: '(not set)') . "\n";
-    echo "LBPDATA:        " . ($lbpdata ?: '(not set)') . "\n";
-    echo "LBPPLUGINDIR:   " . ($lbpplugindir ?: '(not set)') . "\n";
-    echo "basename(__DIR__): " . basename(__DIR__) . "\n\n";
-    echo "--- Tried paths ---\n";
+    echo "--- Tried locations ---\n";
     foreach ($tried_paths as $tp) {
         echo ($tp['exists'] ? '[OK]  ' : '[MISS]') . ' ' . $tp['label'] . "\n";
-        echo "       " . $tp['path'] . "\n";
     }
-    echo "\ncache_file: " . ($cache_file ?: '(none found)') . "\n";
+    echo "\ncache_file: " . ($cache_file ? 'found' : '(none found)') . "\n";
     if ($cache_file) {
-        $size = filesize($cache_file);
-        echo "file size:  " . $size . " bytes\n";
-        if ($size < 10) {
-            echo "content:    " . file_get_contents($cache_file) . "\n";
-        }
+        echo "file size:  " . filesize($cache_file) . " bytes\n";
     }
     exit;
 }

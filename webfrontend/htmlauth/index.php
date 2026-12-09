@@ -105,7 +105,11 @@ $mqttUseLb = (bool) ($mqtt['use_loxberry_broker'] ?? true);
 $mqttHost = (string) ($mqtt['host'] ?? '');
 $mqttPort = (int) ($mqtt['port'] ?? 1883);
 $mqttUser = (string) ($mqtt['user'] ?? '');
-$mqttPassword = (string) ($mqtt['password'] ?? '');
+// The stored password is never written into the page; the form only shows whether one is set.
+$mqttPasswordSet = ((string) ($mqtt['password'] ?? '')) !== '';
+$mqttTls = (bool) ($mqtt['tls'] ?? false);
+$mqttTlsCa = (string) ($mqtt['tls_ca_file'] ?? '');
+$mqttTlsServername = (string) ($mqtt['tls_servername'] ?? '');
 $mqttTopic = (string) ($mqtt['topic_prefix'] ?? 'abfallio');
 $mqttRetain = (bool) ($mqtt['retain'] ?? true);
 
@@ -652,7 +656,34 @@ if (!$use_loxberry_frame) {
             </div>
             <div class="form-group">
                 <label><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'LABEL_MQTT_PASSWORD')) ?></label>
-                <input type="password" id="mqtt-password" value="<?= htmlspecialchars($mqttPassword) ?>" autocomplete="new-password">
+                <input type="password" id="mqtt-password" value="" autocomplete="new-password"<?= $mqttPasswordSet ? ' placeholder="' . htmlspecialchars(AbfallioI18N::t('SETTINGS', 'PLACEHOLDER_MQTT_PASSWORD_SET')) . '"' : '' ?>>
+                <?php if ($mqttPasswordSet): ?>
+                <div class="checkbox-row" style="margin-top:4px;">
+                    <input type="checkbox" id="mqtt-password-clear">
+                    <label for="mqtt-password-clear" style="margin-bottom:0;"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'LABEL_MQTT_PASSWORD_CLEAR')) ?></label>
+                </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="checkbox-row">
+                <input type="checkbox" id="mqtt-tls"<?= $mqttTls ? ' checked' : '' ?> onchange="abfallioTlsToggled(this)">
+                <label for="mqtt-tls" style="margin-bottom:0;"><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'LABEL_MQTT_TLS')) ?></label>
+            </div>
+            <small><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'HELP_MQTT_TLS')) ?></small>
+        </div>
+
+        <div class="form-row" id="mqtt-tls-fields"<?= $mqttTls ? '' : ' style="display:none;"' ?>>
+            <div class="form-group">
+                <label><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'LABEL_MQTT_TLS_CA')) ?></label>
+                <input type="text" id="mqtt-tls-ca" value="<?= htmlspecialchars($mqttTlsCa) ?>" placeholder="/opt/loxberry/config/system/ca.crt" autocomplete="off">
+                <small><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'HELP_MQTT_TLS_CA')) ?></small>
+            </div>
+            <div class="form-group">
+                <label><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'LABEL_MQTT_TLS_SERVERNAME')) ?></label>
+                <input type="text" id="mqtt-tls-servername" value="<?= htmlspecialchars($mqttTlsServername) ?>" placeholder="loxberry.local" autocomplete="off">
+                <small><?= htmlspecialchars(AbfallioI18N::t('SETTINGS', 'HELP_MQTT_TLS_SERVERNAME')) ?></small>
             </div>
         </div>
 
@@ -777,12 +808,20 @@ function abfallioGetJson(params) {
         });
 }
 
+/* Every POST carries this header; ajax.php refuses POSTs without it (CSRF protection). */
+var ABFALLIO_POST_HEADERS = { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Abfallio-Request': '1' };
+
+function abfallioEsc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 function abfallioPostForm(obj) {
     return fetch(ajaxUrl, {
         method: 'POST',
         body: abfallioFormBody(obj),
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+        headers: ABFALLIO_POST_HEADERS
     }).then(function(r) {
         if (!r.ok) {
             return r.text().then(function(t) {
@@ -793,12 +832,17 @@ function abfallioPostForm(obj) {
     });
 }
 
-function abfallioFetchWithTimeout(getParams, timeoutMs) {
+/** POST with timeout (used for actions with side effects such as fetch_now). */
+function abfallioFetchWithTimeout(params, timeoutMs) {
     var c = new AbortController();
     var t = setTimeout(function() { c.abort(); }, timeoutMs);
-    var u = new URL(ajaxUrl, window.location.href);
-    Object.keys(getParams).forEach(function(k) { u.searchParams.set(k, getParams[k]); });
-    return fetch(u.toString(), { credentials: 'same-origin', signal: c.signal })
+    return fetch(ajaxUrl, {
+        method: 'POST',
+        body: abfallioFormBody(params),
+        credentials: 'same-origin',
+        headers: ABFALLIO_POST_HEADERS,
+        signal: c.signal
+    })
         .finally(function() { clearTimeout(t); })
         .then(function(r) {
             if (!r.ok) return r.text().then(function(tx) { throw new Error(tx.slice(0, 200)); });
@@ -1663,7 +1707,7 @@ function refreshServiceMapList() {
     if (btn) {
         btn.disabled = true;
     }
-    abfallioGetJson({ action: 'refresh_service_map' })
+    abfallioPostForm({ action: 'refresh_service_map' })
         .then(function(resp) {
             if (btn) {
                 btn.disabled = false;
@@ -1729,6 +1773,19 @@ function abfallioResetFilter(btn) {
     }, btn);
 }
 
+/** TLS switch: show the TLS fields and move the port between the usual defaults (1883 <-> 8883). */
+function abfallioTlsToggled(cb) {
+    var on = !!cb.checked;
+    var fields = document.getElementById('mqtt-tls-fields');
+    if (fields) fields.style.display = on ? '' : 'none';
+    var port = document.getElementById('mqtt-port');
+    if (port) {
+        var v = String(port.value).trim();
+        if (on && (v === '' || v === '1883')) port.value = '8883';
+        if (!on && (v === '' || v === '8883')) port.value = '1883';
+    }
+}
+
 function saveSettings(alertTab, onSuccess, btn) {
     var tab = alertTab || 'tab-settings';
     var done = abfallioButtonBusy(btn);
@@ -1746,6 +1803,10 @@ function saveSettings(alertTab, onSuccess, btn) {
         mqtt_port: document.getElementById('mqtt-port').value,
         mqtt_user: document.getElementById('mqtt-user').value,
         mqtt_password: document.getElementById('mqtt-password').value,
+        mqtt_password_clear: (document.getElementById('mqtt-password-clear') || {}).checked ? '1' : '0',
+        mqtt_tls: document.getElementById('mqtt-tls').checked ? '1' : '0',
+        mqtt_tls_ca_file: document.getElementById('mqtt-tls-ca').value,
+        mqtt_tls_servername: document.getElementById('mqtt-tls-servername').value,
         mqtt_topic_prefix: document.getElementById('mqtt-topic').value,
         mqtt_retain: document.getElementById('mqtt-retain').checked ? '1' : '0'
     };
@@ -1914,9 +1975,9 @@ function loadStatus() {
             var badgeClass = entry.tage <= 2 ? 'soon' : (entry.tage <= 7 ? 'normal' : 'far');
             var wd = entry.wochentag != null ? entry.wochentag : '–';
             var wn = (entry.wochentag_num != null && entry.wochentag_num > 0) ? String(entry.wochentag_num) : '–';
-            html += '<tr><td><span class="cat-dot" style="background:' + (entry.color || abfallioCategoryColor(name)) + '"></span>' +
-                name + '</td><td>' + entry.datum + '</td><td>' + wd + '</td><td>' + wn +
-                '</td><td><span class="days-badge ' + badgeClass + '">' + entry.tage + '</span></td></tr>';
+            html += '<tr><td><span class="cat-dot" style="background:' + abfallioEsc(entry.color || abfallioCategoryColor(name)) + '"></span>' +
+                abfallioEsc(name) + '</td><td>' + abfallioEsc(entry.datum) + '</td><td>' + abfallioEsc(wd) + '</td><td>' + abfallioEsc(wn) +
+                '</td><td><span class="days-badge ' + badgeClass + '">' + abfallioEsc(entry.tage) + '</span></td></tr>';
         });
         html += '</tbody></table>';
         document.getElementById('termine-container').innerHTML = html;
@@ -1926,7 +1987,7 @@ function loadStatus() {
         document.getElementById('sc-cookie').className = 'status-card error';
         var msg = err && err.message ? err.message : String(err);
         document.getElementById('termine-container').innerHTML =
-            '<p style="color:#c62828;">' + tt('STATUS', 'MSG_LOAD_FAILED') + ': ' + msg.substring(0, 200) + '</p>';
+            '<p style="color:#c62828;">' + tt('STATUS', 'MSG_LOAD_FAILED') + ': ' + abfallioEsc(msg.substring(0, 200)) + '</p>';
     });
 }
 
@@ -1949,7 +2010,7 @@ function loadLog() {
 
 function clearLog() {
     if (!confirm(tt('LOG','CONFIRM_CLEAR'))) return;
-    abfallioGetJson({ action: 'clear_log' }).then(function() { loadLog(); });
+    abfallioPostForm({ action: 'clear_log' }).then(function() { loadLog(); });
 }
 
 function showAlert(tabId, message, type) {

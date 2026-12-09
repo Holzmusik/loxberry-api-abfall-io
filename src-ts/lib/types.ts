@@ -26,6 +26,18 @@ export interface MqttConfig {
   password?: string;
   topic_prefix?: string;
   retain?: boolean;
+  /** Connect with TLS (`mqtts://`, usually port 8883) instead of plain text. */
+  tls?: boolean;
+  /**
+   * PEM file with the CA that signed the broker certificate (self-signed / own CA).
+   * Empty = the system CA store (publicly signed certificates).
+   */
+  tls_ca_file?: string;
+  /**
+   * Name the broker certificate is issued for, when it differs from the host the plugin connects to
+   * (e.g. connecting to `localhost`, certificate for `loxberry.local`).
+   */
+  tls_servername?: string;
 }
 
 export interface MqttPublishStatus {

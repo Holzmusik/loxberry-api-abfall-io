@@ -7,7 +7,7 @@ import {
 
 describe("service map refresh (upstream AbfallIO.py)", () => {
   it("isAllowedServiceMapUrl accepts GitHub https URLs only", () => {
-    expect(isAllowedServiceMapUrl("https://raw.githubusercontent.com/mampfes/x/main/y.py")).to.equal(
+    expect(isAllowedServiceMapUrl("https://raw.githubusercontent.com/mampfes/hacs_waste_collection_schedule/master/y.py")).to.equal(
       true,
     );
     expect(isAllowedServiceMapUrl("http://raw.githubusercontent.com/x")).to.equal(false);

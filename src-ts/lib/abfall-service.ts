@@ -75,7 +75,13 @@ export function loadConfig(): PluginConfig {
 export function saveConfig(cfg: PluginConfig): void {
   const { configFile, configDir } = getPaths();
   fs.mkdirSync(configDir, { recursive: true });
-  fs.writeFileSync(configFile, JSON.stringify(cfg, null, 2), "utf-8");
+  fs.writeFileSync(configFile, JSON.stringify(cfg, null, 2), { encoding: "utf-8", mode: 0o600 });
+  // May hold MQTT credentials: owner only (mode above applies to new files only).
+  try {
+    fs.chmodSync(configFile, 0o600);
+  } catch {
+    // not the owner (e.g. dev checkout) – keep the existing mode
+  }
 }
 
 async function apiPost(

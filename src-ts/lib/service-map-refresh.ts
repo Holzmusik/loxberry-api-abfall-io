@@ -43,21 +43,56 @@ function isHttpsUrl(href: string): boolean {
 }
 
 /**
- * Only https URLs, host allowlist (avoids open redirect / SSRF to internal addresses).
- * Custom `service_map_url` in abfall.json must use one of these hosts.
+ * Repositories a region list may come from: the Home Assistant source the list is maintained in,
+ * and this plugin (original and fork). Any other GitHub repository is refused – everybody can host
+ * a file on GitHub, so a host-only check would let a forged request plant its own region list.
+ */
+const ALLOWED_SERVICE_MAP_REPOS = [
+  "mampfes/hacs_waste_collection_schedule",
+  "holzmusik/loxberry-api-abfall-io",
+  "spid3r/loxberry-api-abfall-io",
+];
+
+/** Largest accepted region list (the real one is ~30 KB). */
+export const MAX_SERVICE_MAP_BYTES = 2 * 1024 * 1024;
+
+/**
+ * Only https, only raw.githubusercontent.com / github.com (…/raw/…) files of the repositories above.
+ * Custom `service_map_url` in abfall.json must point into one of them.
  */
 export function isAllowedServiceMapUrl(href: string): boolean {
   if (!isHttpsUrl(href)) {
     return false;
   }
-  const host = new URL(href).hostname;
-  if (host === "raw.githubusercontent.com" || host === "github.com" || host === "www.github.com") {
-    return true;
+  const u = new URL(href);
+  if (u.username || u.password || (u.port && u.port !== "443")) {
+    return false;
   }
-  if (host.endsWith(".githubusercontent.com") && host.includes("github")) {
-    return true;
+  const parts = u.pathname.split("/").filter(Boolean);
+  if (parts.some((p) => p === ".." || p === ".")) {
+    return false;
+  }
+  const repo = parts.slice(0, 2).join("/").toLowerCase();
+  if (!ALLOWED_SERVICE_MAP_REPOS.includes(repo)) {
+    return false;
+  }
+  if (u.hostname === "raw.githubusercontent.com") {
+    return parts.length >= 4;
+  }
+  if (u.hostname === "github.com") {
+    // https://github.com/<owner>/<repo>/raw/<ref>/<path> (redirects to raw.githubusercontent.com)
+    return parts.length >= 5 && parts[2] === "raw";
   }
   return false;
+}
+
+/** Printable, single-line text of reasonable length (region titles come from a downloaded file). */
+function isCleanText(s: string, max: number): boolean {
+  return s.length > 0 && s.length <= max && !/[\u0000-\u001f\u007f<>]/.test(s);
+}
+
+function isValidEntry(e: ServiceMapEntry): boolean {
+  return isCleanText(e.title, 120) && /^https?:\/\//i.test(e.url) && isCleanText(e.url, 300);
 }
 
 /**
@@ -75,7 +110,7 @@ export function parseServiceMapFromAbfallIoPy(source: string): ServiceMapEntry[]
     const title = m[1].replace(/\\"/g, '"');
     const url = m[2].replace(/\\"/g, '"');
     const service_id = m[3].toLowerCase();
-    if (title && url && service_id.length === 32) {
+    if (service_id.length === 32 && isValidEntry({ title, url, service_id })) {
       out.push({ title, url, service_id });
     }
     m = re.exec(source);
@@ -97,7 +132,8 @@ export function parseServiceMapText(body: string): ServiceMapEntry[] {
         typeof r.title === "string" &&
         typeof r.url === "string" &&
         typeof r.service_id === "string" &&
-        /^[a-fA-F0-9]{32}$/.test(r.service_id),
+        /^[a-fA-F0-9]{32}$/.test(r.service_id) &&
+        isValidEntry(r),
     );
   }
   return parseServiceMapFromAbfallIoPy(body);
@@ -111,22 +147,62 @@ export interface RefreshServiceMapResult {
   error?: string;
 }
 
+/**
+ * Download a region list. Redirects are followed by hand (max. 3) and every target is checked against
+ * the allowlist again; the body is capped at {@link MAX_SERVICE_MAP_BYTES}.
+ */
 export async function fetchServiceMapBody(url: string, timeoutMs = FETCH_TIMEOUT_MS): Promise<string> {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), timeoutMs);
   try {
-    const res = await fetch(url, {
-      method: "GET",
-      signal: ac.signal,
-      headers: { "User-Agent": "loxberry-api-abfall-io/1.0 (region list refresh)" },
-    });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status} ${res.statusText}`);
+    let current = url;
+    for (let hop = 0; hop <= 3; hop += 1) {
+      if (!isAllowedServiceMapUrl(current)) {
+        throw new Error(`URL not allowed: ${current}`);
+      }
+      const res = await fetch(current, {
+        method: "GET",
+        signal: ac.signal,
+        redirect: "manual",
+        headers: { "User-Agent": "loxberry-api-abfall-io/1.0 (region list refresh)" },
+      });
+      if (res.status >= 300 && res.status < 400) {
+        const loc = res.headers.get("location");
+        if (!loc) throw new Error(`HTTP ${res.status} without location`);
+        current = new URL(loc, current).toString();
+        continue;
+      }
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} ${res.statusText}`);
+      }
+      return await readCapped(res, MAX_SERVICE_MAP_BYTES);
     }
-    return await res.text();
+    throw new Error("Too many redirects");
   } finally {
     clearTimeout(t);
   }
+}
+
+async function readCapped(res: Response, max: number): Promise<string> {
+  const declared = Number(res.headers.get("content-length") ?? "0");
+  if (declared > max) {
+    throw new Error(`Region list too large (${declared} bytes)`);
+  }
+  if (!res.body) return "";
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel();
+      throw new Error(`Region list too large (> ${max} bytes)`);
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf-8");
 }
 
 /**
@@ -138,7 +214,10 @@ export async function refreshServiceMapToUserFile(
 ): Promise<RefreshServiceMapResult> {
   const href = (explicitUrl || cfg.service_map_url || DEFAULT_SERVICE_MAP_SOURCE_URL).trim();
   if (!isAllowedServiceMapUrl(href)) {
-    return { success: false, error: "URL not allowed (use https and a github.com / GitHub raw host)" };
+    return {
+      success: false,
+      error: `URL not allowed (https file of ${ALLOWED_SERVICE_MAP_REPOS.join(" / ")} on raw.githubusercontent.com or github.com/…/raw/…)`,
+    };
   }
   let body: string;
   try {

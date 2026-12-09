@@ -92,6 +92,10 @@ Bei Problemen zuerst den Tab **Log** auswerten (Fehlermeldungen des Plugins, Net
 
   * **Topic‑Präfix:** Standard ''abfallio'', sofern kein Konflikt mit anderen Topics entsteht.
 
+  * **Verschlüsselt verbinden (TLS):** wahlweise TLS (''mqtts://'', meist Port **8883**) oder Klartext (meist Port **1883**). Das Broker‑Zertifikat wird immer geprüft. Bei selbst signiertem Zertifikat die **CA‑Datei** (PEM, unter ''/opt/loxberry/config'', ''/opt/loxberry/data'', ''/etc/ssl'' oder ''/etc/mosquitto'') angeben; ist das Zertifikat auf einen anderen Namen ausgestellt als der Host (z. B. ''localhost'' gegenüber ''loxberry.local''), diesen Namen als **Zertifikatsname** eintragen.
+
+  * Das gespeicherte MQTT‑Passwort wird in der Oberfläche nicht mehr angezeigt; leer lassen = unverändert. Die Zugangsdaten des LoxBerry‑Brokers werden nur an den LoxBerry‑Broker selbst übergeben, nie an einen anderen Host.
+
   * **Sprache** der Oberfläche: Deutsch oder Englisch. Die Wochentage folgen der Plugin‑Sprache, sonst der Systemsprache des LoxBerry.
 
 **Nur api.abfall.io:** Die Regionsliste lässt sich im Abschnitt abfall.io **online aktualisieren**. Ein Service‑Schlüssel (32 Zeichen, hexadezimal), der nicht in der Liste steht, kann unter **Einstellungen für Entwickler** eingetragen werden.

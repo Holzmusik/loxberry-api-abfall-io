@@ -131,4 +131,19 @@ test.describe("@e2e public & admin HTTP surface (read-only, no install)", () => 
     expect(lj.error).toBeUndefined();
     expect(typeof lj.log).toBe("string");
   });
+
+  test("admin ajax: CSRF protection (POST + header for actions with side effects)", async ({ request }) => {
+    const asGet = await request.get(adminAjax("clear_log"), { timeout: 30_000 });
+    expect(asGet.status()).toBe(405);
+    const noHeader = await request.post(`/admin/plugins/${PLUGIN_FOLDER}/ajax.php`, {
+      form: { action: "clear_log" },
+      timeout: 30_000,
+    });
+    expect(noHeader.status()).toBe(403);
+  });
+
+  test("public endpoints send no CORS header", async ({ request }) => {
+    const r = await request.get(`${base()}/loxone.php`, { timeout: 30_000 });
+    expect(r.headers()["access-control-allow-origin"]).toBeUndefined();
+  });
 });

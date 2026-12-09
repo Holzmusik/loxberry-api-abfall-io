@@ -54,7 +54,32 @@ function abfallio_arg_b64_utf8($s) {
     return 'b64:' . base64_encode((string) $s);
 }
 
-$action = $_GET['action'] ?? $_POST['action'] ?? '';
+$action = $_POST['action'] ?? $_GET['action'] ?? '';
+
+/*
+ * CSRF protection. The admin area is protected by HTTP Basic auth, which browsers also send along with
+ * requests triggered by foreign web pages (forms, images). Therefore:
+ *  - every action that changes something must be a POST,
+ *  - every POST must carry the X-Abfallio-Request header. Foreign pages cannot set custom headers
+ *    without a CORS preflight, which this endpoint never grants.
+ * Read-only GET actions (status, log, provider_info, provider_current, download_json) stay as they were.
+ */
+const ABFALLIO_MUTATING_ACTIONS = [
+    'refresh_service_map', 'provider_step', 'provider_save', 'provider_reset', 'set_provider',
+    'register', 'fetch_now', 'cron_probe', 'clear_log', 'save_settings', 'save_credentials',
+];
+$abfallio_is_post = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+if (in_array($action, ABFALLIO_MUTATING_ACTIONS, true) && !$abfallio_is_post) {
+    http_response_code(405);
+    header('Allow: POST');
+    echo json_encode(['success' => false, 'error' => 'POST required']);
+    exit;
+}
+if ($abfallio_is_post && ($_SERVER['HTTP_X_ABFALLIO_REQUEST'] ?? '') !== '1') {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'error' => 'Forbidden (missing request header)']);
+    exit;
+}
 
 function run_api($node, $script, $args, $expect_json = true) {
     global $lbhomedir, $lbpplugindir;
@@ -115,14 +140,52 @@ function json_response($data) {
 /** Ensure central LoxBerry config dir exists ($LBHOMEDIR/config/plugins/<plugin>/). */
 function abfallio_ensure_plugin_config_dir($plugin_config_dir) {
     if ($plugin_config_dir && !is_dir($plugin_config_dir)) {
-        @mkdir($plugin_config_dir, 0775, true);
+        @mkdir($plugin_config_dir, 0770, true);
     }
+}
+
+/** Write abfall.json readable for the owner only (it may hold MQTT credentials). */
+function abfallio_write_config($config_file, $config) {
+    $ok = file_put_contents($config_file, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    @chmod($config_file, 0600);
+    return $ok !== false;
+}
+
+/** Host name or IPv4/IPv6 address (no scheme, no port, no path). */
+function abfallio_valid_host($h) {
+    return $h === '' || (strlen($h) <= 253 && preg_match('/^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$|^\[?[0-9A-Fa-f:.]+\]?$/', $h));
+}
+
+/**
+ * TLS CA file: absolute path of a readable file below the LoxBerry config/data folders or the usual
+ * system certificate folders. Returns the real path, '' for empty input, or false when not allowed.
+ */
+function abfallio_valid_ca_file($path, $lbhomedir) {
+    $path = trim((string) $path);
+    if ($path === '') {
+        return '';
+    }
+    $real = realpath($path);
+    if ($real === false || !is_file($real) || !is_readable($real)) {
+        return false;
+    }
+    $allowed = ['/etc/ssl/', '/etc/mosquitto/', '/usr/local/share/ca-certificates/'];
+    if ($lbhomedir) {
+        $allowed[] = rtrim($lbhomedir, '/') . '/config/';
+        $allowed[] = rtrim($lbhomedir, '/') . '/data/';
+    }
+    foreach ($allowed as $dir) {
+        if (strpos($real, $dir) === 0) {
+            return $real;
+        }
+    }
+    return false;
 }
 
 switch ($action) {
 
     case 'refresh_service_map':
-        $u = $_GET['url'] ?? '';
+        $u = (string) ($_POST['url'] ?? '');
         $args = ['refresh_service_map'];
         if (trim($u) !== '') {
             $args[] = $u;
@@ -279,13 +342,25 @@ switch ($action) {
             if ($old_sk !== '' && $config['service_key'] !== $old_sk) {
                 $config['categories_filter'] = [];
             }
-            file_put_contents($config_file, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+            abfallio_write_config($config_file, $config);
             json_response(['success' => true]);
         }
         $config['fetch_interval_hours'] = max(6, min(168, intval($_POST['fetch_interval_hours'] ?? 6)));
         $config['fetch_fuzz_minutes'] = max(0, min(360, intval($_POST['fetch_fuzz_minutes'] ?? 30)));
-        $filter_raw = $_POST['categories_filter'] ?? '[]';
-        $config['categories_filter'] = json_decode($filter_raw, true) ?: [];
+        // Category filter: list of names (strings), bounded in count and length.
+        $filter_in = json_decode((string) ($_POST['categories_filter'] ?? '[]'), true);
+        $filter = [];
+        if (is_array($filter_in)) {
+            foreach ($filter_in as $f) {
+                if (is_string($f) && trim($f) !== '' && abfallio_utf8_len($f) <= 100) {
+                    $filter[] = trim($f);
+                }
+                if (count($filter) >= 100) {
+                    break;
+                }
+            }
+        }
+        $config['categories_filter'] = $filter;
         // Another abfall.io region (key) has different category names: drop the old filter.
         if ($old_sk !== '' && $config['service_key'] !== $old_sk) {
             $config['categories_filter'] = [];
@@ -294,16 +369,48 @@ switch ($action) {
         $config['mqtt'] = $config['mqtt'] ?? [];
         $config['mqtt']['enabled'] = !empty($_POST['mqtt_enabled']) && $_POST['mqtt_enabled'] !== '0';
         $config['mqtt']['use_loxberry_broker'] = !empty($_POST['mqtt_use_loxberry_broker']) && $_POST['mqtt_use_loxberry_broker'] !== '0';
-        $config['mqtt']['host'] = trim((string) ($_POST['mqtt_host'] ?? ''));
-        $port = intval($_POST['mqtt_port'] ?? 1883);
-        $config['mqtt']['port'] = ($port >= 1 && $port <= 65535) ? $port : 1883;
-        $config['mqtt']['user'] = (string) ($_POST['mqtt_user'] ?? '');
-        $config['mqtt']['password'] = (string) ($_POST['mqtt_password'] ?? '');
-        $topic = trim((string) ($_POST['mqtt_topic_prefix'] ?? ''));
+        $host = trim((string) ($_POST['mqtt_host'] ?? ''));
+        if (!abfallio_valid_host($host)) {
+            json_response(['success' => false, 'error' => 'Invalid MQTT host (name or IP address only)', 'code' => 'mqtt_host']);
+        }
+        $config['mqtt']['host'] = $host;
+        $config['mqtt']['tls'] = !empty($_POST['mqtt_tls']) && $_POST['mqtt_tls'] !== '0';
+        $port = intval($_POST['mqtt_port'] ?? 0);
+        $config['mqtt']['port'] = ($port >= 1 && $port <= 65535) ? $port : ($config['mqtt']['tls'] ? 8883 : 1883);
+        $ca = abfallio_valid_ca_file($_POST['mqtt_tls_ca_file'] ?? '', $lbhomedir);
+        if ($ca === false && !$config['mqtt']['tls']) {
+            $ca = ''; // TLS off: an outdated path must not block saving the other settings
+        }
+        if ($ca === false) {
+            json_response(['success' => false, 'error' => 'TLS CA file not found or not allowed (must be readable and below ' .
+                ($lbhomedir ? $lbhomedir . '/config, ' . $lbhomedir . '/data, ' : '') . '/etc/ssl or /etc/mosquitto)', 'code' => 'mqtt_tls_ca_file']);
+        }
+        $config['mqtt']['tls_ca_file'] = $ca;
+        $servername = trim((string) ($_POST['mqtt_tls_servername'] ?? ''));
+        if (!abfallio_valid_host($servername)) {
+            json_response(['success' => false, 'error' => 'Invalid TLS certificate name', 'code' => 'mqtt_tls_servername']);
+        }
+        $config['mqtt']['tls_servername'] = $servername;
+        $config['mqtt']['user'] = substr((string) ($_POST['mqtt_user'] ?? ''), 0, 200);
+        // The stored password is never sent to the browser: an empty field keeps it, the checkbox clears it.
+        if (!empty($_POST['mqtt_password_clear']) && $_POST['mqtt_password_clear'] !== '0') {
+            $config['mqtt']['password'] = '';
+        } elseif ((string) ($_POST['mqtt_password'] ?? '') !== '') {
+            $config['mqtt']['password'] = substr((string) $_POST['mqtt_password'], 0, 500);
+        } elseif (!isset($config['mqtt']['password'])) {
+            $config['mqtt']['password'] = '';
+        }
+        $topic = trim((string) ($_POST['mqtt_topic_prefix'] ?? ''), " \t/");
+        if ($topic !== '' && !preg_match('#^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$#', $topic)) {
+            json_response(['success' => false, 'error' => 'Invalid topic prefix (letters, digits, _ . - and /; no # or +)', 'code' => 'mqtt_topic_prefix']);
+        }
+        if (strlen($topic) > 100) {
+            json_response(['success' => false, 'error' => 'Topic prefix too long (max. 100)', 'code' => 'mqtt_topic_prefix']);
+        }
         $config['mqtt']['topic_prefix'] = $topic !== '' ? $topic : 'abfallio';
         $config['mqtt']['retain'] = !empty($_POST['mqtt_retain']) && $_POST['mqtt_retain'] !== '0';
 
-        file_put_contents($config_file, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        abfallio_write_config($config_file, $config);
         json_response(['success' => true]);
         break;
 

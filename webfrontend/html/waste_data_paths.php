@@ -22,22 +22,7 @@ function abfallio_find_abfall_data_json(): array
     if ($lbhomedir) {
         $candidates['LBHOMEDIR/data/plugins/' . $lbpplugindir] =
             $lbhomedir . '/data/plugins/' . $lbpplugindir . '/abfall_data.json';
-
-        $pluginsDataDir = $lbhomedir . '/data/plugins';
-        if (is_dir($pluginsDataDir)) {
-            $dirs = @scandir($pluginsDataDir);
-        if ($dirs) {
-            foreach ($dirs as $d) {
-                if ($d === '.' || $d === '..') {
-                    continue;
-                }
-                $f = $pluginsDataDir . '/' . $d . '/abfall_data.json';
-                if (file_exists($f)) {
-                    $candidates['scan:' . $d] = $f;
-                }
-            }
-        }
-        }
+        // No scan over other plugins' data folders: this public endpoint must only ever serve its own file.
     }
 
     $candidates['dirname(dirname(__DIR__))/data'] = dirname(dirname(__DIR__)) . '/data/abfall_data.json';

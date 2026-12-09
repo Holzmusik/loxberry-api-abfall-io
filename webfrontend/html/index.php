@@ -35,7 +35,8 @@ $viewHtml = isset($_GET['view']) && (string) $_GET['view'] === 'html';
 $looksLikeBrowser = (bool) preg_match('/\btext\/html\b/i', $accept);
 $serveJson = $forceJson || (!$viewHtml && !$looksLikeBrowser);
 
-header('Access-Control-Allow-Origin: *');
+// No Access-Control-Allow-Origin: the Miniserver and other non-browser clients do not need it, and
+// without it foreign web pages opened in a browser in the home network cannot read the data.
 header('Cache-Control: public, max-age=300');
 
 if ($serveJson) {

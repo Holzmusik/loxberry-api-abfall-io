@@ -460,10 +460,12 @@ test.describe("@e2e abfallio full plugin lifecycle (destructive)", () => {
       await expect(settingsOk).toBeVisible({ timeout: 30_000 });
 
       // MQTT publishes only run inside fetch (Node), not on save — trigger a fetch and assert a publish attempt.
-      const fetchNow = await request.get(
-        `/admin/plugins/${PLUGIN_FOLDER}/ajax.php?action=fetch_now`,
-        { timeout: 120_000 },
-      );
+      // Actions with side effects are POST-only and need the CSRF header (see ajax.php).
+      const fetchNow = await request.post(`/admin/plugins/${PLUGIN_FOLDER}/ajax.php`, {
+        form: { action: "fetch_now" },
+        headers: { "X-Abfallio-Request": "1" },
+        timeout: 120_000,
+      });
       expect(
         fetchNow.status(),
         (await fetchNow.text()).slice(0, 500),
