@@ -1008,6 +1008,16 @@
   },
   {
    "provider": "awido",
+   "key": "kwsm",
+   "title": "Kreiswerke Schmalkalden-Meiningen GmbH",
+   "areas": [
+    {
+     "ags": "16066"
+    }
+   ]
+  },
+  {
+   "provider": "awido",
    "key": "ansbach",
    "title": "Landkreis Ansbach",
    "areas": [

@@ -18,7 +18,7 @@ Das Plugin liefert **Abfuhrtermine** direkt aus dem öffentlichen Abfuhrkalender
 
   * **Müllabfuhr Deutschland** – z. B. Hildburghausen, Weimarer Land, Sömmerda, Saalekreis
 
-  * **AWIDO / cubefour** – z. B. Haßberge, Gotha, Saale‑Orla, Schweinfurt, Coburg
+  * **AWIDO / cubefour** – z. B. Haßberge, Gotha, Saale‑Orla, Schmalkalden‑Meiningen, Schweinfurt, Coburg
 
   * **Abfuhr‑Wecker / offizium** – Landkreis Rhön‑Grabfeld
 

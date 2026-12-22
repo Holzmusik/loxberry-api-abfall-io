@@ -35,7 +35,7 @@ Alle Releases, Änderungsnotizen und die **ZIP‑Pakete** findest du bei **[[htt
 
 ===== Überblick =====
 
-Das Plugin liefert **Abfuhrtermine** direkt aus dem öffentlichen Abfuhrkalender deines Entsorgers und stellt sie für **Loxone**, **MQTT** und als **JSON** bereit. Unterstützt werden **neun Datenquellen** mit zusammen **156 Entsorgern** (vollständige Liste unten):
+Das Plugin liefert **Abfuhrtermine** direkt aus dem öffentlichen Abfuhrkalender deines Entsorgers und stellt sie für **Loxone**, **MQTT** und als **JSON** bereit. Unterstützt werden **neun Datenquellen** mit zusammen **157 Entsorgern** (vollständige Liste unten):
 
   * **[[https://api.abfall.io/|api.abfall.io]]** – viele Kommunen bundesweit
 
@@ -43,7 +43,7 @@ Das Plugin liefert **Abfuhrtermine** direkt aus dem öffentlichen Abfuhrkalender
 
   * **Müllabfuhr Deutschland** – z. B. Hildburghausen, Weimarer Land, Sömmerda, Saalekreis
 
-  * **AWIDO / cubefour** – z. B. Haßberge, Gotha, Saale‑Orla, Schweinfurt, Coburg
+  * **AWIDO / cubefour** – z. B. Haßberge, Gotha, Saale‑Orla, Schmalkalden‑Meiningen, Schweinfurt, Coburg
 
   * **Abfuhr‑Wecker / offizium** – Landkreis Rhön‑Grabfeld
 
@@ -128,7 +128,7 @@ Bei Problemen zuerst den Tab **Log** auswerten (Fehlermeldungen des Plugins, Net
 
 ===== Unterstützte Entsorger =====
 
-Aktueller Stand: **156 Entsorger** in acht Datenquellen, dazu der eigene Kalender‑Link. Bei Kreisen in Klammern sind nur die genannten Gemeinden angebunden. Die Karte im Plugin zeigt denselben Stand.
+Aktueller Stand: **157 Entsorger** in acht Datenquellen, dazu der eigene Kalender‑Link. Bei Kreisen in Klammern sind nur die genannten Gemeinden angebunden. Die Karte im Plugin zeigt denselben Stand.
 
 ==== api.abfall.io (42) ====
 
@@ -194,7 +194,7 @@ Aktueller Stand: **156 Entsorger** in acht Datenquellen, dazu der eigene Kalende
   * Saalekreis
   * Weimarer Land
 
-==== AWIDO / cubefour (49) ====
+==== AWIDO / cubefour (50) ====
 
   * Abfall-Wirtschafts-Verband Nordschwaben — Donau-Ries; Dillingen a.d.Donau
   * Abfallwirtschaft Altenburger Land
@@ -208,6 +208,7 @@ Aktueller Stand: **156 Entsorger** in acht Datenquellen, dazu der eigene Kalende
   * AWB Landkreis Fürstenfeldbruck
   * EBU Ulm
   * Gemeinde Unterhaching — München (Unterhaching)
+  * Kreiswerke Schmalkalden-Meiningen GmbH
   * Landkreis Ansbach
   * Landkreis Aschaffenburg
   * Landkreis Berchtesgadener Land

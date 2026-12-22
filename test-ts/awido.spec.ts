@@ -25,7 +25,7 @@ describe("AWIDO helpers", () => {
   it("ships a deduplicated customer list incl. Haßberge", () => {
     const keys = AWIDO_CUSTOMERS.map((c) => c.customer);
     expect(new Set(keys).size).to.equal(keys.length);
-    expect(keys).to.include.members(["awhas", "gotha", "zaso", "awb-altenburg", "lra-schweinfurt"]);
+    expect(keys).to.include.members(["awhas", "gotha", "zaso", "awb-altenburg", "lra-schweinfurt", "kwsm"]);
   });
 
   it("maps getData JSON to pickups, skipping holidays (ad: null)", () => {

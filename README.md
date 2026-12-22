@@ -31,7 +31,7 @@ district a data source covers — click your district (or search your town) and 
 | [api.abfall.io](#apiabfallio) (AbfallPlus) | 41 regions in Germany plus Holding Graz (e.g. Westerwald, Traunstein, Rhein-Neckar, Kitzingen, Ostallgäu, Rottweil, Berlin recyclables) | region → (Gemeinde) → (Ortsteil) → street → (house number); legacy and v3 API |
 | [hausmuell.info](#hausmuellinfo-portals) (ATURIS) | 6 portals: Schmalkalden-Meiningen, Suhl, Eichsfeld, Wartburgkreis, Börde, Wesel | portal → Ort → (Ortsteil) → (Straße) → (Hausnummer) |
 | [Müllabfuhr Deutschland](#müllabfuhr-deutschland) | 7 districts: Hildburghausen, Weimarer Land, Sömmerda, Wittenberg, Burgenlandkreis, Dessau-Roßlau, Saalekreis (list read live) | district → Ort → (Ortsteil) → (Straße) |
-| [AWIDO](#awido) (cubefour) | 49 districts/towns, mostly Bavaria (e.g. Haßberge, Schweinfurt, Coburg, Rosenheim), also Hesse, Thuringia, Baden-Württemberg | operator → Ort → Straße/Bereich → (Hausnummer) |
+| [AWIDO](#awido) (cubefour) | 50 districts/towns, mostly Bavaria (e.g. Haßberge, Schweinfurt, Coburg, Rosenheim), also Hesse, Thuringia (incl. Schmalkalden-Meiningen), Baden-Württemberg | operator → Ort → Straße/Bereich → (Hausnummer) |
 | [Abfuhr-Wecker](#abfuhr-wecker-offizium) (offizium) | Landkreis Rhön-Grabfeld | district → Gemeinde → Ortsteil |
 | [Jumomind / MyMüll](#jumomind--mymüll) | 22 operators, e.g. Altötting, Barnim, Celle, Harz, Höxter, Uckermark, Wolfenbüttel; via MyMüll towns in Paderborn, Leer, Friesland, Darmstadt, Flensburg … | operator → place → (street) → (house number) |
 | [AbfallNavi](#abfallnavi-regio-it) (regio iT) | 27 operators, e.g. Nürnberg, Aachen, Solingen, districts Pinneberg, Heinsberg, Viersen, Unna, Lippe, Warendorf, Gütersloh | operator → (place) → street → (house number) |
@@ -145,7 +145,7 @@ working, the address is re-resolved by its saved names automatically.
 | `boerde` | Landkreis Börde AöR (KsB) |
 | `ew` | Eichsfeldwerke GmbH |
 | `ebkds` | Eigenbetrieb Kommunalwirtschaftliche Dienstleistungen Suhl |
-| `schmalkalden-meiningen` | Kreiswerke Schmalkalden-Meiningen GmbH |
+| `schmalkalden-meiningen` | Kreiswerke Schmalkalden-Meiningen GmbH — no 2027 dates here (December 2026); use [AWIDO](#awido) `kwsm` |
 | `wesel` | ASG Wesel |
 
 All six were verified end-to-end (search → ICS → parsed dates) in November 2026. Not supported: `asc` (ASR Chemnitz,
@@ -174,10 +174,10 @@ Ort → Straße/Bereich → Hausnummer (only where the operator distinguishes ho
 service (`getData`), which already spans the current and the next year; customers that do not serve JSON fall back to
 the ICS export.
 
-49 customers, all verified end-to-end in November 2026 (one address each): list in `AWIDO_CUSTOMERS` in
+50 customers, all verified end-to-end in November/December 2026 (one address each): list in `AWIDO_CUSTOMERS` in
 [`src-ts/lib/awido-service.ts`](./src-ts/lib/awido-service.ts), derived from the Home Assistant
 [`awido_de` source](https://github.com/mampfes/hacs_waste_collection_schedule/blob/master/doc/source/awido_de.md)
-(deduplicated) plus Landkreis Haßberge. By state: Bavaria 33, Hesse 6, Thuringia 3 (Gotha, Saale-Orla, Altenburger Land), Baden-Württemberg 3, Rhineland-Palatinate 3, Lower Saxony 1 (Gifhorn).
+(deduplicated) plus Landkreis Haßberge and Kreiswerke Schmalkalden-Meiningen (`kwsm`). By state: Bavaria 33, Hesse 6, Thuringia 4 (Gotha, Saale-Orla, Altenburger Land, Schmalkalden-Meiningen), Baden-Württemberg 3, Rhineland-Palatinate 3, Lower Saxony 1 (Gifhorn).
 
 ### Abfuhr-Wecker (offizium)
 

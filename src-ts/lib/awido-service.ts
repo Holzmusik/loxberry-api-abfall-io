@@ -31,7 +31,8 @@ export interface AwidoCustomer {
 /**
  * Customers verified live (getPlaces answers) in November 2026. Source: Home Assistant
  * `awido_de` SERVICE_MAP (deduplicated: Landkreis Ebersberg is listed there once per town),
- * plus Landkreis Haßberge (`awhas`, documented there only as a generic ICS example).
+ * plus Landkreis Haßberge (`awhas`, documented there only as a generic ICS example) and Kreiswerke
+ * Schmalkalden-Meiningen (`kwsm`, the source behind kwsm.de since hausmuell.info stopped getting new years; added December 2026).
  */
 export const AWIDO_CUSTOMERS: AwidoCustomer[] = [
   { customer: "awv-nordschwaben", title: "Abfall-Wirtschafts-Verband Nordschwaben", url: "https://www.awv-nordschwaben.de/" },
@@ -46,6 +47,7 @@ export const AWIDO_CUSTOMERS: AwidoCustomer[] = [
   { customer: "ffb", title: "AWB Landkreis Fürstenfeldbruck", url: "https://www.awb-ffb.de/" },
   { customer: "ebu", title: "EBU Ulm", url: "https://www.ebu-ulm.de/" },
   { customer: "unterhaching", title: "Gemeinde Unterhaching", url: "https://www.unterhaching.de/" },
+  { customer: "kwsm", title: "Kreiswerke Schmalkalden-Meiningen GmbH", url: "https://www.kwsm.de/" },
   { customer: "ansbach", title: "Landkreis Ansbach", url: "https://www.landkreis-ansbach.de/" },
   { customer: "lra-ab", title: "Landkreis Aschaffenburg", url: "https://www.landkreis-aschaffenburg.de/" },
   { customer: "bgl", title: "Landkreis Berchtesgadener Land", url: "https://www.lra-bgl.de/" },
